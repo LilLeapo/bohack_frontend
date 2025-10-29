@@ -3,8 +3,8 @@ import type { ButtonHTMLAttributes } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import cn from "../../utils/cn";
 
-type ButtonVariant = "primary" | "secondary" | "ghost";
-type ButtonSize = "sm" | "md" | "lg";
+type ButtonVariant = "primary" | "secondary" | "tertiary" | "white";
+type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
@@ -14,21 +14,24 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const baseStyles =
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+  "inline-flex items-center justify-center font-semibold transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-purple text-white hover:bg-purple-dark focus-visible:outline-accent-purple",
+    "bg-neutral-600 text-neutral-100 shadow-button hover:bg-neutral-600/90 focus-visible:outline-neutral-600",
   secondary:
-    "bg-bg-surface text-text-body border border-border-main hover:bg-bg-secondary hover:border-accent-purple focus-visible:outline-accent-purple",
-  ghost:
-    "bg-transparent text-text-body hover:bg-bg-secondary/70 hover:text-text-head focus-visible:outline-accent-purple"
+    "bg-neutral-200 text-neutral-600 border border-border-light hover:bg-neutral-200/80 hover:border-neutral-600 focus-visible:outline-neutral-600",
+  tertiary:
+    "bg-primary-blue-light text-primary-blue hover:bg-primary-blue-light/80 focus-visible:outline-primary-blue",
+  white:
+    "bg-neutral-100 text-neutral-600 shadow-button hover:bg-neutral-100/90 focus-visible:outline-neutral-100"
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-sm",
-  md: "px-4 py-2 text-sm",
-  lg: "px-6 py-3 text-base"
+  xs: "px-3 py-1.5 text-xs leading-4 rounded gap-1",
+  sm: "px-3 py-3 text-xs leading-[18px] rounded gap-[3px]",
+  md: "px-[18px] py-[15px] text-sm leading-5 rounded-md gap-[3px]",
+  lg: "px-[22px] py-[18px] text-base leading-[22px] rounded-md gap-1"
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(

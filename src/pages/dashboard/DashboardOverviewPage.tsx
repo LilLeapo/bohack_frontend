@@ -55,7 +55,7 @@ const DashboardOverviewPage = () => {
                 </p>
               </li>
             </ul>
-            <Button variant="ghost" className="mt-4 text-sm">
+            <Button variant="secondary" className="mt-4 text-sm">
               查看全部通知 →
             </Button>
           </div>

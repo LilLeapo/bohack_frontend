@@ -3,7 +3,7 @@ import PageSection from "../components/sections/PageSection";
 
 const ContactPage = () => {
   return (
-    <div className="bg-bg-primary py-16 sm:py-20 lg:py-24">
+    <div data-scroll-section className="bg-bg-primary py-16 sm:py-20 lg:py-24">
       <Container size="narrow" className="space-y-10">
         <header className="space-y-4 text-center">
           <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">

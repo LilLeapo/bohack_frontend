@@ -54,7 +54,7 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
+    <div data-scroll-section className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
       <Container size="narrow">
         <div className="rounded-md border border-border-main bg-bg-surface p-10 shadow-subtle">
           <header className="mb-10 space-y-3 text-center">

@@ -19,14 +19,26 @@ const config: Config = {
         "accent-purple": "#8B5CF6",
         "purple-dark": "#7C3AED",
         "accent-blue": "#2563EB",
+        "blue-dark": "#1D4ED8",
         "success-green": "#22C55E",
         "error-red": "#F87171",
         neutral: {
+          100: "#FFFFFF",
+          200: "#F8FAFF",
+          600: "#6D758F",
           950: "#0a0a0a"
+        },
+        primary: {
+          blue: "#2388FF",
+          "blue-light": "#E3EFFF"
+        },
+        border: {
+          light: "#E1E4ED"
         }
       },
       boxShadow: {
-        subtle: "0px 18px 40px rgba(8, 13, 35, 0.45)"
+        subtle: "0px 18px 40px rgba(8, 13, 35, 0.45)",
+        button: "0px 1px 4px 0px rgba(25, 33, 61, 0.08)"
       },
       width: {
         content: "1140px"
@@ -45,7 +57,7 @@ const config: Config = {
       }
     }
   },
-  plugins: [require("@tailwindcss/forms"), require("@tailwindcss/line-clamp")]
+  plugins: [require("@tailwindcss/forms")]
 };
 
 export default config;

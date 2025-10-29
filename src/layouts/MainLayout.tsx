@@ -20,13 +20,27 @@ const MainLayout = ({ children }: PropsWithChildren) => {
     const locomotive = new LocomotiveScroll({
       el: scrollEl,
       smooth: true,
-      lerp: 0.08
+      lerp: 0.08,
+      reloadOnContextChange: true
     });
 
     locomotiveInstanceRef.current = locomotive;
 
     // 每当 Locomotive 滚动时，通知 ScrollTrigger 同步帧
-    const handleScroll = () => ScrollTrigger.update();
+    const handleScroll = (args: any) => {
+      ScrollTrigger.update();
+
+      // 发送自定义事件供 Navbar 监听
+      window.dispatchEvent(
+        new CustomEvent("locomotiveScroll", {
+          detail: {
+            scroll: args.scroll,
+            limit: args.limit,
+            currentElements: args.currentElements
+          }
+        })
+      );
+    };
     const unsubscribeScroll = locomotive.on("scroll", handleScroll);
 
     // ★ 核心：告诉 ScrollTrigger 使用 Locomotive Scroll 的位移
@@ -58,6 +72,12 @@ const MainLayout = ({ children }: PropsWithChildren) => {
     };
     ScrollTrigger.addEventListener("refresh", handleRefresh);
     ScrollTrigger.refresh();
+
+    // 延迟更新以确保所有内容都已加载
+    setTimeout(() => {
+      locomotive.update();
+      ScrollTrigger.refresh();
+    }, 100);
 
     return () => {
       ScrollTrigger.removeEventListener("refresh", handleRefresh);

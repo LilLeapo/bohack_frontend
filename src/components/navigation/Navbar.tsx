@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import Button from "../ui/Button";
 import Container from "../ui/Container";
@@ -17,14 +17,54 @@ const navItems = [
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollY = useRef(0);
+  const location = useLocation();
 
   const toggleMenu = () => setIsOpen((prev) => !prev);
 
+  // 判断是否在首页
+  const isHomePage = location.pathname === "/";
+
+  useEffect(() => {
+    const handleScroll = (e: CustomEvent) => {
+      // 如果不在首页，始终显示导航栏
+      if (!isHomePage) {
+        setIsVisible(true);
+        return;
+      }
+
+      const currentScrollY = e.detail?.scroll?.y ?? 0;
+
+      // 首页：如果滚动位置小于 50px，隐藏导航栏
+      if (currentScrollY < 50) {
+        setIsVisible(false);
+      } else {
+        // 滚动位置大于 50px 时，显示导航栏
+        setIsVisible(true);
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    // 监听 Locomotive Scroll 的自定义事件
+    window.addEventListener("locomotiveScroll", handleScroll as any);
+
+    return () => {
+      window.removeEventListener("locomotiveScroll", handleScroll as any);
+    };
+  }, [isHomePage]);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border-main bg-bg-primary/90 backdrop-blur">
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b border-border-main bg-bg-primary/90 backdrop-blur transition-transform duration-300",
+        !isVisible && "-translate-y-full"
+      )}
+    >
       <Container className="flex h-16 items-center justify-between gap-6">
         <Link to="/" className="flex items-center gap-2 text-lg font-semibold">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-purple text-base font-bold text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-blue text-base font-bold text-white">
             BH
           </span>
           <span className="text-text-head">BoHack</span>
@@ -38,7 +78,7 @@ const Navbar = () => {
               className={({ isActive }) =>
                 cn(
                   "rounded-md px-3 py-2 transition-colors hover:text-text-head",
-                  isActive && "text-accent-purple"
+                  isActive && "text-accent-blue"
                 )
               }
             >
@@ -48,10 +88,10 @@ const Navbar = () => {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Button variant="ghost" asChild>
+          <Button variant="secondary" size="xs" asChild>
             <Link to="/login">登录</Link>
           </Button>
-          <Button size="sm" asChild>
+          <Button variant="white" size="xs" asChild>
             <Link to="/register">立即报名</Link>
           </Button>
         </div>
@@ -77,7 +117,7 @@ const Navbar = () => {
                 className={({ isActive }) =>
                   cn(
                     "rounded-md px-3 py-2 text-sm font-medium text-text-body transition-colors hover:bg-bg-secondary hover:text-text-head",
-                    isActive && "text-accent-purple"
+                    isActive && "text-accent-blue"
                   )
                 }
               >
@@ -86,12 +126,12 @@ const Navbar = () => {
             ))}
 
             <div className="mt-2 flex flex-col gap-2">
-              <Button variant="ghost" className="justify-center" asChild>
+              <Button variant="secondary" className="justify-center" asChild>
                 <Link to="/login" onClick={() => setIsOpen(false)}>
                   登录
                 </Link>
               </Button>
-              <Button className="justify-center" asChild>
+              <Button variant="white" className="justify-center" asChild>
                 <Link to="/register" onClick={() => setIsOpen(false)}>
                   立即报名
                 </Link>

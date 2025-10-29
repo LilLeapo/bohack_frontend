@@ -37,7 +37,7 @@ const judges = [
 
 const JudgesPage = () => {
   return (
-    <div className="bg-bg-primary py-16 sm:py-20 lg:py-24">
+    <div data-scroll-section className="bg-bg-primary py-16 sm:py-20 lg:py-24">
       <Container>
         <header className="mb-12 space-y-4">
           <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">

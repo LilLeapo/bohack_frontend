@@ -45,7 +45,7 @@ const NewsDetailPage = () => {
   const article = detailContent[newsId];
 
   return (
-    <div className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
+    <div data-scroll-section className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
       <Container size="narrow">
         <Link
           to="/news"

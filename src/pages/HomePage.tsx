@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Award, Handshake, Laptop2, UsersRound } from "lucide-react";
+import { Award, Handshake, Laptop2, UsersRound, MapPin, Users, Heart } from "lucide-react";
 import Button from "../components/ui/Button";
 import Container from "../components/ui/Container";
 import CountdownTimer from "../components/ui/CountdownTimer";
@@ -13,6 +13,27 @@ import SponsorCard from "../components/sections/SponsorCard";
 import FeatureCard from "../components/ui/FeatureCard";
 import Timeline from "../components/ui/Timeline";
 import FaqAccordion from "../components/ui/FaqAccordion";
+
+const aboutHighlights = [
+  {
+    title: "天津首个本地化黑客松",
+    description:
+      "具备强烈的城市符号和媒体关注度，立足天津，渤海起航，欢迎每一个身处天津或愿意为天津而来的创造者。",
+    icon: MapPin
+  },
+  {
+    title: "覆盖高质量参与者",
+    description:
+      "覆盖天津及周边城市高校学生、年轻开发者、AI初创企业等高质量参与者，汇聚创新力量。",
+    icon: Users
+  },
+  {
+    title: "纯粹平等，公益透明",
+    description:
+      "公益性质，财务透明，采取 Build in public 的形式，将赞助费 100% 用于参赛者和体验者，让技术和创造本身成为主角。",
+    icon: Heart
+  }
+];
 
 const featureItems = [
   {
@@ -211,7 +232,7 @@ const HomePage = () => {
         {/* Background Effects */}
         <div className="pointer-events-none absolute inset-0">
           {/* BG Effect */}
-          <div className="absolute left-[84px] top-[-2px] h-[1762px] w-[1560px]">
+          <div className="absolute left-[84px] top-[-2px] h-[1762px] w-[1560px] opacity-10">
             <div className="absolute bottom-0 left-[-0.13%] right-[-0.13%] top-0">
               <img
                 src="/bg-effect.svg"
@@ -221,7 +242,7 @@ const HomePage = () => {
             </div>
           </div>
           {/* Gradient & Grid */}
-          <div className="absolute left-[-115px] top-[677px] h-[2219px] w-[1958px]">
+          <div className="absolute left-[-115px] top-[450px] h-[2219px] w-[1958px]">
             <div className="absolute inset-[-14.42%_-16.34%_-2.66%_-16.34%]">
               <img
                 src="/gradient-grid.svg"
@@ -236,7 +257,7 @@ const HomePage = () => {
           <span
             data-scroll
             data-scroll-speed="-2"
-            className="inline-flex rounded-full border border-border-main bg-bg-surface px-5 py-2 text-xs font-semibold uppercase tracking-[0.35em] text-accent-purple shadow-sm"
+            className="inline-flex rounded-full border border-border-main bg-bg-surface px-5 py-2 text-xs font-semibold uppercase tracking-[0.35em] text-accent-white shadow-sm"
           >
             BoHack 2025
           </span>
@@ -261,11 +282,68 @@ const HomePage = () => {
       </section>
 
       <section data-scroll-section className="js-fade-section">
-        <PageSection
-          title="关于 BoHack 2025"
-          description="BoHack 旨在聚集中国乃至亚洲最具创造力的开发者。我们关注 AI 驱动体验与可持续创新，鼓励团队用 48 小时交付具有社会影响力的方案。这里不仅是比赛，更是推动想法落地的加速器。"
-          align="center"
-        />
+        <Container className="py-16 sm:py-20">
+          <h2 className="mb-12 text-center text-3xl font-semibold text-text-head sm:text-4xl">
+            关于 BoHack 2025
+          </h2>
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+            <div className="space-y-6">
+              <p className="text-base leading-relaxed text-text-body sm:text-lg">
+                BoHack，取自渤海之意，是天津首个面向本地学生与市民的公益黑客松(Hackathon)，立足天津，渤海起航，欢迎每一个身处天津或愿意为天津而来的创造者。
+              </p>
+              <p className="text-base leading-relaxed text-text-body sm:text-lg">
+                我们将采取 Build in public 的形式，透明公开化活动推进和财务流程，将赞助费 100% 用于参赛者和体验者，让技术和创造本身成为主角。
+              </p>
+            </div>
+            <div className="space-y-6">
+              <div className="flex gap-4">
+                <div className="flex-shrink-0">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-blue/10">
+                    <MapPin className="h-5 w-5 text-accent-blue" />
+                  </div>
+                </div>
+                <div>
+                  <h3 className="mb-2 font-semibold text-text-head">
+                    天津首个本地化黑客松
+                  </h3>
+                  <p className="text-sm text-text-body">
+                    具备强烈的城市符号和媒体关注度
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-4">
+                <div className="flex-shrink-0">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-blue/10">
+                    <Users className="h-5 w-5 text-accent-blue" />
+                  </div>
+                </div>
+                <div>
+                  <h3 className="mb-2 font-semibold text-text-head">
+                    覆盖高质量参与者
+                  </h3>
+                  <p className="text-sm text-text-body">
+                    覆盖天津及周边城市高校学生、年轻开发者、AI初创企业等高质量参与者
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-4">
+                <div className="flex-shrink-0">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-blue/10">
+                    <Heart className="h-5 w-5 text-accent-blue" />
+                  </div>
+                </div>
+                <div>
+                  <h3 className="mb-2 font-semibold text-text-head">
+                    纯粹平等，公益透明
+                  </h3>
+                  <p className="text-sm text-text-body">
+                    公益性质，财务透明，确保活动体验品质
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Container>
       </section>
 
       <section data-scroll-section className="js-fade-section">

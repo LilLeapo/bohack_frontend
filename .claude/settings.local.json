@@ -7,7 +7,9 @@
       "mcp__figma-desktop__get_design_context",
       "mcp__figma-desktop__get_screenshot",
       "Bash(curl:*)",
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "Bash(npm run dev)",
+      "Bash(pnpm build)"
     ],
     "deny": [],
     "ask": []

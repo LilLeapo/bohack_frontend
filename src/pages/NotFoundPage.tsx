@@ -4,7 +4,7 @@ import Button from "../components/ui/Button";
 
 const NotFoundPage = () => {
   return (
-    <div className="flex min-h-[60vh] items-center bg-bg-secondary py-24">
+    <div data-scroll-section className="flex min-h-[60vh] items-center bg-bg-secondary py-24">
       <Container className="flex flex-col items-center gap-6 text-center">
         <p className="text-xs uppercase tracking-[0.2em] text-text-muted">
           404 Not Found

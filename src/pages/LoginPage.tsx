@@ -27,7 +27,7 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="bg-bg-primary py-16 sm:py-20 lg:py-24">
+    <div data-scroll-section className="bg-bg-primary py-16 sm:py-20 lg:py-24">
       <Container size="narrow" className="max-w-md">
         <div className="rounded-md border border-border-main bg-bg-surface p-10 shadow-subtle">
           <header className="mb-8 space-y-2 text-center">
