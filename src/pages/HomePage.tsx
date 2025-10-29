@@ -206,13 +206,13 @@ const HomePage = () => {
       <section
         ref={heroSectionRef}
         data-scroll-section
-        className="relative min-h-screen overflow-hidden bg-white py-20 sm:py-28"
+        className="relative min-h-screen overflow-hidden bg-bg-surface py-20 sm:py-28"
       >
-        <Container className="flex flex-col items-center gap-10 text-center">
+        <Container className="flex flex-col items-center gap-12 text-center">
           <span
             data-scroll
             data-scroll-speed="-2"
-            className="inline-flex rounded-full border border-border-main bg-white px-5 py-2 text-xs font-semibold uppercase tracking-[0.35em] text-accent-purple shadow-sm"
+            className="inline-flex rounded-full border border-border-main bg-bg-surface px-5 py-2 text-xs font-semibold uppercase tracking-[0.35em] text-accent-purple shadow-sm"
           >
             BoHack 2025
           </span>

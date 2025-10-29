@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from "react-router-dom";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
+import Footer from "../components/navigation/Footer";
 import cn from "../utils/cn";
 
 const dashboardNav = [
@@ -55,6 +56,7 @@ const DashboardLayout = () => {
             <Outlet />
           </Container>
         </main>
+        <Footer />
       </div>
       <ScrollRestoration />
     </div>

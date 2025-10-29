@@ -53,7 +53,7 @@ const NewsDetailPage = () => {
         >
           ← 返回新闻列表
         </Link>
-        <article className="mt-6 space-y-6 rounded-md border border-border-main bg-white p-10 leading-relaxed shadow-subtle">
+        <article className="mt-6 space-y-6 rounded-md border border-border-main bg-bg-surface p-10 leading-relaxed shadow-subtle">
           <header className="space-y-2">
             <p className="text-xs uppercase tracking-[0.2em] text-text-muted">
               {article.publishDate}

@@ -56,7 +56,7 @@ const RegisterPage = () => {
   return (
     <div className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
       <Container size="narrow">
-        <div className="rounded-md border border-border-main bg-white p-10 shadow-subtle">
+        <div className="rounded-md border border-border-main bg-bg-surface p-10 shadow-subtle">
           <header className="mb-10 space-y-3 text-center">
             <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">
               报名参加 BoHack 2025
@@ -116,7 +116,7 @@ const RegisterPage = () => {
                     参赛角色
                   </label>
                   <select
-                    className="h-12 w-full rounded-md border border-border-main px-4 text-sm focus:border-accent-purple focus:outline-none"
+                    className="h-12 w-full rounded-md border border-border-main bg-bg-surface px-4 text-sm text-text-body focus:border-accent-purple focus:outline-none focus:ring-0"
                     {...register("role")}
                   >
                     <option value="engineer">工程师 / 开发者</option>
@@ -133,7 +133,7 @@ const RegisterPage = () => {
                     工作 / 学习经验
                   </label>
                   <select
-                    className="h-12 w-full rounded-md border border-border-main px-4 text-sm focus:border-accent-purple focus:outline-none"
+                    className="h-12 w-full rounded-md border border-border-main bg-bg-surface px-4 text-sm text-text-body focus:border-accent-purple focus:outline-none focus:ring-0"
                     {...register("experience")}
                   >
                     <option value="0-1">0-1 年</option>
@@ -151,13 +151,13 @@ const RegisterPage = () => {
                   <label className="text-sm font-medium text-text-head">
                     是否需要组队
                   </label>
-                  <div className="flex gap-4 rounded-md border border-border-main px-4 py-3 text-sm">
+                  <div className="flex gap-4 rounded-md border border-border-main bg-bg-surface px-4 py-3 text-sm">
                     <label className="flex items-center gap-2">
                       <input
                         type="radio"
                         value="yes"
                         {...register("needTeam")}
-                        className="h-4 w-4 border-border-main text-accent-purple focus:ring-accent-purple"
+                        className="h-4 w-4 border-border-main bg-bg-surface text-accent-purple focus:ring-accent-purple"
                       />
                       需要队友
                     </label>
@@ -166,7 +166,7 @@ const RegisterPage = () => {
                         type="radio"
                         value="no"
                         {...register("needTeam")}
-                        className="h-4 w-4 border-border-main text-accent-purple focus:ring-accent-purple"
+                        className="h-4 w-4 border-border-main bg-bg-surface text-accent-purple focus:ring-accent-purple"
                       />
                       已有团队
                     </label>
@@ -216,10 +216,10 @@ const RegisterPage = () => {
               </div>
             </section>
 
-            <div className="flex items-start gap-3 rounded-md border border-border-main px-4 py-3 text-sm">
+            <div className="flex items-start gap-3 rounded-md border border-border-main bg-bg-surface px-4 py-3 text-sm">
               <input
                 type="checkbox"
-                className="mt-1 h-4 w-4 border-border-main text-accent-purple focus:ring-accent-purple"
+                className="mt-1 h-4 w-4 border-border-main bg-bg-surface text-accent-purple focus:ring-accent-purple"
                 {...register("agreeTerms")}
               />
               <p>

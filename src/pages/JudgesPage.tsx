@@ -59,7 +59,7 @@ const JudgesPage = () => {
         title="成为导师或评委"
         description="如果你希望加入评审团或以导师身份参与活动，请联系我们的合作团队。"
       >
-        <div className="mx-auto inline-flex items-center gap-3 rounded-md border border-border-main bg-white px-6 py-4 text-sm text-text-body">
+        <div className="mx-auto inline-flex items-center gap-3 rounded-md border border-border-main bg-bg-surface px-6 py-4 text-sm text-text-body">
           <span>发送邮件至：</span>
           <a
             href="mailto:partner@bohack.io"

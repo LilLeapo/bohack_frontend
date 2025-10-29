@@ -20,9 +20,9 @@ const variantStyles: Record<ButtonVariant, string> = {
   primary:
     "bg-accent-purple text-white hover:bg-purple-dark focus-visible:outline-accent-purple",
   secondary:
-    "bg-white text-text-body border border-border-main hover:border-accent-purple focus-visible:outline-accent-purple",
+    "bg-bg-surface text-text-body border border-border-main hover:bg-bg-secondary hover:border-accent-purple focus-visible:outline-accent-purple",
   ghost:
-    "bg-transparent text-text-body hover:text-text-head focus-visible:outline-accent-purple"
+    "bg-transparent text-text-body hover:bg-bg-secondary/70 hover:text-text-head focus-visible:outline-accent-purple"
 };
 
 const sizeStyles: Record<ButtonSize, string> = {

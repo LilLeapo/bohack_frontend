@@ -5,8 +5,8 @@ import cn from "../../utils/cn";
 const baseStyles = "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 const variantStyles = {
     primary: "bg-accent-purple text-white hover:bg-purple-dark focus-visible:outline-accent-purple",
-    secondary: "bg-white text-text-body border border-border-main hover:border-accent-purple focus-visible:outline-accent-purple",
-    ghost: "bg-transparent text-text-body hover:text-text-head focus-visible:outline-accent-purple"
+    secondary: "bg-bg-surface text-text-body border border-border-main hover:bg-bg-secondary hover:border-accent-purple focus-visible:outline-accent-purple",
+    ghost: "bg-transparent text-text-body hover:bg-bg-secondary/70 hover:text-text-head focus-visible:outline-accent-purple"
 };
 const sizeStyles = {
     sm: "px-3 py-1.5 text-sm",

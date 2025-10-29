@@ -36,7 +36,7 @@ const DashboardNotificationsPage = () => {
         {notifications.map((notification) => (
           <div
             key={notification.id}
-            className={`rounded-md border border-border-main bg-white p-5 shadow-subtle ${
+            className={`rounded-md border border-border-main bg-bg-surface p-5 shadow-subtle ${
               notification.read ? "opacity-80" : ""
             }`}
           >

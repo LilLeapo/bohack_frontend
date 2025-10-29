@@ -21,7 +21,7 @@ const DashboardOverviewPage = () => {
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-md border border-border-main bg-white p-6 shadow-subtle"
+            className="rounded-md border border-border-main bg-bg-surface p-6 shadow-subtle"
           >
             <p className="text-xs uppercase tracking-[0.2em] text-text-muted">
               {item.label}
@@ -35,7 +35,7 @@ const DashboardOverviewPage = () => {
 
       <section className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <div className="rounded-md border border-border-main bg-white p-6">
+          <div className="rounded-md border border-border-main bg-bg-surface p-6 shadow-subtle">
             <h2 className="text-lg font-semibold text-text-head">最新通知</h2>
             <ul className="mt-4 space-y-4 text-sm text-text-body">
               <li>
@@ -61,7 +61,7 @@ const DashboardOverviewPage = () => {
           </div>
         </div>
 
-        <div className="rounded-md border border-border-main bg-white p-6">
+        <div className="rounded-md border border-border-main bg-bg-surface p-6 shadow-subtle">
           <h2 className="text-lg font-semibold text-text-head">下一步行动</h2>
           <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm text-text-body">
             <li>完善个人资料，补充技能标签</li>

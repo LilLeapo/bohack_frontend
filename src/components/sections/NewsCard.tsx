@@ -6,7 +6,7 @@ type NewsCardProps = {
 
 const NewsCard = ({ title, summary, publishDate }: NewsCardProps) => {
   return (
-    <article className="flex h-full flex-col gap-3 rounded-md border border-border-main bg-white p-6 transition-transform duration-150 hover:-translate-y-1">
+    <article className="flex h-full flex-col gap-3 rounded-md border border-border-main bg-bg-surface p-6 transition-transform duration-150 hover:-translate-y-1">
       <p className="text-xs font-medium uppercase tracking-[0.2em] text-text-muted">
         {publishDate}
       </p>

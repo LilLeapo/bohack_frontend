@@ -48,7 +48,10 @@ const scheduleItems = [
 const SchedulePage = () => {
   return (
     <div className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
-      <Container size="narrow" className="bg-white p-10 shadow-subtle">
+      <Container
+        size="narrow"
+        className="rounded-md border border-border-main bg-bg-surface p-10 shadow-subtle"
+      >
         <header className="mb-10 space-y-4 text-center">
           <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">
             活动日程
@@ -60,7 +63,7 @@ const SchedulePage = () => {
         <div className="relative border-l border-border-main">
           {scheduleItems.map((item, index) => (
             <div key={item.time} className="relative pl-8 pb-10 last:pb-0">
-              <span className="absolute -left-[9px] top-2 flex h-4 w-4 items-center justify-center rounded-full border border-accent-purple bg-white"></span>
+              <span className="absolute -left-[9px] top-2 flex h-4 w-4 items-center justify-center rounded-full border border-accent-purple bg-accent-purple/20"></span>
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-text-muted">
                 {item.time}
               </p>
@@ -83,7 +86,7 @@ const SchedulePage = () => {
         description="提前熟悉现场资源、提交规范与导师预约方式，会让你在黑客松期间轻松很多。"
         align="center"
       >
-        <div className="mx-auto max-w-3xl rounded-md border border-border-main bg-white p-8 text-left">
+        <div className="mx-auto max-w-3xl rounded-md border border-border-main bg-bg-surface p-8 text-left shadow-subtle">
           <ul className="list-disc space-y-3 pl-6 text-sm text-text-body">
             <li>参赛者需携带有效证件签到，现场提供 24 小时咖啡、茶点与休息区。</li>
             <li>

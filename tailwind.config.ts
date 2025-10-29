@@ -9,20 +9,21 @@ const config: Config = {
     },
     extend: {
       colors: {
-        "bg-primary": "#FFFFFF",
-        "bg-secondary": "#F7F7F7",
-        "text-head": "#111827",
-        "text-body": "#374151",
-        "text-muted": "#6B7280",
-        "border-main": "#E5E7EB",
-        "accent-purple": "#6D28D9",
-        "purple-dark": "#5B21B6",
+        "bg-primary": "#030712",
+        "bg-secondary": "#0B1120",
+        "bg-surface": "#111827",
+        "text-head": "#F9FAFB",
+        "text-body": "#E2E8F0",
+        "text-muted": "#94A3B8",
+        "border-main": "#1F2937",
+        "accent-purple": "#8B5CF6",
+        "purple-dark": "#7C3AED",
         "accent-blue": "#2563EB",
-        "success-green": "#16A34A",
-        "error-red": "#DC2626"
+        "success-green": "#22C55E",
+        "error-red": "#F87171"
       },
       boxShadow: {
-        subtle: "0px 2px 8px rgba(0, 0, 0, 0.05)"
+        subtle: "0px 18px 40px rgba(8, 13, 35, 0.45)"
       },
       width: {
         content: "1140px"

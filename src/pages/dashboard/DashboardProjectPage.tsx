@@ -13,7 +13,7 @@ const DashboardProjectPage = () => {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <form className="space-y-5 rounded-md border border-border-main bg-white p-6 shadow-subtle">
+        <form className="space-y-5 rounded-md border border-border-main bg-bg-surface p-6 shadow-subtle">
           <div className="space-y-2">
             <label className="text-sm font-medium text-text-head">项目名称</label>
             <Input placeholder="输入项目名称" />
@@ -24,7 +24,7 @@ const DashboardProjectPage = () => {
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium text-text-head">赛道</label>
-            <select className="h-12 w-full rounded-md border border-border-main px-4 text-sm focus:border-accent-purple focus:outline-none">
+            <select className="h-12 w-full rounded-md border border-border-main bg-bg-surface px-4 text-sm text-text-body focus:border-accent-purple focus:outline-none focus:ring-0">
               <option>AI 驱动体验</option>
               <option>未来城市</option>
               <option>开放金融</option>
@@ -71,7 +71,7 @@ const DashboardProjectPage = () => {
           </div>
         </form>
 
-        <aside className="space-y-5 rounded-md border border-border-main bg-white p-6 text-sm text-text-body shadow-subtle">
+        <aside className="space-y-5 rounded-md border border-border-main bg-bg-surface p-6 text-sm text-text-body shadow-subtle">
           <div>
             <h2 className="text-base font-semibold text-text-head">提交要求</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5">

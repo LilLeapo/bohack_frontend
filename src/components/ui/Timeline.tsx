@@ -22,7 +22,7 @@ const Timeline = ({ steps, className }: TimelineProps) => {
       {steps.map((step, index) => (
         <li key={step.title} className="relative">
           <span className="absolute -left-[41px] top-1 flex h-4 w-4 items-center justify-center">
-            <span className="h-4 w-4 rounded-full border-2 border-accent-purple bg-white" />
+            <span className="h-4 w-4 rounded-full border-2 border-accent-purple bg-accent-purple/20" />
           </span>
           <p className="text-xs font-medium uppercase tracking-[0.15em] text-text-muted">
             {step.date}
@@ -45,4 +45,3 @@ const Timeline = ({ steps, className }: TimelineProps) => {
 };
 
 export default Timeline;
-

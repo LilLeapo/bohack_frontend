@@ -12,7 +12,7 @@ const DashboardProfilePage = () => {
         </p>
       </header>
 
-      <form className="space-y-6 rounded-md border border-border-main bg-white p-6 shadow-subtle">
+      <form className="space-y-6 rounded-md border border-border-main bg-bg-surface p-6 shadow-subtle">
         <section className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <label className="text-sm font-medium text-text-head">姓名</label>

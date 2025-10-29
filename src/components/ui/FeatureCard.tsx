@@ -17,7 +17,7 @@ const FeatureCard = ({
   return (
     <article
       className={cn(
-        "flex h-full flex-col gap-4 rounded-lg border border-border-main bg-white p-6 shadow-sm",
+        "flex h-full flex-col gap-4 rounded-lg border border-border-main bg-bg-surface p-6 shadow-sm",
         className
       )}
     >

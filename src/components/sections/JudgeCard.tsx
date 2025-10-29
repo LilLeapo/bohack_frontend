@@ -6,7 +6,7 @@ type JudgeCardProps = {
 
 const JudgeCard = ({ name, title, bio }: JudgeCardProps) => {
   return (
-    <article className="flex flex-col gap-3 rounded-md border border-border-main bg-white p-6 text-left">
+    <article className="flex flex-col gap-3 rounded-md border border-border-main bg-bg-surface p-6 text-left">
       <div className="flex items-center gap-3">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-bg-secondary text-base font-semibold text-accent-purple">
           {name.slice(0, 1)}

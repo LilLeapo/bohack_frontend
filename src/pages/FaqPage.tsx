@@ -40,7 +40,7 @@ const FaqPage = () => {
             找不到答案？发送邮件至 hello@bohack.io，我们会及时答复。
           </p>
         </header>
-        <div className="space-y-6 rounded-md border border-border-main bg-white p-8">
+        <div className="space-y-6 rounded-md border border-border-main bg-bg-surface p-8">
           {faqItems.map((item) => (
             <div key={item.question} className="border-b border-border-main pb-6 last:border-b-0 last:pb-0">
               <h2 className="text-lg font-semibold text-text-head">

@@ -3,7 +3,7 @@ import Container from "../ui/Container";
 
 const Footer = () => {
   return (
-    <footer className="border-t border-border-main bg-bg-secondary py-10 text-sm text-text-muted">
+    <footer data-scroll-section className="border-t border-border-main bg-bg-secondary py-10 text-sm text-text-muted">
       <Container className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-2">
           <p className="text-base font-semibold text-text-head">BoHack 黑客松</p>
@@ -22,7 +22,17 @@ const Footer = () => {
             最新动态
           </Link>
         </div>
-        <p className="text-xs">&copy; {new Date().getFullYear()} BoHack. 保留所有权利。</p>
+        <div className="flex flex-col gap-2 text-xs">
+          <p>&copy; {new Date().getFullYear()} BoHack. 保留所有权利。</p>
+          <a
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-text-head"
+          >
+            津ICP备2025030902号-2
+          </a>
+        </div>
       </Container>
     </footer>
   );

@@ -43,7 +43,7 @@ const NewsPage = () => {
             <Link
               key={news.id}
               to={`/news/${news.id}`}
-              className="group rounded-md border border-border-main bg-white p-6 transition-transform duration-150 hover:-translate-y-1"
+              className="group rounded-md border border-border-main bg-bg-surface p-6 transition-transform duration-150 hover:-translate-y-1"
             >
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-text-muted">
                 {news.publishDate}
@@ -69,7 +69,7 @@ const NewsPage = () => {
           <input
             type="email"
             placeholder="your@email.com"
-            className="h-12 flex-1 rounded-md border border-border-main px-4 text-sm focus:border-accent-purple focus:outline-none"
+            className="h-12 flex-1 rounded-md border border-border-main bg-bg-surface px-4 text-sm text-text-body placeholder:text-text-muted focus:border-accent-purple focus:outline-none focus:ring-0"
           />
           <button
             type="submit"

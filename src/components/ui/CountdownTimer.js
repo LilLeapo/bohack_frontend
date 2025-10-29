@@ -20,7 +20,7 @@ const CountdownTimer = ({ targetDate }) => {
         }, 60000);
         return () => window.clearInterval(interval);
     }, [target]);
-    return (_jsx("div", { className: "flex w-full max-w-lg justify-center gap-6 rounded-lg border border-border-main bg-white px-6 py-4", children: [
+    return (_jsx("div", { className: "flex w-full max-w-lg justify-center gap-6 rounded-lg border border-border-main bg-bg-surface px-6 py-4 shadow-subtle", children: [
             { label: "天", value: timeLeft.days },
             { label: "小时", value: timeLeft.hours },
             { label: "分钟", value: timeLeft.minutes }

@@ -25,7 +25,7 @@ const FaqAccordion = ({ items, className }: FaqAccordionProps) => {
         return (
           <div
             key={item.question}
-            className="overflow-hidden rounded-lg border border-border-main bg-white"
+            className="overflow-hidden rounded-lg border border-border-main bg-bg-surface"
           >
             <button
               type="button"

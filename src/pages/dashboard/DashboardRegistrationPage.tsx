@@ -12,7 +12,7 @@ const DashboardRegistrationPage = () => {
         </p>
       </header>
 
-      <div className="rounded-md border border-border-main bg-white p-6 shadow-subtle">
+      <div className="rounded-md border border-border-main bg-bg-surface p-6 shadow-subtle">
         <div className="flex flex-col gap-3 border-b border-border-main pb-6 text-sm text-text-body sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.2em] text-text-muted">

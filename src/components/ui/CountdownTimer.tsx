@@ -38,7 +38,7 @@ const CountdownTimer = ({ targetDate }: CountdownTimerProps) => {
   }, [target]);
 
   return (
-    <div className="flex w-full max-w-lg justify-center gap-6 rounded-lg border border-border-main bg-white px-6 py-4">
+    <div className="flex w-full max-w-lg justify-center gap-6 rounded-lg border border-border-main bg-bg-surface px-6 py-4 shadow-subtle">
       {([
         { label: "天", value: timeLeft.days },
         { label: "小时", value: timeLeft.hours },

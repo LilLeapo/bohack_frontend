@@ -29,7 +29,7 @@ const LoginPage = () => {
   return (
     <div className="bg-bg-primary py-16 sm:py-20 lg:py-24">
       <Container size="narrow" className="max-w-md">
-        <div className="rounded-md border border-border-main bg-white p-10 shadow-subtle">
+        <div className="rounded-md border border-border-main bg-bg-surface p-10 shadow-subtle">
           <header className="mb-8 space-y-2 text-center">
             <h1 className="text-3xl font-semibold text-text-head">登录控制台</h1>
             <p className="text-sm text-text-body">
