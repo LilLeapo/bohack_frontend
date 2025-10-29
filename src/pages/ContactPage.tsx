@@ -1,0 +1,76 @@
+import Container from "../components/ui/Container";
+import PageSection from "../components/sections/PageSection";
+
+const ContactPage = () => {
+  return (
+    <div className="bg-bg-primary py-16 sm:py-20 lg:py-24">
+      <Container size="narrow" className="space-y-10">
+        <header className="space-y-4 text-center">
+          <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">
+            联系我们
+          </h1>
+          <p className="text-base text-text-body">
+            如果你有合作、媒体采访、志愿者报名或其他问题，随时与 BoHack 团队联系。
+          </p>
+        </header>
+        <div className="grid gap-6 border border-border-main bg-white p-8 sm:grid-cols-2">
+          <div className="space-y-2">
+            <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-text-muted">
+              通用咨询
+            </h2>
+            <p className="text-lg font-semibold text-text-head">hello@bohack.io</p>
+            <p className="text-sm text-text-body">
+              报名进度、活动安排、现场支持等问题，请发送邮件，我们会在 24 小时内回复。
+            </p>
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-text-muted">
+              商务合作
+            </h2>
+            <p className="text-lg font-semibold text-text-head">
+              partner@bohack.io
+            </p>
+            <p className="text-sm text-text-body">
+              品牌合作、赞助方案、评委/导师邀请，请联系商务团队洽谈。
+            </p>
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-text-muted">
+              媒体与公关
+            </h2>
+            <p className="text-lg font-semibold text-text-head">press@bohack.io</p>
+            <p className="text-sm text-text-body">
+              获取新闻稿、现场拍摄授权和受访对象安排，请发送邮件预约。
+            </p>
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-text-muted">
+              线下会场
+            </h2>
+            <p className="text-lg font-semibold text-text-head">
+              上海市杨浦区创意路 88 号
+            </p>
+            <p className="text-sm text-text-body">
+              地铁 10 号线创智路站步行 5 分钟，活动当天会提供接驳指引。
+            </p>
+          </div>
+        </div>
+      </Container>
+      <PageSection
+        className="bg-bg-secondary"
+        align="center"
+        title="加入志愿者团队"
+        description="你可以协助会场运营、技术支持或媒体内容。如果感兴趣，填写表单，我们将在一周内联系你。"
+      >
+        <a
+          href="https://forms.bohack.io/volunteer"
+          className="inline-flex items-center justify-center rounded-md bg-accent-purple px-6 py-3 text-sm font-medium text-white hover:bg-purple-dark"
+        >
+          志愿者报名表
+        </a>
+      </PageSection>
+    </div>
+  );
+};
+
+export default ContactPage;

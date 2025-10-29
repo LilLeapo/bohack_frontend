@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: theme("colors.text-body");
+  background-color: theme("colors.bg-primary");
+  font-family: theme("fontFamily.sans");
+  line-height: 1.6;
+}
+
+body {
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: theme("fontFamily.sans");
+}
