@@ -206,9 +206,33 @@ const HomePage = () => {
       <section
         ref={heroSectionRef}
         data-scroll-section
-        className="relative min-h-screen overflow-hidden bg-bg-surface py-20 sm:py-28"
+        className="relative min-h-screen overflow-hidden bg-neutral-950 py-20 sm:py-28"
       >
-        <Container className="flex flex-col items-center gap-12 text-center">
+        {/* Background Effects */}
+        <div className="pointer-events-none absolute inset-0">
+          {/* BG Effect */}
+          <div className="absolute left-[84px] top-[-2px] h-[1762px] w-[1560px]">
+            <div className="absolute bottom-0 left-[-0.13%] right-[-0.13%] top-0">
+              <img
+                src="/bg-effect.svg"
+                alt=""
+                className="block h-full w-full max-w-none object-cover"
+              />
+            </div>
+          </div>
+          {/* Gradient & Grid */}
+          <div className="absolute left-[-115px] top-[677px] h-[2219px] w-[1958px]">
+            <div className="absolute inset-[-14.42%_-16.34%_-2.66%_-16.34%]">
+              <img
+                src="/gradient-grid.svg"
+                alt=""
+                className="block h-full w-full max-w-none object-cover"
+              />
+            </div>
+          </div>
+        </div>
+
+        <Container className="relative z-10 flex flex-col items-center gap-12 text-center">
           <span
             data-scroll
             data-scroll-speed="-2"

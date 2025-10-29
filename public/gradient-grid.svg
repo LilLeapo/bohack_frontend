@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 2598 2598" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Gradient &#38; Grid">
+<g id="Ellipse 5" filter="url(#filter0_f_2006_3)">
+<circle cx="1299" cy="1299" r="979" fill="var(--fill-0, #6091C1)"/>
+<circle cx="1299" cy="1299" r="978.5" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3"/>
+</g>
+<g id="Ellipse 4" filter="url(#filter1_f_2006_3)">
+<circle cx="1299" cy="1033" r="557" fill="var(--fill-0, #D8DFE6)"/>
+<circle cx="1299" cy="1033" r="556.5" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3"/>
+</g>
+<path id="Ellipse 3" d="M1299.5 442C1818.73 442 2240 910.774 2240 1489.5C2240 2068.23 1818.73 2537 1299.5 2537C780.273 2537 359 2068.23 359 1489.5C359 910.774 780.273 442 1299.5 442Z" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 1" d="M415 440H2173" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 2" d="M420 600H2178" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+</g>
+<defs>
+<filter id="filter0_f_2006_3" x="0" y="0" width="2598" height="2598" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="160" result="effect1_foregroundBlur_2006_3"/>
+</filter>
+<filter id="filter1_f_2006_3" x="452" y="186" width="1694" height="1694" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="145" result="effect1_foregroundBlur_2006_3"/>
+</filter>
+</defs>
+</svg>

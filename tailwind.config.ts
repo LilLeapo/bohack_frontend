@@ -20,7 +20,10 @@ const config: Config = {
         "purple-dark": "#7C3AED",
         "accent-blue": "#2563EB",
         "success-green": "#22C55E",
-        "error-red": "#F87171"
+        "error-red": "#F87171",
+        neutral: {
+          950: "#0a0a0a"
+        }
       },
       boxShadow: {
         subtle: "0px 18px 40px rgba(8, 13, 35, 0.45)"
