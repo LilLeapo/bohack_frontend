@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useToast } from "../hooks/useToast";
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
@@ -50,6 +52,8 @@ const Container = styled(Stack)(() => ({
 }));
 
 const RegisterPage = () => {
+  const navigate = useNavigate();
+  const { showToast } = useToast();
   const [currentStep, setCurrentStep] = useState(0);
   const [apiError, setApiError] = useState("");
   const [existingRegistration, setExistingRegistration] = useState<any>(null);
@@ -86,11 +90,15 @@ const RegisterPage = () => {
     const checkRegistrationStatus = async () => {
       try {
         const response = await registrationService.getRegistrationStatus();
-        if (response.code === 200 && response.data) {
+        console.log("[RegisterPage] 报名状态响应:", response);
+        if ((response.code === 200 || response.code === 0) && response.data && response.data.status === "pending") {
+          console.log("[RegisterPage] 用户已报名:", response.data);
           setExistingRegistration(response.data);
+        } else {
+          console.log("[RegisterPage] 用户未报名");
         }
       } catch (error) {
-        console.log("No existing registration");
+        console.log("[RegisterPage] 获取报名状态失败:", error);
       } finally {
         setLoading(false);
       }
@@ -170,9 +178,10 @@ const RegisterPage = () => {
 
       if (response.code === 200 || response.code === 0) {
         console.log("[RegisterPage] 报名成功");
-        setExistingRegistration(response.data);
-        reset();
-        setCurrentStep(0);
+        showToast("报名成功！", "success");
+        setTimeout(() => {
+          navigate("/");
+        }, 3000);
       }
     } catch (error: any) {
       console.error("[RegisterPage] 报名失败:", error);
@@ -198,8 +207,7 @@ const RegisterPage = () => {
             <Typography variant="h4" textAlign="center">报名状态</Typography>
             <Alert severity="success">
               <Typography variant="h6">您已成功报名 BoHack 2025！</Typography>
-              <Typography variant="body2">团队名称：{existingRegistration.teamName}</Typography>
-              <Typography variant="body2">角色：{existingRegistration.leader ? "队长" : "队员"}</Typography>
+              <Typography variant="body2">请耐心等待通知</Typography>
             </Alert>
           </Card>
         </Container>

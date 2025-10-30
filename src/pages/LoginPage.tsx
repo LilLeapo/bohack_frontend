@@ -106,7 +106,7 @@ export default function LoginPage() {
         const userResponse = await authService.getProfile();
         if (userResponse.code === 200 || userResponse.code === 0) {
           setAuth(response.data, userResponse.data);
-          navigate("/register");
+          navigate("/");
         } else {
           setIdentifierErrorMessage("获取用户信息失败");
           setIdentifierError(true);

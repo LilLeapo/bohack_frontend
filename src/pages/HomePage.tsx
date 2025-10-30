@@ -242,7 +242,7 @@ const HomePage = () => {
         {/* Background Effects */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           {/* BG Effect */}
-          <div className="absolute left-1/2 top-0 h-[150vh] w-[120vw] min-w-[1400px] -translate-x-1/2 opacity-10">
+          <div className="absolute left-1/2 top-0 h-[80vh] w-[120vw] sm:h-[150vh] sm:min-w-[1400px] -translate-x-1/2 opacity-10">
             <img
               src="/bg-effect.svg"
               alt=""
@@ -250,7 +250,7 @@ const HomePage = () => {
             />
           </div>
           {/* Gradient & Grid */}
-          <div className="absolute left-1/2 top-[75%] h-[180vh] w-[140vw] min-w-[1600px] -translate-x-1/2 -translate-y-1/4 opacity-90">
+          <div className="absolute left-1/2 top-[55%] h-[100vh] w-[200vw] sm:top-[40%] sm:h-[200vh] sm:w-[140vw] sm:min-w-[1600px] -translate-x-1/2 opacity-90">
             <img
               src="/gradient-grid.svg"
               alt=""
@@ -271,6 +271,11 @@ const HomePage = () => {
             <p className="mx-auto max-w-2xl text-base text-text-body sm:text-lg">
               BoHack 2025 全球创意黑客松 · 2025 年 11 月 8-10 日 · 上海浦东
             </p>
+            <Link to="/register">
+              <button className="mt-8 rounded-lg bg-white px-8 py-3 text-base font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-lg">
+                立即报名
+              </button>
+            </Link>
           </div>
         </Container>
       </section>

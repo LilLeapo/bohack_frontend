@@ -1,0 +1,3 @@
+cd /root/bohack/bo-hack-frontend
+pnpm build
+sudo cp -r dist/* /var/www/bohack.top/

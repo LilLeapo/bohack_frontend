@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { styled, alpha } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import AppBar from '@mui/material/AppBar';
@@ -12,6 +12,8 @@ import MenuItem from '@mui/material/MenuItem';
 import Drawer from '@mui/material/Drawer';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import { useAuthStore } from "../../stores/authStore";
+import { registrationService } from "../../lib/api/registrationService";
 
 const navItems = [
   { label: "首页", path: "/" },
@@ -38,6 +40,36 @@ const StyledToolbar = styled(Toolbar)(({ theme }) => ({
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const [hasRegistered, setHasRegistered] = useState(false);
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const checkRegistration = async () => {
+      if (user) {
+        try {
+          const response = await registrationService.getRegistrationStatus();
+          console.log("[Navbar] 报名状态响应:", response);
+          const registered = !!((response.code === 200 || response.code === 0) && response.data && response.data.status === "pending");
+          console.log("[Navbar] 用户是否已报名:", registered);
+          setHasRegistered(registered);
+        } catch (error) {
+          console.log("[Navbar] 获取报名状态失败:", error);
+          setHasRegistered(false);
+        }
+      } else {
+        console.log("[Navbar] 用户未登录");
+        setHasRegistered(false);
+      }
+    };
+    checkRegistration();
+  }, [user]);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
 
   const toggleDrawer = (newOpen: boolean) => () => {
     setOpen(newOpen);
@@ -81,12 +113,28 @@ const Navbar = () => {
           </Box>
 
           <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center' }}>
-            <Button component={RouterLink} to="/login" variant="text" size="small" sx={{ color: 'white' }}>
-              登录
-            </Button>
-            <Button component={RouterLink} to="/register" variant="contained" size="small" sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
-              立即报名
-            </Button>
+            {user ? (
+              <>
+                <Box sx={{ color: 'white', fontSize: '14px' }}>{user.username}</Box>
+                <Button onClick={handleLogout} variant="text" size="small" sx={{ color: 'white' }}>
+                  注销
+                </Button>
+                {!hasRegistered && (
+                  <Button component={RouterLink} to="/register" variant="contained" size="small" sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
+                    立即报名
+                  </Button>
+                )}
+              </>
+            ) : (
+              <>
+                <Button component={RouterLink} to="/login" variant="text" size="small" sx={{ color: 'white' }}>
+                  登录
+                </Button>
+                <Button component={RouterLink} to="/register" variant="contained" size="small" sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
+                  立即报名
+                </Button>
+              </>
+            )}
           </Box>
           <Box sx={{ display: { xs: 'flex', md: 'none' }, gap: 1 }}>
             <IconButton aria-label="Menu button" onClick={toggleDrawer(true)} sx={{ color: 'white' }}>

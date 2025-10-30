@@ -14,6 +14,7 @@ import { styled } from '@mui/material/styles';
 import AppTheme from "../theme/AppTheme";
 import { BoHackIcon } from "../components/auth/BoHackIcon";
 import { authService } from "../lib/api/authService";
+import { useToast } from "../hooks/useToast";
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
@@ -50,6 +51,7 @@ const SignUpContainer = styled(Stack)(({ theme }) => ({
 
 export default function SignupPage() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [emailError, setEmailError] = useState(false);
   const [emailErrorMessage, setEmailErrorMessage] = useState('');
   const [passwordError, setPasswordError] = useState(false);
@@ -75,8 +77,8 @@ export default function SignupPage() {
     setSendingCode(true);
     try {
       const response = await authService.sendVerificationCode(email);
-      if (response.code === 200) {
-        setCountdown(60);
+      if (response.code === 200 || response.code === 0) {
+        setCountdown(300);
         const timer = setInterval(() => {
           setCountdown((prev) => {
             if (prev <= 1) {
@@ -162,16 +164,25 @@ export default function SignupPage() {
     setIsSubmitting(true);
     const data = new FormData(event.currentTarget);
     try {
+      console.log("[SignupPage] 开始注册");
       const response = await authService.register(
         data.get('name') as string,
         data.get('email') as string,
         data.get('password') as string,
         data.get('code') as string
       );
-      if (response.code === 200) {
-        setTimeout(() => navigate("/login"), 3000);
+      console.log("[SignupPage] 注册响应:", response);
+      if (response.code === 200 || response.code === 0) {
+        console.log("[SignupPage] 注册成功");
+        showToast("注册成功！", "success");
+        setTimeout(() => {
+          navigate("/");
+        }, 3000);
+      } else {
+        console.log("[SignupPage] 注册失败，code:", response.code);
       }
     } catch (error: any) {
+      console.error("[SignupPage] 注册异常:", error);
       setEmailError(true);
       setEmailErrorMessage(error.message || "注册失败，请重试");
     } finally {
@@ -233,7 +244,7 @@ export default function SignupPage() {
                   sx={{ flex: 1 }}
                 />
                 <Button variant="outlined" onClick={handleSendCode} disabled={countdown > 0 || sendingCode} sx={{ minWidth: '120px' }}>
-                  {sendingCode ? '发送中...' : countdown > 0 ? `${countdown}秒` : '发送验证码'}
+                  {sendingCode ? '发送中...' : countdown > 0 ? `已发送 (${Math.floor(countdown / 60)}:${String(countdown % 60).padStart(2, '0')})` : '发送验证码'}
                 </Button>
               </Box>
             </FormControl>

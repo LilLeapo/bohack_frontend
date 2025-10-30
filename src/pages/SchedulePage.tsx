@@ -47,7 +47,7 @@ const scheduleItems = [
 
 const SchedulePage = () => {
   return (
-    <div data-scroll-section className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
+    <div data-scroll-section className="bg-bg-secondary pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 lg:pb-24">
       <Container
         size="narrow"
         className="rounded-md border border-border-main bg-bg-surface p-10 shadow-subtle"

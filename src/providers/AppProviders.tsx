@@ -1,15 +1,22 @@
-import { ReactNode, useMemo } from "react";
+import { ReactNode, useMemo, useEffect } from "react";
 import {
   QueryClient,
   QueryClientProvider
 } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
+import { useAuthStore } from "../stores/authStore";
+import { useToast } from "../hooks/useToast";
 
 type AppProvidersProps = {
   children: ReactNode;
 };
 
 const AppProviders = ({ children }: AppProvidersProps) => {
+  const initializeAuth = useAuthStore((state) => state.initializeAuth);
+  const { open, message, severity, hideToast } = useToast();
+
   const queryClient = useMemo(
     () =>
       new QueryClient({
@@ -24,9 +31,25 @@ const AppProviders = ({ children }: AppProvidersProps) => {
     []
   );
 
+  useEffect(() => {
+    initializeAuth();
+  }, [initializeAuth]);
+
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>{children}</BrowserRouter>
+      <BrowserRouter>
+        {children}
+        <Snackbar
+          open={open}
+          autoHideDuration={3000}
+          onClose={hideToast}
+          anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+        >
+          <Alert onClose={hideToast} severity={severity} sx={{ width: '100%' }}>
+            {message}
+          </Alert>
+        </Snackbar>
+      </BrowserRouter>
     </QueryClientProvider>
   );
 };

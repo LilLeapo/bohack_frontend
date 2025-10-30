@@ -30,7 +30,7 @@ const faqItems = [
 
 const FaqPage = () => {
   return (
-    <div data-scroll-section className="min-h-screen bg-bg-secondary py-16 sm:py-20 lg:py-24">
+    <div data-scroll-section className="min-h-screen bg-bg-secondary pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 lg:pb-24">
       <Container size="narrow" className="space-y-10">
         <header className="space-y-4 text-center">
           <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">

@@ -3,9 +3,8 @@ import PageSection from "../components/sections/PageSection";
 
 const ContactPage = () => {
   return (
-    <>
-      <div data-scroll-section className="bg-bg-primary py-16 sm:py-20 lg:py-24">
-        <Container size="narrow" className="space-y-10">
+    <div data-scroll-section className="bg-bg-primary pt-32 pb-24 sm:pt-36 sm:pb-32 lg:pt-40 lg:pb-40">
+      <Container size="narrow" className="space-y-16">
         <header className="space-y-4 text-center">
           <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">
             联系我们
@@ -56,24 +55,23 @@ const ContactPage = () => {
             </p>
           </div>
         </div>
-        </Container>
-      </div>
-      <div data-scroll-section className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
-        <PageSection
-          className="bg-bg-secondary"
-          align="center"
-          title="加入志愿者团队"
-          description="你可以协助会场运营、技术支持或媒体内容。如果感兴趣，填写表单，我们将在一周内联系你。"
-        >
+
+        <div className="space-y-6 text-center">
+          <h2 className="text-2xl font-semibold text-text-head sm:text-3xl">
+            加入志愿者团队
+          </h2>
+          <p className="text-base text-text-body">
+            你可以协助会场运营、技术支持或媒体内容。如果感兴趣，填写表单，我们将在一周内联系你。
+          </p>
           <a
             href="https://forms.bohack.io/volunteer"
             className="inline-flex items-center justify-center rounded-md bg-accent-purple px-6 py-3 text-sm font-medium text-white hover:bg-purple-dark"
           >
             志愿者报名表
           </a>
-        </PageSection>
-      </div>
-    </>
+        </div>
+      </Container>
+    </div>
   );
 };
 
