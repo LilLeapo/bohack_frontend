@@ -227,64 +227,45 @@ const HomePage = () => {
       <section
         ref={heroSectionRef}
         data-scroll-section
-        className="relative min-h-screen overflow-hidden bg-neutral-950 py-20 sm:py-28"
+        className="relative flex min-h-screen items-center overflow-hidden bg-neutral-950 py-20 sm:py-28"
       >
         {/* Background Effects */}
-        <div className="pointer-events-none absolute inset-0">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           {/* BG Effect */}
-          <div className="absolute left-[84px] top-[-2px] h-[1762px] w-[1560px] opacity-10">
-            <div className="absolute bottom-0 left-[-0.13%] right-[-0.13%] top-0">
-              <img
-                src="/bg-effect.svg"
-                alt=""
-                className="block h-full w-full max-w-none object-cover"
-              />
-            </div>
+          <div className="absolute left-1/2 top-0 h-[150vh] w-[120vw] min-w-[1400px] -translate-x-1/2 opacity-10">
+            <img
+              src="/bg-effect.svg"
+              alt=""
+              className="h-full w-full object-cover object-center"
+            />
           </div>
           {/* Gradient & Grid */}
-          <div className="absolute left-[-115px] top-[400px] h-[2219px] w-[1958px]">
-            <div className="absolute inset-[-14.42%_-16.34%_-2.66%_-16.34%]">
-              <img
-                src="/gradient-grid.svg"
-                alt=""
-                className="block h-full w-full max-w-none object-cover"
-              />
-            </div>
+          <div className="absolute left-1/2 top-[75%] h-[180vh] w-[140vw] min-w-[1600px] -translate-x-1/2 -translate-y-1/4 opacity-90">
+            <img
+              src="/gradient-grid.svg"
+              alt=""
+              className="h-full w-full object-cover object-center"
+            />
           </div>
         </div>
 
-        <Container className="relative z-10 flex h-full min-h-[80vh] flex-col">
-          {/* Main Content Area - Use flex-grow to take available space */}
-          <div className="grid flex-grow grid-cols-1 gap-8 lg:grid-cols-[1.3fr_0.9fr] lg:gap-20">
-            {/* Left Section - Title */}
-            <div className="flex flex-col justify-start pt-16 -ml-8 lg:-ml-16">
-              <div
-                ref={heroTitleRef}
-                className="space-y-4"
-              >
-                <h1 className="font-semibold leading-[0.92] tracking-[-0.05em] text-[rgba(250,250,250,0.9)]">
-                  <span className="block text-[clamp(75px,12vw,130px)]">BoHack</span>
-                  <span className="block text-[clamp(40px,5.5vw,58px)] whitespace-nowrap">让创造驱散初冬的寒意</span>
-                </h1>
-              </div>
-            </div>
-
-            {/* Right Section - Description & Countdown */}
-            <div className="flex flex-col justify-start gap-8 pt-20 pl-4 lg:pl-8">
-              <div className="space-y-3 text-base leading-relaxed text-neutral-50 lg:text-lg">
-                <p className="whitespace-nowrap">初冬，在天津，一群有趣的人在等你一起创造。</p>
-                <p className="whitespace-nowrap">这里不论出身、不设门槛、不谈盈利，只有平等的纯粹的创造。</p>
-                <p className="whitespace-nowrap">现在，我们诚挚地邀请你，</p>
-                <p className="whitespace-nowrap">加入这场以天津为起点的创新实践，共创天津首场黑客松。</p>
-              </div>
-              <CountdownTimer targetDate="2025-11-08T09:00:00+08:00" />
-            </div>
-          </div>
-
-          {/* Bottom Section - Slogan */}
-          <div className="py-8 text-center">
-            <p className="text-[21px] uppercase tracking-[0.9em] text-[rgba(250,250,250,0.9)]">
-              立足天津，渤海起航
+        <Container className="relative z-10 flex w-full flex-col items-center gap-12 text-center">
+          <span
+            data-scroll
+            data-scroll-speed="-2"
+            className="inline-flex rounded-full border border-border-main bg-bg-surface px-5 py-2 text-xs font-semibold uppercase tracking-[0.35em] text-accent-white shadow-sm"
+          >
+            BoHack 2025
+          </span>
+          <div className="space-y-6">
+            <h1
+              ref={heroTitleRef}
+              className="text-4xl font-semibold text-text-head sm:text-6xl"
+            >
+              48 小时，构建未来的开发者体验
+            </h1>
+            <p className="mx-auto max-w-2xl text-base text-text-body sm:text-lg">
+              BoHack 2025 全球创意黑客松 · 2025 年 11 月 8-10 日 · 上海浦东
             </p>
           </div>
         </Container>
