@@ -10,6 +10,7 @@ import SponsorsPage from "../pages/SponsorsPage";
 import FaqPage from "../pages/FaqPage";
 import ContactPage from "../pages/ContactPage";
 import RegisterPage from "../pages/RegisterPage";
+import SignupPage from "../pages/SignupPage";
 import LoginPage from "../pages/LoginPage";
 import DashboardLayout from "../layouts/DashboardLayout";
 import DashboardOverviewPage from "../pages/dashboard/DashboardOverviewPage";
@@ -18,7 +19,8 @@ import DashboardProjectPage from "../pages/dashboard/DashboardProjectPage";
 import DashboardNotificationsPage from "../pages/dashboard/DashboardNotificationsPage";
 import DashboardProfilePage from "../pages/dashboard/DashboardProfilePage";
 import NotFoundPage from "../pages/NotFoundPage";
+import ProtectedRoute from "../components/auth/ProtectedRoute";
 const AppRoutes = () => {
-    return (_jsxs(Routes, { children: [_jsxs(Route, { element: _jsx(MainLayout, {}), children: [_jsx(Route, { path: "/", element: _jsx(HomePage, {}) }), _jsx(Route, { path: "/schedule", element: _jsx(SchedulePage, {}) }), _jsx(Route, { path: "/news", element: _jsx(NewsPage, {}) }), _jsx(Route, { path: "/news/:newsId", element: _jsx(NewsDetailPage, {}) }), _jsx(Route, { path: "/judges", element: _jsx(JudgesPage, {}) }), _jsx(Route, { path: "/sponsors", element: _jsx(SponsorsPage, {}) }), _jsx(Route, { path: "/faq", element: _jsx(FaqPage, {}) }), _jsx(Route, { path: "/contact", element: _jsx(ContactPage, {}) }), _jsx(Route, { path: "/register", element: _jsx(RegisterPage, {}) }), _jsx(Route, { path: "/login", element: _jsx(LoginPage, {}) })] }), _jsxs(Route, { path: "/dashboard", element: _jsx(DashboardLayout, {}), children: [_jsx(Route, { index: true, element: _jsx(DashboardOverviewPage, {}) }), _jsx(Route, { path: "registration", element: _jsx(DashboardRegistrationPage, {}) }), _jsx(Route, { path: "project", element: _jsx(DashboardProjectPage, {}) }), _jsx(Route, { path: "notifications", element: _jsx(DashboardNotificationsPage, {}) }), _jsx(Route, { path: "profile", element: _jsx(DashboardProfilePage, {}) })] }), _jsx(Route, { path: "*", element: _jsx(NotFoundPage, {}) })] }));
+    return (_jsxs(Routes, { children: [_jsxs(Route, { element: _jsx(MainLayout, {}), children: [_jsx(Route, { path: "/", element: _jsx(HomePage, {}) }), _jsx(Route, { path: "/schedule", element: _jsx(SchedulePage, {}) }), _jsx(Route, { path: "/news", element: _jsx(NewsPage, {}) }), _jsx(Route, { path: "/news/:newsId", element: _jsx(NewsDetailPage, {}) }), _jsx(Route, { path: "/judges", element: _jsx(JudgesPage, {}) }), _jsx(Route, { path: "/sponsors", element: _jsx(SponsorsPage, {}) }), _jsx(Route, { path: "/faq", element: _jsx(FaqPage, {}) }), _jsx(Route, { path: "/contact", element: _jsx(ContactPage, {}) }), _jsx(Route, { path: "/register", element: _jsx(ProtectedRoute, { children: _jsx(RegisterPage, {}) }) }), _jsx(Route, { path: "/signup", element: _jsx(SignupPage, {}) }), _jsx(Route, { path: "/login", element: _jsx(LoginPage, {}) })] }), _jsxs(Route, { path: "/dashboard", element: _jsx(DashboardLayout, {}), children: [_jsx(Route, { index: true, element: _jsx(DashboardOverviewPage, {}) }), _jsx(Route, { path: "registration", element: _jsx(DashboardRegistrationPage, {}) }), _jsx(Route, { path: "project", element: _jsx(DashboardProjectPage, {}) }), _jsx(Route, { path: "notifications", element: _jsx(DashboardNotificationsPage, {}) }), _jsx(Route, { path: "profile", element: _jsx(DashboardProfilePage, {}) })] }), _jsx(Route, { path: "*", element: _jsx(NotFoundPage, {}) })] }));
 };
 export default AppRoutes;

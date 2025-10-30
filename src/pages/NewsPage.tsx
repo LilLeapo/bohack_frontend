@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import PageSection from "../components/sections/PageSection";
 import Container from "../components/ui/Container";
 
 const newsList = [
@@ -59,26 +58,6 @@ const NewsPage = () => {
           ))}
         </div>
       </Container>
-      <PageSection
-        title="订阅新闻通讯"
-        description="填写邮箱即可第一时间获取活动进展。我们只在有重要更新时发送，拒绝骚扰。"
-        align="center"
-        className="bg-bg-primary"
-      >
-        <form className="mx-auto flex max-w-md flex-col gap-3 sm:flex-row">
-          <input
-            type="email"
-            placeholder="your@email.com"
-            className="h-12 flex-1 rounded-md border border-border-main bg-bg-surface px-4 text-sm text-text-body placeholder:text-text-muted focus:border-accent-purple focus:outline-none focus:ring-0"
-          />
-          <button
-            type="submit"
-            className="h-12 rounded-md bg-accent-purple px-6 text-sm font-medium text-white hover:bg-purple-dark"
-          >
-            订阅
-          </button>
-        </form>
-      </PageSection>
     </div>
   );
 };

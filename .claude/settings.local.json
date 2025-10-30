@@ -10,7 +10,9 @@
       "Bash(mkdir:*)",
       "Bash(npm run dev)",
       "Bash(pnpm build)",
-      "Bash(tree:*)"
+      "Bash(tree:*)",
+      "Bash(npm install axios)",
+      "Bash(pnpm install:*)"
     ],
     "deny": [],
     "ask": []

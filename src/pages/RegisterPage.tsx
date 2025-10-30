@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -6,6 +6,8 @@ import Container from "../components/ui/Container";
 import Input from "../components/ui/Input";
 import Textarea from "../components/ui/Textarea";
 import Button from "../components/ui/Button";
+import { registrationService } from "../lib/api/registrationService";
+import { useAuthStore } from "../stores/authStore";
 
 const registrationSchema = z.object({
   fullName: z.string().min(2, "请输入姓名"),
@@ -32,11 +34,17 @@ type RegistrationForm = z.infer<typeof registrationSchema>;
 
 const RegisterPage = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [apiError, setApiError] = useState("");
+  const [existingRegistration, setExistingRegistration] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const user = useAuthStore((state) => state.user);
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    reset
+    reset,
+    setValue
   } = useForm<RegistrationForm>({
     resolver: zodResolver(registrationSchema),
     defaultValues: {
@@ -46,12 +54,122 @@ const RegisterPage = () => {
     }
   });
 
+  // 检查是否已报名
+  useEffect(() => {
+    const checkRegistrationStatus = async () => {
+      try {
+        const response = await registrationService.getRegistrationStatus();
+        if (response.code === 200 && response.data) {
+          setExistingRegistration(response.data);
+        }
+      } catch (error) {
+        // 未报名或其他错误，忽略
+        console.log("No existing registration");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkRegistrationStatus();
+  }, []);
+
+  // 自动填充用户邮箱
+  useEffect(() => {
+    if (user?.email) {
+      setValue("email", user.email);
+    }
+  }, [user, setValue]);
+
   const onSubmit = async (values: RegistrationForm) => {
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    console.table(values);
-    setSubmitted(true);
-    reset();
+    setApiError("");
+
+    try {
+      // 将表单字段映射到 API 格式
+      const apiData = {
+        teamName: values.fullName, // 使用姓名作为团队名
+        leader: values.needTeam === "no", // 不需要队友 = 是队长
+        note: `
+角色: ${getRoleLabel(values.role)}
+经验: ${values.experience}
+联系方式: ${values.phone}
+
+技术栈/专长:
+${values.techStack}
+
+参赛动机:
+${values.motivation}
+        `.trim()
+      };
+
+      const response = await registrationService.submitRegistration(apiData);
+
+      if (response.code === 200) {
+        setSubmitted(true);
+        setExistingRegistration(response.data);
+        reset();
+      }
+    } catch (error: any) {
+      setApiError(error.message || "报名失败，请重试");
+    }
   };
+
+  // 角色标签映射
+  const getRoleLabel = (role: string) => {
+    const labels: Record<string, string> = {
+      engineer: "工程师 / 开发者",
+      designer: "设计师",
+      pm: "产品经理",
+      other: "其他"
+    };
+    return labels[role] || role;
+  };
+
+  // 如果正在加载
+  if (loading) {
+    return (
+      <div data-scroll-section className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
+        <Container size="narrow">
+          <div className="rounded-md border border-border-main bg-bg-surface p-10 text-center shadow-subtle">
+            <p className="text-text-body">加载中...</p>
+          </div>
+        </Container>
+      </div>
+    );
+  }
+
+  // 如果已经报名
+  if (existingRegistration && !submitted) {
+    return (
+      <div data-scroll-section className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
+        <Container size="narrow">
+          <div className="rounded-md border border-border-main bg-bg-surface p-10 shadow-subtle">
+            <header className="mb-8 space-y-3 text-center">
+              <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">
+                报名状态
+              </h1>
+            </header>
+            <div className="space-y-6">
+              <div className="rounded-md border border-success-green/60 bg-success-green/10 p-6">
+                <h2 className="mb-4 text-lg font-semibold text-success-green">
+                  您已成功报名 BoHack 2025！
+                </h2>
+                <div className="space-y-2 text-sm text-text-body">
+                  <p><strong>团队名称：</strong>{existingRegistration.teamName}</p>
+                  <p><strong>角色：</strong>{existingRegistration.leader ? "队长" : "队员"}</p>
+                  {existingRegistration.status && (
+                    <p><strong>状态：</strong>{existingRegistration.status}</p>
+                  )}
+                </div>
+              </div>
+              <p className="text-center text-sm text-text-muted">
+                请留意邮箱，组委会将会尽快与你联系。
+              </p>
+            </div>
+          </div>
+        </Container>
+      </div>
+    );
+  }
 
   return (
     <div data-scroll-section className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
@@ -65,9 +183,18 @@ const RegisterPage = () => {
               填写以下信息，我们会在 3 个工作日内发送审核结果和下一步指引。
             </p>
           </header>
+
+          {/* 成功消息 */}
           {submitted && (
             <div className="mb-8 rounded-md border border-success-green/60 bg-success-green/10 p-4 text-sm text-success-green">
               报名信息已提交成功！请留意邮箱，组委会将会尽快与你联系。
+            </div>
+          )}
+
+          {/* 错误消息 */}
+          {apiError && (
+            <div className="mb-8 rounded-md border border-error-red/60 bg-error-red/10 p-4 text-sm text-error-red">
+              {apiError}
             </div>
           )}
           <form

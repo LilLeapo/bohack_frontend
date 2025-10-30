@@ -260,19 +260,13 @@ const HomePage = () => {
         </div>
 
         <Container className="relative z-10 flex w-full flex-col items-center gap-12 text-center">
-          <span
-            data-scroll
-            data-scroll-speed="-2"
-            className="inline-flex rounded-full border border-border-main bg-bg-surface px-5 py-2 text-xs font-semibold uppercase tracking-[0.35em] text-accent-white shadow-sm"
-          >
-            BoHack 2025
-          </span>
           <div className="space-y-6">
             <h1
               ref={heroTitleRef}
-              className="text-4xl font-semibold text-text-head sm:text-6xl"
+              className="space-y-4 text-4xl font-semibold text-text-head sm:text-6xl"
             >
-              48 小时，构建未来的开发者体验
+                <div className="text-5xl sm:text-7xl">BoHack 2025</div>
+              <div>48 小时，构建未来的开发者体验</div>
             </h1>
             <p className="mx-auto max-w-2xl text-base text-text-body sm:text-lg">
               BoHack 2025 全球创意黑客松 · 2025 年 11 月 8-10 日 · 上海浦东
