@@ -108,7 +108,7 @@ const timelineSteps = [
   {
     title: "Step 3 · 48 小时开发",
     date: "2025 年 11 月 8 - 10 日",
-    description: "在上海浦东联合办公空间集中开发，我们提供现场设备、餐饮与技术支持。"
+    description: "在天津高教科创园集中开发，我们提供现场设备、餐饮与技术支持。"
   },
   {
     title: "Step 4 · 项目提交",
@@ -131,7 +131,7 @@ const faqItems = [
   {
     question: "活动是线上还是线下？",
     answer:
-      "本届 BoHack 全程线下举行，地点位于上海浦东创新中心。我们提供 24 小时开放的黑客空间与完善的后勤保障。"
+      "本届 BoHack 全程线下举行，地点位于天开高教科创园。我们提供 24 小时开放的黑客空间与完善的后勤保障。"
   },
   {
     question: "需要提前准备代码或方案吗？",
@@ -269,7 +269,7 @@ const HomePage = () => {
               <div>让创造驱散初冬的寒意</div>
             </h1>
             <p className="mx-auto max-w-2xl text-base text-text-body sm:text-lg">
-              BoHack 2025 全球创意黑客松 · 2025 年 11 月 8-10 日 · 上海浦东
+              BoHack 2025 全球创意黑客松 · 2025 年 11 月 8-10 日 · 天津南开
             </p>
             <Link to="/register">
               <button className="mt-8 rounded-lg bg-white px-8 py-3 text-base font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-lg">
