@@ -11,8 +11,19 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use((config) => {
     // 从 localStorage 获取 token
     const token = localStorage.getItem("access_token");
+    console.log("[API Client] 请求配置:", {
+        url: config.url,
+        method: config.method,
+        baseURL: config.baseURL,
+        headers: config.headers,
+        data: config.data
+    });
     if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;
+        console.log("[API Client] 已添加 Authorization 头");
+    }
+    else {
+        console.warn("[API Client] 未找到 access_token");
     }
     return config;
 }, (error) => {
@@ -23,9 +34,11 @@ apiClient.interceptors.response.use((response) => {
     // 直接返回 data，简化调用
     return response.data;
 }, (error) => {
+    console.error("[API Client] 请求失败:", error);
     // 处理不同的错误状态
     if (error.response) {
         const { status, data } = error.response;
+        console.error("[API Client] 响应错误:", { status, data, headers: error.response.headers });
         switch (status) {
             case 401:
                 // 未授权，清除 token 并跳转到登录页
@@ -52,12 +65,12 @@ apiClient.interceptors.response.use((response) => {
     }
     else if (error.request) {
         // 请求已发送但没有收到响应
-        console.error("Network Error:", error.message);
+        console.error("[API Client] 网络错误 - 无响应:", error.request);
         return Promise.reject({ message: "网络错误，请检查网络连接" });
     }
     else {
         // 其他错误
-        console.error("Error:", error.message);
+        console.error("[API Client] 其他错误:", error.message);
         return Promise.reject({ message: error.message || "未知错误" });
     }
 });

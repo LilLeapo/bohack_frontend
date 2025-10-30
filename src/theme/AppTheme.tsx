@@ -25,7 +25,7 @@ export default function AppTheme({ children }: AppThemeProps) {
   }, []);
 
   return (
-    <ThemeProvider theme={theme} disableTransitionOnChange>
+    <ThemeProvider theme={theme} disableTransitionOnChange defaultMode="dark">
       {children}
     </ThemeProvider>
   );

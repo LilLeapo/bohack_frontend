@@ -1,10 +1,18 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useState, useEffect, useRef } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-import Button from "../ui/Button";
-import Container from "../ui/Container";
-import cn from "../../utils/cn";
+import { useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
+import { styled } from '@mui/material/styles';
+import Box from '@mui/material/Box';
+import AppBar from '@mui/material/AppBar';
+import Toolbar from '@mui/material/Toolbar';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Container from '@mui/material/Container';
+import Divider from '@mui/material/Divider';
+import MenuItem from '@mui/material/MenuItem';
+import Drawer from '@mui/material/Drawer';
+import MenuIcon from '@mui/icons-material/Menu';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 const navItems = [
     { label: "首页", path: "/" },
     { label: "活动日程", path: "/schedule" },
@@ -14,38 +22,41 @@ const navItems = [
     { label: "FAQ", path: "/faq" },
     { label: "联系我们", path: "/contact" }
 ];
+const StyledToolbar = styled(Toolbar)(({ theme }) => ({
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexShrink: 0,
+    borderRadius: `calc(${theme.shape.borderRadius}px + 8px)`,
+    backdropFilter: 'blur(24px)',
+    border: '1px solid',
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.2)',
+    padding: '8px 12px',
+}));
 const Navbar = () => {
-    const [isOpen, setIsOpen] = useState(false);
-    const [isVisible, setIsVisible] = useState(true);
-    const lastScrollY = useRef(0);
-    const location = useLocation();
-    const toggleMenu = () => setIsOpen((prev) => !prev);
-    // 判断是否在首页
-    const isHomePage = location.pathname === "/";
-    useEffect(() => {
-        const handleScroll = (e) => {
-            // 如果不在首页，始终显示导航栏
-            if (!isHomePage) {
-                setIsVisible(true);
-                return;
-            }
-            const currentScrollY = e.detail?.scroll?.y ?? 0;
-            // 首页：如果滚动位置小于 50px，隐藏导航栏
-            if (currentScrollY < 50) {
-                setIsVisible(false);
-            }
-            else {
-                // 滚动位置大于 50px 时，显示导航栏
-                setIsVisible(true);
-            }
-            lastScrollY.current = currentScrollY;
-        };
-        // 监听 Locomotive Scroll 的自定义事件
-        window.addEventListener("locomotiveScroll", handleScroll);
-        return () => {
-            window.removeEventListener("locomotiveScroll", handleScroll);
-        };
-    }, [isHomePage]);
-    return (_jsxs("header", { className: cn("sticky top-0 z-40 border-b border-border-main bg-bg-primary/90 backdrop-blur transition-transform duration-300", !isVisible && "-translate-y-full"), children: [_jsxs(Container, { className: "flex h-16 items-center justify-between gap-6", children: [_jsxs(Link, { to: "/", className: "flex items-center gap-2 text-lg font-semibold", children: [_jsx("span", { className: "flex h-9 w-9 items-center justify-center rounded-lg bg-accent-blue text-base font-bold text-white", children: "BH" }), _jsx("span", { className: "text-text-head", children: "BoHack" })] }), _jsx("nav", { className: "hidden items-center gap-2 text-sm font-medium text-text-body lg:flex", children: navItems.map((item) => (_jsx(NavLink, { to: item.path, className: ({ isActive }) => cn("rounded-md px-3 py-2 transition-colors hover:text-text-head", isActive && "text-accent-blue"), children: item.label }, item.path))) }), _jsxs("div", { className: "hidden items-center gap-3 lg:flex", children: [_jsx(Button, { variant: "secondary", size: "xs", asChild: true, children: _jsx(Link, { to: "/login", children: "\u767B\u5F55" }) }), _jsx(Button, { variant: "white", size: "xs", asChild: true, children: _jsx(Link, { to: "/register", children: "\u7ACB\u5373\u62A5\u540D" }) })] }), _jsx("button", { type: "button", onClick: toggleMenu, className: "inline-flex h-10 w-10 items-center justify-center rounded-md border border-border-main text-text-head lg:hidden", "aria-label": "Toggle navigation", children: isOpen ? _jsx(X, { className: "h-5 w-5" }) : _jsx(Menu, { className: "h-5 w-5" }) })] }), isOpen && (_jsx("div", { className: "border-t border-border-main bg-bg-primary pb-6 pt-3 lg:hidden", children: _jsxs(Container, { className: "flex flex-col gap-3", children: [navItems.map((item) => (_jsx(NavLink, { to: item.path, onClick: () => setIsOpen(false), className: ({ isActive }) => cn("rounded-md px-3 py-2 text-sm font-medium text-text-body transition-colors hover:bg-bg-secondary hover:text-text-head", isActive && "text-accent-blue"), children: item.label }, item.path))), _jsxs("div", { className: "mt-2 flex flex-col gap-2", children: [_jsx(Button, { variant: "secondary", className: "justify-center", asChild: true, children: _jsx(Link, { to: "/login", onClick: () => setIsOpen(false), children: "\u767B\u5F55" }) }), _jsx(Button, { variant: "white", className: "justify-center", asChild: true, children: _jsx(Link, { to: "/register", onClick: () => setIsOpen(false), children: "\u7ACB\u5373\u62A5\u540D" }) })] })] }) }))] }));
+    const [open, setOpen] = useState(false);
+    const toggleDrawer = (newOpen) => () => {
+        setOpen(newOpen);
+    };
+    return (_jsx(AppBar, { position: "fixed", enableColorOnDark: true, sx: {
+            boxShadow: 0,
+            bgcolor: 'transparent',
+            backgroundImage: 'none',
+            mt: 'calc(var(--template-frame-height, 0px) + 28px)',
+        }, children: _jsx(Container, { maxWidth: "lg", children: _jsxs(StyledToolbar, { variant: "dense", disableGutters: true, children: [_jsxs(Box, { sx: { flexGrow: 1, display: 'flex', alignItems: 'center', px: 0 }, children: [_jsxs(RouterLink, { to: "/", style: { display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }, children: [_jsx(Box, { sx: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '8px', bgcolor: 'white', color: 'black', fontWeight: 'bold', fontSize: '14px' }, children: "BH" }), _jsx(Box, { sx: { fontSize: '18px', fontWeight: 600, color: 'white' }, children: "BoHack" })] }), _jsx(Box, { sx: { display: { xs: 'none', md: 'flex' }, ml: 2 }, children: navItems.map((item) => (_jsx(Button, { component: RouterLink, to: item.path, variant: "text", size: "small", sx: { color: 'white' }, children: item.label }, item.path))) })] }), _jsxs(Box, { sx: {
+                            display: { xs: 'none', md: 'flex' },
+                            gap: 1,
+                            alignItems: 'center',
+                        }, children: [_jsx(Button, { component: RouterLink, to: "/login", variant: "text", size: "small", sx: { color: 'white' }, children: "\u767B\u5F55" }), _jsx(Button, { component: RouterLink, to: "/register", variant: "contained", size: "small", sx: { bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }, children: "\u7ACB\u5373\u62A5\u540D" })] }), _jsxs(Box, { sx: { display: { xs: 'flex', md: 'none' }, gap: 1 }, children: [_jsx(IconButton, { "aria-label": "Menu button", onClick: toggleDrawer(true), sx: { color: 'white' }, children: _jsx(MenuIcon, {}) }), _jsx(Drawer, { anchor: "top", open: open, onClose: toggleDrawer(false), PaperProps: {
+                                    sx: {
+                                        top: 'var(--template-frame-height, 0px)',
+                                        bgcolor: 'rgba(0, 0, 0, 0.95)',
+                                    },
+                                }, children: _jsxs(Box, { sx: { p: 2 }, children: [_jsx(Box, { sx: {
+                                                display: 'flex',
+                                                justifyContent: 'flex-end',
+                                            }, children: _jsx(IconButton, { onClick: toggleDrawer(false), sx: { color: 'white' }, children: _jsx(CloseRoundedIcon, {}) }) }), navItems.map((item) => (_jsx(MenuItem, { component: RouterLink, to: item.path, onClick: toggleDrawer(false), sx: { color: 'white' }, children: item.label }, item.path))), _jsx(Divider, { sx: { my: 3, borderColor: 'rgba(255, 255, 255, 0.1)' } }), _jsx(MenuItem, { children: _jsx(Button, { component: RouterLink, to: "/register", variant: "contained", fullWidth: true, sx: { bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }, children: "\u7ACB\u5373\u62A5\u540D" }) }), _jsx(MenuItem, { children: _jsx(Button, { component: RouterLink, to: "/login", variant: "outlined", fullWidth: true, sx: { color: 'white', borderColor: 'white' }, children: "\u767B\u5F55" }) })] }) })] })] }) }) }));
 };
 export default Navbar;

@@ -19,5 +19,5 @@ export default function AppTheme({ children }) {
             },
         });
     }, []);
-    return (_jsx(ThemeProvider, { theme: theme, disableTransitionOnChange: true, children: children }));
+    return (_jsx(ThemeProvider, { theme: theme, disableTransitionOnChange: true, defaultMode: "dark", children: children }));
 }

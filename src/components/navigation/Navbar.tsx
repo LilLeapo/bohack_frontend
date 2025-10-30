@@ -1,9 +1,17 @@
-import { useState, useEffect, useRef } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-import Button from "../ui/Button";
-import Container from "../ui/Container";
-import cn from "../../utils/cn";
+import { useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
+import { styled, alpha } from '@mui/material/styles';
+import Box from '@mui/material/Box';
+import AppBar from '@mui/material/AppBar';
+import Toolbar from '@mui/material/Toolbar';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Container from '@mui/material/Container';
+import Divider from '@mui/material/Divider';
+import MenuItem from '@mui/material/MenuItem';
+import Drawer from '@mui/material/Drawer';
+import MenuIcon from '@mui/icons-material/Menu';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 
 const navItems = [
   { label: "首页", path: "/" },
@@ -15,132 +23,127 @@ const navItems = [
   { label: "联系我们", path: "/contact" }
 ];
 
+const StyledToolbar = styled(Toolbar)(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexShrink: 0,
+  borderRadius: `calc(${theme.shape.borderRadius}px + 8px)`,
+  backdropFilter: 'blur(24px)',
+  border: '1px solid',
+  borderColor: 'rgba(255, 255, 255, 0.1)',
+  backgroundColor: 'rgba(0, 0, 0, 0.4)',
+  boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.2)',
+  padding: '8px 12px',
+}));
+
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-  const lastScrollY = useRef(0);
-  const location = useLocation();
+  const [open, setOpen] = useState(false);
 
-  const toggleMenu = () => setIsOpen((prev) => !prev);
-
-  // 判断是否在首页
-  const isHomePage = location.pathname === "/";
-
-  useEffect(() => {
-    const handleScroll = (e: CustomEvent) => {
-      // 如果不在首页，始终显示导航栏
-      if (!isHomePage) {
-        setIsVisible(true);
-        return;
-      }
-
-      const currentScrollY = e.detail?.scroll?.y ?? 0;
-
-      // 首页：如果滚动位置小于 50px，隐藏导航栏
-      if (currentScrollY < 50) {
-        setIsVisible(false);
-      } else {
-        // 滚动位置大于 50px 时，显示导航栏
-        setIsVisible(true);
-      }
-
-      lastScrollY.current = currentScrollY;
-    };
-
-    // 监听 Locomotive Scroll 的自定义事件
-    window.addEventListener("locomotiveScroll", handleScroll as any);
-
-    return () => {
-      window.removeEventListener("locomotiveScroll", handleScroll as any);
-    };
-  }, [isHomePage]);
+  const toggleDrawer = (newOpen: boolean) => () => {
+    setOpen(newOpen);
+  };
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 border-b border-border-main bg-bg-primary/90 backdrop-blur transition-transform duration-300",
-        !isVisible && "-translate-y-full"
-      )}
+    <AppBar
+      position="fixed"
+      enableColorOnDark
+      sx={{
+        boxShadow: 0,
+        bgcolor: 'transparent',
+        backgroundImage: 'none',
+        mt: 'calc(var(--template-frame-height, 0px) + 28px)',
+      }}
     >
-      <Container className="flex h-16 items-center justify-between gap-6">
-        <Link to="/" className="flex items-center gap-2 text-lg font-semibold">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-blue text-base font-bold text-white">
-            BH
-          </span>
-          <span className="text-text-head">BoHack</span>
-        </Link>
-
-        <nav className="hidden items-center gap-2 text-sm font-medium text-text-body lg:flex">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) =>
-                cn(
-                  "rounded-md px-3 py-2 transition-colors hover:text-text-head",
-                  isActive && "text-accent-blue"
-                )
-              }
+      <Container maxWidth="lg">
+        <StyledToolbar variant="dense" disableGutters>
+          <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', px: 0 }}>
+            <RouterLink to="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '8px', bgcolor: 'white', color: 'black', fontWeight: 'bold', fontSize: '14px' }}>
+                BH
+              </Box>
+              <Box sx={{ fontSize: '18px', fontWeight: 600, color: 'white' }}>
+                BoHack
+              </Box>
+            </RouterLink>
+            <Box sx={{ display: { xs: 'none', md: 'flex' }, ml: 2 }}>
+              {navItems.map((item) => (
+                <Button
+                  key={item.path}
+                  component={RouterLink}
+                  to={item.path}
+                  variant="text"
+                  size="small"
+                  sx={{ color: 'white' }}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </Box>
+          </Box>
+          <Box
+            sx={{
+              display: { xs: 'none', md: 'flex' },
+              gap: 1,
+              alignItems: 'center',
+            }}
+          >
+            <Button component={RouterLink} to="/login" variant="text" size="small" sx={{ color: 'white' }}>
+              登录
+            </Button>
+            <Button component={RouterLink} to="/register" variant="contained" size="small" sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
+              立即报名
+            </Button>
+          </Box>
+          <Box sx={{ display: { xs: 'flex', md: 'none' }, gap: 1 }}>
+            <IconButton aria-label="Menu button" onClick={toggleDrawer(true)} sx={{ color: 'white' }}>
+              <MenuIcon />
+            </IconButton>
+            <Drawer
+              anchor="top"
+              open={open}
+              onClose={toggleDrawer(false)}
+              PaperProps={{
+                sx: {
+                  top: 'var(--template-frame-height, 0px)',
+                  bgcolor: 'rgba(0, 0, 0, 0.95)',
+                },
+              }}
             >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
+              <Box sx={{ p: 2 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                  }}
+                >
+                  <IconButton onClick={toggleDrawer(false)} sx={{ color: 'white' }}>
+                    <CloseRoundedIcon />
+                  </IconButton>
+                </Box>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <Button variant="secondary" size="xs" asChild>
-            <Link to="/login">登录</Link>
-          </Button>
-          <Button variant="white" size="xs" asChild>
-            <Link to="/register">立即报名</Link>
-          </Button>
-        </div>
-
-        <button
-          type="button"
-          onClick={toggleMenu}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border-main text-text-head lg:hidden"
-          aria-label="Toggle navigation"
-        >
-          {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+                {navItems.map((item) => (
+                  <MenuItem key={item.path} component={RouterLink} to={item.path} onClick={toggleDrawer(false)} sx={{ color: 'white' }}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+                <Divider sx={{ my: 3, borderColor: 'rgba(255, 255, 255, 0.1)' }} />
+                <MenuItem>
+                  <Button component={RouterLink} to="/register" variant="contained" fullWidth sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
+                    立即报名
+                  </Button>
+                </MenuItem>
+                <MenuItem>
+                  <Button component={RouterLink} to="/login" variant="outlined" fullWidth sx={{ color: 'white', borderColor: 'white' }}>
+                    登录
+                  </Button>
+                </MenuItem>
+              </Box>
+            </Drawer>
+          </Box>
+        </StyledToolbar>
       </Container>
-
-      {isOpen && (
-        <div className="border-t border-border-main bg-bg-primary pb-6 pt-3 lg:hidden">
-          <Container className="flex flex-col gap-3">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                onClick={() => setIsOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    "rounded-md px-3 py-2 text-sm font-medium text-text-body transition-colors hover:bg-bg-secondary hover:text-text-head",
-                    isActive && "text-accent-blue"
-                  )
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-
-            <div className="mt-2 flex flex-col gap-2">
-              <Button variant="secondary" className="justify-center" asChild>
-                <Link to="/login" onClick={() => setIsOpen(false)}>
-                  登录
-                </Link>
-              </Button>
-              <Button variant="white" className="justify-center" asChild>
-                <Link to="/register" onClick={() => setIsOpen(false)}>
-                  立即报名
-                </Link>
-              </Button>
-            </div>
-          </Container>
-        </div>
-      )}
-    </header>
+    </AppBar>
   );
 };
 
