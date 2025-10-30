@@ -1,62 +1,123 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useNavigate } from "react-router-dom";
-import Container from "../components/ui/Container";
-import Input from "../components/ui/Input";
-import Button from "../components/ui/Button";
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import CssBaseline from '@mui/material/CssBaseline';
+import FormLabel from '@mui/material/FormLabel';
+import FormControl from '@mui/material/FormControl';
+import Link from '@mui/material/Link';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import Stack from '@mui/material/Stack';
+import MuiCard from '@mui/material/Card';
+import { styled } from '@mui/material/styles';
+import AppTheme from "../theme/AppTheme";
+import { BoHackIcon } from "../components/auth/BoHackIcon";
+import ForgotPasswordDialog from "../components/auth/ForgotPasswordDialog";
 import { authService } from "../lib/api/authService";
 import { useAuthStore } from "../stores/authStore";
-const loginSchema = z.object({
-    identifier: z.string().min(1, "请输入邮箱或用户名"),
-    password: z.string().min(6, "密码至少 6 位")
-});
-const LoginPage = () => {
+const Card = styled(MuiCard)(({ theme }) => ({
+    display: 'flex',
+    flexDirection: 'column',
+    alignSelf: 'center',
+    width: '100%',
+    padding: theme.spacing(4),
+    gap: theme.spacing(2),
+    margin: 'auto',
+    [theme.breakpoints.up('sm')]: {
+        maxWidth: '450px',
+    },
+    boxShadow: 'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
+}));
+const SignInContainer = styled(Stack)(({ theme }) => ({
+    height: '100vh',
+    minHeight: '100vh',
+    overflow: 'hidden',
+    padding: theme.spacing(2),
+    [theme.breakpoints.up('sm')]: {
+        padding: theme.spacing(4),
+    },
+    '&::before': {
+        content: '""',
+        display: 'block',
+        position: 'absolute',
+        zIndex: -1,
+        inset: 0,
+        backgroundImage: 'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
+        backgroundRepeat: 'no-repeat',
+    },
+}));
+export default function LoginPage() {
     const navigate = useNavigate();
-    const [apiError, setApiError] = useState("");
     const setAuth = useAuthStore((state) => state.setAuth);
-    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
-        resolver: zodResolver(loginSchema)
-    });
-    const onSubmit = async (values) => {
-        setApiError("");
+    const [identifierError, setIdentifierError] = useState(false);
+    const [identifierErrorMessage, setIdentifierErrorMessage] = useState('');
+    const [passwordError, setPasswordError] = useState(false);
+    const [passwordErrorMessage, setPasswordErrorMessage] = useState('');
+    const [open, setOpen] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const handleClickOpen = () => setOpen(true);
+    const handleClose = () => setOpen(false);
+    const validateInputs = () => {
+        const identifier = document.getElementById('identifier');
+        const password = document.getElementById('password');
+        let isValid = true;
+        if (!identifier.value || identifier.value.length < 1) {
+            setIdentifierError(true);
+            setIdentifierErrorMessage('请输入邮箱或用户名');
+            isValid = false;
+        }
+        else {
+            setIdentifierError(false);
+            setIdentifierErrorMessage('');
+        }
+        if (!password.value || password.value.length < 6) {
+            setPasswordError(true);
+            setPasswordErrorMessage('密码至少 6 位');
+            isValid = false;
+        }
+        else {
+            setPasswordError(false);
+            setPasswordErrorMessage('');
+        }
+        return isValid;
+    };
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        if (!validateInputs())
+            return;
+        setIsSubmitting(true);
+        const data = new FormData(event.currentTarget);
+        const identifier = data.get('identifier');
+        const password = data.get('password');
         try {
-            // 调用登录 API
-            console.log("开始登录...", values.identifier);
-            const response = await authService.login(values.identifier, values.password);
-            console.log("登录响应:", response);
+            const response = await authService.login(identifier, password);
             if (response.code === 200 || response.code === 0) {
-                // 先存储 token 到 localStorage，这样后续请求才能带上 Authorization 头
-                console.log("存储 token...");
                 localStorage.setItem("access_token", response.data.access_token);
                 localStorage.setItem("refresh_token", response.data.refresh_token);
-                // 获取用户信息
-                console.log("获取用户信息...");
                 const userResponse = await authService.getProfile();
-                console.log("用户信息响应:", userResponse);
                 if (userResponse.code === 200 || userResponse.code === 0) {
-                    // 存储完整的认证信息到 store
-                    console.log("存储认证信息到 store...");
                     setAuth(response.data, userResponse.data);
-                    console.log("认证信息已存储，准备跳转");
-                    // 跳转到报名页面
                     navigate("/register");
                 }
                 else {
-                    setApiError("获取用户信息失败");
+                    setIdentifierErrorMessage("获取用户信息失败");
+                    setIdentifierError(true);
                 }
             }
             else {
-                setApiError(response.message || "登录失败");
+                setIdentifierErrorMessage(response.message || "登录失败");
+                setIdentifierError(true);
             }
         }
         catch (error) {
-            console.error("登录错误:", error);
-            setApiError(error.message || "登录失败，请检查用户名和密码");
+            setIdentifierErrorMessage(error.message || "登录失败，请检查用户名和密码");
+            setIdentifierError(true);
+        }
+        finally {
+            setIsSubmitting(false);
         }
     };
-    return (_jsx("div", { "data-scroll-section": true, className: "bg-bg-primary py-16 sm:py-20 lg:py-24", children: _jsx(Container, { size: "narrow", className: "max-w-md", children: _jsxs("div", { className: "rounded-md border border-border-main bg-bg-surface p-10 shadow-subtle", children: [_jsxs("header", { className: "mb-8 space-y-2 text-center", children: [_jsx("h1", { className: "text-3xl font-semibold text-text-head", children: "\u767B\u5F55\u63A7\u5236\u53F0" }), _jsx("p", { className: "text-sm text-text-body", children: "\u4F7F\u7528\u6CE8\u518C\u65F6\u586B\u5199\u7684\u90AE\u7BB1\u6216\u7528\u6237\u540D\u767B\u5F55\uFF0C\u67E5\u770B\u62A5\u540D\u72B6\u6001\u4E0E\u9879\u76EE\u8FDB\u5C55\u3002" })] }), apiError && (_jsx("div", { className: "mb-6 rounded-md border border-error-red/60 bg-error-red/10 p-4 text-sm text-error-red", children: apiError })), _jsxs("form", { className: "space-y-5", onSubmit: handleSubmit(onSubmit), noValidate: true, children: [_jsxs("div", { className: "space-y-2", children: [_jsx("label", { className: "text-sm font-medium text-text-head", children: "\u90AE\u7BB1\u6216\u7528\u6237\u540D" }), _jsx(Input, { type: "text", placeholder: "hello@example.com \u6216 username", ...register("identifier") }), errors.identifier && (_jsx("p", { className: "text-xs text-error-red", children: errors.identifier.message }))] }), _jsxs("div", { className: "space-y-2", children: [_jsx("label", { className: "text-sm font-medium text-text-head", children: "\u5BC6\u7801" }), _jsx(Input, { type: "password", placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022", ...register("password") }), errors.password && (_jsx("p", { className: "text-xs text-error-red", children: errors.password.message }))] }), _jsx(Button, { type: "submit", className: "w-full", isLoading: isSubmitting, children: "\u767B\u5F55" })] }), _jsxs("p", { className: "mt-6 text-center text-sm text-text-muted", children: ["\u6CA1\u6709\u8D26\u53F7\uFF1F", _jsx("a", { href: "/signup", className: "text-accent-purple", children: "\u6CE8\u518C" })] })] }) }) }));
-};
-export default LoginPage;
+    return (_jsxs(AppTheme, { children: [_jsx(CssBaseline, { enableColorScheme: true }), _jsx(SignInContainer, { direction: "column", justifyContent: "space-between", children: _jsxs(Card, { variant: "outlined", children: [_jsx(BoHackIcon, {}), _jsx(Typography, { component: "h1", variant: "h4", sx: { width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }, children: "\u767B\u5F55" }), _jsxs(Box, { component: "form", onSubmit: handleSubmit, noValidate: true, sx: { display: 'flex', flexDirection: 'column', width: '100%', gap: 2 }, children: [_jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "identifier", children: "\u90AE\u7BB1\u6216\u7528\u6237\u540D" }), _jsx(TextField, { error: identifierError, helperText: identifierErrorMessage, id: "identifier", type: "text", name: "identifier", placeholder: "hello@example.com \u6216 username", autoComplete: "email", autoFocus: true, required: true, fullWidth: true, variant: "outlined", color: identifierError ? 'error' : 'primary' })] }), _jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "password", children: "\u5BC6\u7801" }), _jsx(TextField, { error: passwordError, helperText: passwordErrorMessage, name: "password", placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022", type: "password", id: "password", autoComplete: "current-password", required: true, fullWidth: true, variant: "outlined", color: passwordError ? 'error' : 'primary' })] }), _jsx(ForgotPasswordDialog, { open: open, handleClose: handleClose }), _jsx(Button, { type: "submit", fullWidth: true, variant: "contained", disabled: isSubmitting, children: isSubmitting ? '登录中...' : '登录' }), _jsx(Link, { component: "button", type: "button", onClick: handleClickOpen, variant: "body2", sx: { alignSelf: 'center' }, children: "\u5FD8\u8BB0\u5BC6\u7801\uFF1F" })] }), _jsxs(Typography, { sx: { textAlign: 'center' }, children: ["\u6CA1\u6709\u8D26\u53F7\uFF1F", ' ', _jsx(Link, { href: "/signup", variant: "body2", sx: { alignSelf: 'center' }, children: "\u6CE8\u518C" })] })] }) })] }));
+}

@@ -22,6 +22,9 @@ import ProtectedRoute from "../components/auth/ProtectedRoute";
 const AppRoutes = () => {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
+
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/schedule" element={<SchedulePage />} />
@@ -31,8 +34,6 @@ const AppRoutes = () => {
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/register" element={<ProtectedRoute><RegisterPage /></ProtectedRoute>} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/login" element={<LoginPage />} />
       </Route>
 
       <Route path="/dashboard" element={<DashboardLayout />}>

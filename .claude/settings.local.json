@@ -12,7 +12,10 @@
       "Bash(pnpm build)",
       "Bash(tree:*)",
       "Bash(npm install axios)",
-      "Bash(pnpm install:*)"
+      "Bash(pnpm install:*)",
+      "Bash(npm install:*)",
+      "Bash(pnpm dev)",
+      "Bash(git rm:*)"
     ],
     "deny": [],
     "ask": []
