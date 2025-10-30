@@ -227,33 +227,29 @@ const HomePage = () => {
       <section
         ref={heroSectionRef}
         data-scroll-section
-        className="relative min-h-screen overflow-hidden bg-neutral-950 py-20 sm:py-28"
+        className="relative flex min-h-screen items-center overflow-hidden bg-neutral-950 py-20 sm:py-28"
       >
         {/* Background Effects */}
-        <div className="pointer-events-none absolute inset-0">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           {/* BG Effect */}
-          <div className="absolute left-[84px] top-[-2px] h-[1762px] w-[1560px] opacity-10">
-            <div className="absolute bottom-0 left-[-0.13%] right-[-0.13%] top-0">
-              <img
-                src="/bg-effect.svg"
-                alt=""
-                className="block h-full w-full max-w-none object-cover"
-              />
-            </div>
+          <div className="absolute left-1/2 top-0 h-[150vh] w-[120vw] min-w-[1400px] -translate-x-1/2 opacity-10">
+            <img
+              src="/bg-effect.svg"
+              alt=""
+              className="h-full w-full object-cover object-center"
+            />
           </div>
           {/* Gradient & Grid */}
-          <div className="absolute left-[-115px] top-[450px] h-[2219px] w-[1958px]">
-            <div className="absolute inset-[-14.42%_-16.34%_-2.66%_-16.34%]">
-              <img
-                src="/gradient-grid.svg"
-                alt=""
-                className="block h-full w-full max-w-none object-cover"
-              />
-            </div>
+          <div className="absolute left-1/2 top-[75%] h-[180vh] w-[140vw] min-w-[1600px] -translate-x-1/2 -translate-y-1/4 opacity-90">
+            <img
+              src="/gradient-grid.svg"
+              alt=""
+              className="h-full w-full object-cover object-center"
+            />
           </div>
         </div>
 
-        <Container className="relative z-10 flex flex-col items-center gap-12 text-center">
+        <Container className="relative z-10 flex w-full flex-col items-center gap-12 text-center">
           <span
             data-scroll
             data-scroll-speed="-2"
