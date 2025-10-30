@@ -157,68 +157,78 @@ const HomePage = () => {
 
     gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      if (heroTitleRef.current) {
-        gsap.fromTo(
-          heroTitleRef.current,
-          { opacity: 0, y: 40 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: heroTitleRef.current,
-              scroller: "[data-scroll-container]",
-              start: "top 80%",
-              toggleActions: "play none none none"
-            }
-          }
-        );
-      }
+    let ctx: gsap.Context | null = null;
 
-      if (parallaxImageRef.current) {
-        gsap.to(parallaxImageRef.current, {
-          y: -80,
-          ease: "none",
-          scrollTrigger: {
-            trigger: parallaxImageRef.current,
-            scroller: "[data-scroll-container]",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true
-          }
+    // Add a small delay to ensure DOM is fully ready
+    const timer = setTimeout(() => {
+      ctx = gsap.context(() => {
+        // Check if elements exist before animating
+        if (heroTitleRef.current) {
+          gsap.fromTo(
+            heroTitleRef.current,
+            { opacity: 0, y: 40 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 1.1,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: heroTitleRef.current,
+                scroller: "[data-scroll-container]",
+                start: "top 80%",
+                toggleActions: "play none none none"
+              }
+            }
+          );
+        }
+
+        if (parallaxImageRef.current) {
+          gsap.to(parallaxImageRef.current, {
+            y: -80,
+            ease: "none",
+            scrollTrigger: {
+              trigger: parallaxImageRef.current,
+              scroller: "[data-scroll-container]",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true
+            }
+          });
+        }
+
+        const sections = gsap.utils.toArray<HTMLElement>(
+          "[data-scroll-section].js-fade-section"
+        );
+
+        sections.forEach((section) => {
+          if (!section || section === heroSectionRef.current) return;
+
+          gsap.fromTo(
+            section,
+            { autoAlpha: 0, y: 80 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 1,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: section,
+                scroller: "[data-scroll-container]",
+                start: "top 85%",
+                toggleActions: "play none none reverse"
+              }
+            }
+          );
         });
-      }
-
-      const sections = gsap.utils.toArray<HTMLElement>(
-        "[data-scroll-section].js-fade-section"
-      );
-
-      sections.forEach((section) => {
-        if (section === heroSectionRef.current) return;
-
-        gsap.fromTo(
-          section,
-          { autoAlpha: 0, y: 80 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 1,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: section,
-              scroller: "[data-scroll-container]",
-              start: "top 85%",
-              toggleActions: "play none none reverse"
-            }
-          }
-        );
-      });
-    }, pageRef);
+      }, pageRef);
+    }, 100);
 
     return () => {
-      ctx.revert();
+      clearTimeout(timer);
+      if (ctx) {
+        ctx.revert();
+      }
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
     };
   }, [prefersReducedMotion]);
 
