@@ -10,15 +10,10 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
-import { styled, ThemeProvider, createTheme } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
+import AppTheme from "../theme/AppTheme";
 import { BoHackIcon } from "../components/auth/BoHackIcon";
 import { authService } from "../lib/api/authService";
-
-const theme = createTheme({
-  palette: {
-    primary: { main: '#4876EF' },
-  },
-});
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
@@ -30,13 +25,14 @@ const Card = styled(MuiCard)(({ theme }) => ({
   margin: 'auto',
   boxShadow: 'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
   [theme.breakpoints.up('sm')]: {
-    width: '450px',
+    maxWidth: '450px',
   },
 }));
 
 const SignUpContainer = styled(Stack)(({ theme }) => ({
-  height: 'calc((1 - var(--template-frame-height, 0)) * 100dvh)',
-  minHeight: '100%',
+  height: '100vh',
+  minHeight: '100vh',
+  overflow: 'hidden',
   padding: theme.spacing(2),
   [theme.breakpoints.up('sm')]: {
     padding: theme.spacing(4),
@@ -47,7 +43,7 @@ const SignUpContainer = styled(Stack)(({ theme }) => ({
     position: 'absolute',
     zIndex: -1,
     inset: 0,
-    backgroundImage: 'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
+    backgroundImage: 'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
     backgroundRepeat: 'no-repeat',
   },
 }));
@@ -184,7 +180,7 @@ export default function SignupPage() {
   };
 
   return (
-    <ThemeProvider theme={theme}>
+    <AppTheme>
       <CssBaseline enableColorScheme />
       <SignUpContainer direction="column" justifyContent="space-between">
         <Card variant="outlined">
@@ -285,6 +281,6 @@ export default function SignupPage() {
           </Typography>
         </Card>
       </SignUpContainer>
-    </ThemeProvider>
+    </AppTheme>
   );
 }

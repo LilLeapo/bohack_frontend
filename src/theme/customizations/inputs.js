@@ -71,6 +71,7 @@ export const inputsCustomizations = {
                 },
                 variants: [
                     { props: { size: 'medium' }, style: { height: '2.5rem' } },
+                    { props: { multiline: true }, style: { height: 'auto', minHeight: '5rem' } },
                 ],
             }),
             notchedOutline: { border: 'none' },

@@ -11,14 +11,10 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
-import { styled, ThemeProvider, createTheme } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
+import AppTheme from "../theme/AppTheme";
 import { BoHackIcon } from "../components/auth/BoHackIcon";
 import { authService } from "../lib/api/authService";
-const theme = createTheme({
-    palette: {
-        primary: { main: '#4876EF' },
-    },
-});
 const Card = styled(MuiCard)(({ theme }) => ({
     display: 'flex',
     flexDirection: 'column',
@@ -29,12 +25,13 @@ const Card = styled(MuiCard)(({ theme }) => ({
     margin: 'auto',
     boxShadow: 'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
     [theme.breakpoints.up('sm')]: {
-        width: '450px',
+        maxWidth: '450px',
     },
 }));
 const SignUpContainer = styled(Stack)(({ theme }) => ({
-    height: 'calc((1 - var(--template-frame-height, 0)) * 100dvh)',
-    minHeight: '100%',
+    height: '100vh',
+    minHeight: '100vh',
+    overflow: 'hidden',
     padding: theme.spacing(2),
     [theme.breakpoints.up('sm')]: {
         padding: theme.spacing(4),
@@ -45,7 +42,7 @@ const SignUpContainer = styled(Stack)(({ theme }) => ({
         position: 'absolute',
         zIndex: -1,
         inset: 0,
-        backgroundImage: 'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
+        backgroundImage: 'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
         backgroundRepeat: 'no-repeat',
     },
 }));
@@ -173,5 +170,5 @@ export default function SignupPage() {
             setIsSubmitting(false);
         }
     };
-    return (_jsxs(ThemeProvider, { theme: theme, children: [_jsx(CssBaseline, { enableColorScheme: true }), _jsx(SignUpContainer, { direction: "column", justifyContent: "space-between", children: _jsxs(Card, { variant: "outlined", children: [_jsx(BoHackIcon, {}), _jsx(Typography, { component: "h1", variant: "h4", sx: { width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }, children: "\u6CE8\u518C" }), _jsxs(Box, { component: "form", onSubmit: handleSubmit, sx: { display: 'flex', flexDirection: 'column', gap: 2 }, children: [_jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "name", children: "\u7528\u6237\u540D" }), _jsx(TextField, { autoComplete: "username", name: "name", required: true, fullWidth: true, id: "name", placeholder: "\u8BF7\u8F93\u5165\u7528\u6237\u540D", error: nameError, helperText: nameErrorMessage, color: nameError ? 'error' : 'primary' })] }), _jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "email", children: "\u90AE\u7BB1" }), _jsx(TextField, { required: true, fullWidth: true, id: "email", placeholder: "your@email.com", name: "email", autoComplete: "email", variant: "outlined", error: emailError, helperText: emailErrorMessage, color: emailError ? 'error' : 'primary' })] }), _jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "code", children: "\u9A8C\u8BC1\u7801" }), _jsxs(Box, { sx: { display: 'flex', gap: 1 }, children: [_jsx(TextField, { required: true, id: "code", name: "code", placeholder: "\u8BF7\u8F93\u5165\u9A8C\u8BC1\u7801", variant: "outlined", error: codeError, helperText: codeErrorMessage, color: codeError ? 'error' : 'primary', sx: { flex: 1 } }), _jsx(Button, { variant: "outlined", onClick: handleSendCode, disabled: countdown > 0 || sendingCode, sx: { minWidth: '120px' }, children: sendingCode ? '发送中...' : countdown > 0 ? `${countdown}秒` : '发送验证码' })] })] }), _jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "password", children: "\u5BC6\u7801" }), _jsx(TextField, { required: true, fullWidth: true, name: "password", placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022", type: "password", id: "password", autoComplete: "new-password", variant: "outlined", error: passwordError, helperText: passwordErrorMessage, color: passwordError ? 'error' : 'primary' })] }), _jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "confirmPassword", children: "\u786E\u8BA4\u5BC6\u7801" }), _jsx(TextField, { required: true, fullWidth: true, name: "confirmPassword", placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022", type: "password", id: "confirmPassword", autoComplete: "new-password", variant: "outlined", error: confirmPasswordError, helperText: confirmPasswordErrorMessage, color: confirmPasswordError ? 'error' : 'primary' })] }), _jsx(Button, { type: "submit", fullWidth: true, variant: "contained", disabled: isSubmitting, children: isSubmitting ? '注册中...' : '注册' })] }), _jsxs(Typography, { sx: { textAlign: 'center' }, children: ["\u5DF2\u6709\u8D26\u53F7\uFF1F", ' ', _jsx(Link, { href: "/login", variant: "body2", sx: { alignSelf: 'center' }, children: "\u767B\u5F55" })] })] }) })] }));
+    return (_jsxs(AppTheme, { children: [_jsx(CssBaseline, { enableColorScheme: true }), _jsx(SignUpContainer, { direction: "column", justifyContent: "space-between", children: _jsxs(Card, { variant: "outlined", children: [_jsx(BoHackIcon, {}), _jsx(Typography, { component: "h1", variant: "h4", sx: { width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }, children: "\u6CE8\u518C" }), _jsxs(Box, { component: "form", onSubmit: handleSubmit, sx: { display: 'flex', flexDirection: 'column', gap: 2 }, children: [_jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "name", children: "\u7528\u6237\u540D" }), _jsx(TextField, { autoComplete: "username", name: "name", required: true, fullWidth: true, id: "name", placeholder: "\u8BF7\u8F93\u5165\u7528\u6237\u540D", error: nameError, helperText: nameErrorMessage, color: nameError ? 'error' : 'primary' })] }), _jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "email", children: "\u90AE\u7BB1" }), _jsx(TextField, { required: true, fullWidth: true, id: "email", placeholder: "your@email.com", name: "email", autoComplete: "email", variant: "outlined", error: emailError, helperText: emailErrorMessage, color: emailError ? 'error' : 'primary' })] }), _jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "code", children: "\u9A8C\u8BC1\u7801" }), _jsxs(Box, { sx: { display: 'flex', gap: 1 }, children: [_jsx(TextField, { required: true, id: "code", name: "code", placeholder: "\u8BF7\u8F93\u5165\u9A8C\u8BC1\u7801", variant: "outlined", error: codeError, helperText: codeErrorMessage, color: codeError ? 'error' : 'primary', sx: { flex: 1 } }), _jsx(Button, { variant: "outlined", onClick: handleSendCode, disabled: countdown > 0 || sendingCode, sx: { minWidth: '120px' }, children: sendingCode ? '发送中...' : countdown > 0 ? `${countdown}秒` : '发送验证码' })] })] }), _jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "password", children: "\u5BC6\u7801" }), _jsx(TextField, { required: true, fullWidth: true, name: "password", placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022", type: "password", id: "password", autoComplete: "new-password", variant: "outlined", error: passwordError, helperText: passwordErrorMessage, color: passwordError ? 'error' : 'primary' })] }), _jsxs(FormControl, { children: [_jsx(FormLabel, { htmlFor: "confirmPassword", children: "\u786E\u8BA4\u5BC6\u7801" }), _jsx(TextField, { required: true, fullWidth: true, name: "confirmPassword", placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022", type: "password", id: "confirmPassword", autoComplete: "new-password", variant: "outlined", error: confirmPasswordError, helperText: confirmPasswordErrorMessage, color: confirmPasswordError ? 'error' : 'primary' })] }), _jsx(Button, { type: "submit", fullWidth: true, variant: "contained", disabled: isSubmitting, children: isSubmitting ? '注册中...' : '注册' })] }), _jsxs(Typography, { sx: { textAlign: 'center' }, children: ["\u5DF2\u6709\u8D26\u53F7\uFF1F", ' ', _jsx(Link, { href: "/login", variant: "body2", sx: { alignSelf: 'center' }, children: "\u767B\u5F55" })] })] }) })] }));
 }

@@ -59,7 +59,6 @@ export interface UpdateProfileRequest {
 
 // Registration types
 export interface RegistrationRequest {
-  uid: number;
   description: string;
 }
 
