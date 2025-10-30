@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import cn from "../../utils/cn";
 
-type ButtonVariant = "primary" | "secondary" | "tertiary" | "white";
+type ButtonVariant = "primary" | "secondary" | "tertiary" | "white" | "outline";
 type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -24,7 +24,9 @@ const variantStyles: Record<ButtonVariant, string> = {
   tertiary:
     "bg-primary-blue-light text-primary-blue hover:bg-primary-blue-light/80 focus-visible:outline-primary-blue",
   white:
-    "bg-neutral-100 text-neutral-600 shadow-button hover:bg-neutral-100/90 focus-visible:outline-neutral-100"
+    "bg-neutral-100 text-neutral-600 shadow-button hover:bg-neutral-100/90 focus-visible:outline-neutral-100",
+  outline:
+    "bg-transparent text-text-body border border-border-main hover:bg-bg-surface hover:border-accent-purple focus-visible:outline-accent-purple"
 };
 
 const sizeStyles: Record<ButtonSize, string> = {

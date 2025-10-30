@@ -79,6 +79,6 @@ const MainLayout = ({ children }) => {
             locomotiveInstanceRef.current?.update();
         });
     }, [location.pathname, location.search, location.hash]);
-    return (_jsxs("div", { ref: scrollContainerRef, "data-scroll-container": true, className: "bg-bg-primary text-text-body", children: [_jsx(Navbar, {}), _jsxs("main", { children: [_jsx(Outlet, {}), children] }), _jsx(Footer, {})] }));
+    return (_jsxs("div", { ref: scrollContainerRef, "data-scroll-container": true, className: "text-text-body", children: [_jsx(Navbar, {}), _jsxs("main", { className: "bg-bg-primary", children: [_jsx(Outlet, {}), children] }), _jsx(Footer, {})] }));
 };
 export default MainLayout;

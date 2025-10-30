@@ -59,9 +59,8 @@ export interface UpdateProfileRequest {
 
 // Registration types
 export interface RegistrationRequest {
-  teamName: string;
-  leader: boolean;
-  note: string;
+  uid: number;
+  description: string;
 }
 
 export interface Registration {
@@ -98,4 +97,71 @@ export interface UploadImageResponse {
   size: number;
   mime: string;
   filename: string;
+}
+
+// Registration Form types (3-page form)
+export interface RegistrationFormData {
+  // Page 1: Basic Information
+  nickname: string;
+  fullName: string;
+  gender: "male" | "female" | "other";
+  birthDate: string;
+  school: string;
+  phone: string;
+  email: string;
+  resumeUrl?: string;
+  hearAbout: string;
+
+  // Page 2: Skills
+  technicalSkills: string;
+  pastActivities?: Array<{
+    name: string;
+    description: string;
+  }>;
+  portfolioLinks?: string;
+
+  // Page 3: Reflection Questions
+  question1: {
+    question: string;
+    answer: string;
+  };
+  question2: {
+    question: string;
+    answer: string;
+  };
+  question3?: string;
+}
+
+// Serialized note structure for API
+export interface RegistrationNote {
+  basicInfo: {
+    nickname: string;
+    fullName: string;
+    gender: string;
+    birthDate: string;
+    school: string;
+    phone: string;
+    email: string;
+    resumeUrl?: string;
+    hearAbout: string;
+  };
+  skills: {
+    technicalSkills: string;
+    pastActivities?: Array<{
+      name: string;
+      description: string;
+    }>;
+    portfolioLinks?: string;
+  };
+  reflections: {
+    question1: {
+      question: string;
+      answer: string;
+    };
+    question2: {
+      question: string;
+      answer: string;
+    };
+    question3?: string;
+  };
 }

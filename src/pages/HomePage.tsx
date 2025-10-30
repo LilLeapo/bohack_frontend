@@ -266,7 +266,7 @@ const HomePage = () => {
               className="space-y-4 text-4xl font-semibold text-text-head sm:text-6xl"
             >
                 <div className="text-5xl sm:text-7xl">BoHack 2025</div>
-              <div>48 小时，构建未来的开发者体验</div>
+              <div>让创造驱散初冬的寒意</div>
             </h1>
             <p className="mx-auto max-w-2xl text-base text-text-body sm:text-lg">
               BoHack 2025 全球创意黑客松 · 2025 年 11 月 8-10 日 · 上海浦东

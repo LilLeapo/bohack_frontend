@@ -3,8 +3,9 @@ import PageSection from "../components/sections/PageSection";
 
 const ContactPage = () => {
   return (
-    <div data-scroll-section className="bg-bg-primary py-16 sm:py-20 lg:py-24">
-      <Container size="narrow" className="space-y-10">
+    <>
+      <div data-scroll-section className="bg-bg-primary py-16 sm:py-20 lg:py-24">
+        <Container size="narrow" className="space-y-10">
         <header className="space-y-4 text-center">
           <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">
             联系我们
@@ -55,21 +56,24 @@ const ContactPage = () => {
             </p>
           </div>
         </div>
-      </Container>
-      <PageSection
-        className="bg-bg-secondary"
-        align="center"
-        title="加入志愿者团队"
-        description="你可以协助会场运营、技术支持或媒体内容。如果感兴趣，填写表单，我们将在一周内联系你。"
-      >
-        <a
-          href="https://forms.bohack.io/volunteer"
-          className="inline-flex items-center justify-center rounded-md bg-accent-purple px-6 py-3 text-sm font-medium text-white hover:bg-purple-dark"
+        </Container>
+      </div>
+      <div data-scroll-section className="bg-bg-secondary py-16 sm:py-20 lg:py-24">
+        <PageSection
+          className="bg-bg-secondary"
+          align="center"
+          title="加入志愿者团队"
+          description="你可以协助会场运营、技术支持或媒体内容。如果感兴趣，填写表单，我们将在一周内联系你。"
         >
-          志愿者报名表
-        </a>
-      </PageSection>
-    </div>
+          <a
+            href="https://forms.bohack.io/volunteer"
+            className="inline-flex items-center justify-center rounded-md bg-accent-purple px-6 py-3 text-sm font-medium text-white hover:bg-purple-dark"
+          >
+            志愿者报名表
+          </a>
+        </PageSection>
+      </div>
+    </>
   );
 };
 

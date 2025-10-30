@@ -1,42 +1,35 @@
 import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import Container from "../components/ui/Container";
 import Input from "../components/ui/Input";
 import Textarea from "../components/ui/Textarea";
 import Button from "../components/ui/Button";
+import StepIndicator from "../components/ui/StepIndicator";
+import FileUpload from "../components/ui/FileUpload";
 import { registrationService } from "../lib/api/registrationService";
+import { uploadService } from "../lib/api/uploadService";
 import { useAuthStore } from "../stores/authStore";
-
-const registrationSchema = z.object({
-  fullName: z.string().min(2, "请输入姓名"),
-  email: z.string().email("请输入有效邮箱"),
-  phone: z.string().min(6, "请输入联系电话"),
-  role: z.enum(["engineer", "designer", "pm", "other"], {
-    errorMap: () => ({ message: "请选择角色" })
-  }),
-  experience: z.string().min(1, "请选择经验情况"),
-  techStack: z
-    .string()
-    .min(10, "请简单说明熟悉的技术栈或主要技能（至少 10 个字符）"),
-  needTeam: z.enum(["yes", "no"]),
-  motivation: z
-    .string()
-    .min(10, "请描述参赛动机（至少 10 个字符）")
-    .max(800, "请限制在 800 字以内"),
-  agreeTerms: z.literal(true, {
-    errorMap: () => ({ message: "请阅读并同意参赛协议" })
-  })
-});
-
-type RegistrationForm = z.infer<typeof registrationSchema>;
+import {
+  registrationFormSchema,
+  basicInfoSchema,
+  skillsSchema,
+  reflectionSchema,
+  question1Options,
+  question2Options,
+  type RegistrationFormData,
+} from "../schemas/registrationSchema";
+import type { RegistrationNote } from "../types/api";
+import { Plus, Trash2 } from "lucide-react";
 
 const RegisterPage = () => {
+  const [currentStep, setCurrentStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [apiError, setApiError] = useState("");
   const [existingRegistration, setExistingRegistration] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadedFileName, setUploadedFileName] = useState<string>("");
   const user = useAuthStore((state) => state.user);
 
   const {
@@ -44,14 +37,24 @@ const RegisterPage = () => {
     handleSubmit,
     formState: { errors, isSubmitting },
     reset,
-    setValue
-  } = useForm<RegistrationForm>({
-    resolver: zodResolver(registrationSchema),
+    setValue,
+    watch,
+    trigger,
+    control,
+  } = useForm<RegistrationFormData>({
+    resolver: zodResolver(registrationFormSchema),
     defaultValues: {
-      needTeam: "no",
-      role: "engineer",
-      experience: "1-3"
-    }
+      gender: "male",
+      pastActivities: [],
+      question1: { question: "", answer: "" },
+      question2: { question: "", answer: "" },
+    },
+    mode: "onChange",
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "pastActivities",
   });
 
   // 检查是否已报名
@@ -63,7 +66,6 @@ const RegisterPage = () => {
           setExistingRegistration(response.data);
         }
       } catch (error) {
-        // 未报名或其他错误，忽略
         console.log("No existing registration");
       } finally {
         setLoading(false);
@@ -80,48 +82,126 @@ const RegisterPage = () => {
     }
   }, [user, setValue]);
 
-  const onSubmit = async (values: RegistrationForm) => {
+  // 文件上传处理
+  const handleFileSelect = async (file: File) => {
+    setUploadingFile(true);
     setApiError("");
 
     try {
-      // 将表单字段映射到 API 格式
-      const apiData = {
-        teamName: values.fullName, // 使用姓名作为团队名
-        leader: values.needTeam === "no", // 不需要队友 = 是队长
-        note: `
-角色: ${getRoleLabel(values.role)}
-经验: ${values.experience}
-联系方式: ${values.phone}
-
-技术栈/专长:
-${values.techStack}
-
-参赛动机:
-${values.motivation}
-        `.trim()
-      };
-
-      const response = await registrationService.submitRegistration(apiData);
-
+      const response = await uploadService.uploadFile(file);
       if (response.code === 200) {
-        setSubmitted(true);
-        setExistingRegistration(response.data);
-        reset();
+        setValue("resumeUrl", response.data.url);
+        setUploadedFileName(file.name);
       }
     } catch (error: any) {
-      setApiError(error.message || "报名失败，请重试");
+      setApiError(error.message || "文件上传失败");
+    } finally {
+      setUploadingFile(false);
     }
   };
 
-  // 角色标签映射
-  const getRoleLabel = (role: string) => {
-    const labels: Record<string, string> = {
-      engineer: "工程师 / 开发者",
-      designer: "设计师",
-      pm: "产品经理",
-      other: "其他"
-    };
-    return labels[role] || role;
+  const handleFileRemove = () => {
+    setValue("resumeUrl", undefined);
+    setUploadedFileName("");
+  };
+
+  // 步骤验证和导航
+  const handleNextStep = async () => {
+    let fieldsToValidate: any[] = [];
+
+    if (currentStep === 1) {
+      fieldsToValidate = [
+        "nickname",
+        "fullName",
+        "gender",
+        "birthDate",
+        "school",
+        "phone",
+        "email",
+        "hearAbout",
+      ];
+    } else if (currentStep === 2) {
+      fieldsToValidate = ["technicalSkills"];
+    }
+
+    const isValid = await trigger(fieldsToValidate as any);
+    if (isValid) {
+      setCurrentStep(currentStep + 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handlePrevStep = () => {
+    setCurrentStep(currentStep - 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // 表单提交
+  const onSubmit = async (values: RegistrationFormData) => {
+    setApiError("");
+
+    if (!user?.userId) {
+      setApiError("用户信息不完整，请重新登录");
+      return;
+    }
+
+    try {
+      // 构建 JSON note 结构
+      const note: RegistrationNote = {
+        basicInfo: {
+          nickname: values.nickname,
+          fullName: values.fullName,
+          gender: values.gender,
+          birthDate: values.birthDate,
+          school: values.school,
+          phone: values.phone,
+          email: values.email,
+          resumeUrl: values.resumeUrl,
+          hearAbout: values.hearAbout,
+        },
+        skills: {
+          technicalSkills: values.technicalSkills,
+          pastActivities: values.pastActivities,
+          portfolioLinks: values.portfolioLinks,
+        },
+        reflections: {
+          question1: values.question1,
+          question2: values.question2,
+          question3: values.question3,
+        },
+      };
+
+      // 映射到 API 格式 - 需要 uid, description
+      const apiData = {
+        uid: user.userId,
+        description: JSON.stringify(note),
+      };
+
+      console.log("提交报名数据:", apiData);
+      console.log("用户ID:", user.userId, "类型:", typeof user.userId);
+      console.log("description长度:", apiData.description.length);
+
+      const response = await registrationService.submitRegistration(apiData);
+      console.log("报名响应:", response);
+
+      if (response.code === 200 || response.code === 0) {
+        setSubmitted(true);
+        setExistingRegistration(response.data);
+        reset();
+        setCurrentStep(1);
+      }
+    } catch (error: any) {
+      console.error("报名错误:", error);
+
+      // 显示详细的验证错误
+      if (error.data && Array.isArray(error.data) && error.data.length > 0) {
+        const errorMessages = error.data.map((err: any) => err.msg || err.message || JSON.stringify(err)).join(", ");
+        console.error("详细错误:", error.data);
+        setApiError(`参数校验失败: ${errorMessages}`);
+      } else {
+        setApiError(error.message || "报名失败，请重试");
+      }
+    }
   };
 
   // 如果正在加载
@@ -184,12 +264,12 @@ ${values.motivation}
             </p>
           </header>
 
-          {/* 成功消息 */}
-          {submitted && (
-            <div className="mb-8 rounded-md border border-success-green/60 bg-success-green/10 p-4 text-sm text-success-green">
-              报名信息已提交成功！请留意邮箱，组委会将会尽快与你联系。
-            </div>
-          )}
+          {/* 步骤指示器 */}
+          <StepIndicator
+            currentStep={currentStep}
+            totalSteps={3}
+            steps={["基本信息", "技能经历", "思考问题"]}
+          />
 
           {/* 错误消息 */}
           {apiError && (
@@ -197,175 +277,313 @@ ${values.motivation}
               {apiError}
             </div>
           )}
-          <form
-            className="space-y-8"
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-          >
-            <section className="space-y-6">
-              <h2 className="text-xl font-semibold text-text-head">基本信息</h2>
-              <div className="grid gap-6 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-text-head">
-                    姓名
-                  </label>
-                  <Input placeholder="你的姓名" {...register("fullName")} />
-                  {errors.fullName && (
-                    <p className="text-xs text-error-red">
-                      {errors.fullName.message}
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-text-head">
-                    邮箱
-                  </label>
-                  <Input placeholder="hello@example.com" {...register("email")} />
-                  {errors.email && (
-                    <p className="text-xs text-error-red">
-                      {errors.email.message}
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-text-head">
-                    手机 / 联系方式
-                  </label>
-                  <Input placeholder="+86 138 0000 0000" {...register("phone")} />
-                  {errors.phone && (
-                    <p className="text-xs text-error-red">
-                      {errors.phone.message}
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-text-head">
-                    参赛角色
-                  </label>
-                  <select
-                    className="h-12 w-full rounded-md border border-border-main bg-bg-surface px-4 text-sm text-text-body focus:border-accent-purple focus:outline-none focus:ring-0"
-                    {...register("role")}
-                  >
-                    <option value="engineer">工程师 / 开发者</option>
-                    <option value="designer">设计师</option>
-                    <option value="pm">产品经理</option>
-                    <option value="other">其他</option>
-                  </select>
-                  {errors.role && (
-                    <p className="text-xs text-error-red">{errors.role.message}</p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-text-head">
-                    工作 / 学习经验
-                  </label>
-                  <select
-                    className="h-12 w-full rounded-md border border-border-main bg-bg-surface px-4 text-sm text-text-body focus:border-accent-purple focus:outline-none focus:ring-0"
-                    {...register("experience")}
-                  >
-                    <option value="0-1">0-1 年</option>
-                    <option value="1-3">1-3 年</option>
-                    <option value="3-5">3-5 年</option>
-                    <option value="5+">5 年以上</option>
-                  </select>
-                  {errors.experience && (
-                    <p className="text-xs text-error-red">
-                      {errors.experience.message}
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-text-head">
-                    是否需要组队
-                  </label>
-                  <div className="flex gap-4 rounded-md border border-border-main bg-bg-surface px-4 py-3 text-sm">
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        value="yes"
-                        {...register("needTeam")}
-                        className="h-4 w-4 border-border-main bg-bg-surface text-accent-purple focus:ring-accent-purple"
-                      />
-                      需要队友
+
+          <form onSubmit={handleSubmit(onSubmit)} noValidate>
+            {/* Page 1: Basic Information */}
+            {currentStep === 1 && (
+              <div className="space-y-6">
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-text-head">
+                      昵称 <span className="text-error-red">*</span>
                     </label>
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        value="no"
-                        {...register("needTeam")}
-                        className="h-4 w-4 border-border-main bg-bg-surface text-accent-purple focus:ring-accent-purple"
-                      />
-                      已有团队
-                    </label>
+                    <Input placeholder="你的昵称" {...register("nickname")} />
+                    {errors.nickname && (
+                      <p className="text-xs text-error-red">{errors.nickname.message}</p>
+                    )}
                   </div>
-                  {errors.needTeam && (
-                    <p className="text-xs text-error-red">
-                      {errors.needTeam.message}
-                    </p>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-text-head">
+                      真实姓名 <span className="text-error-red">*</span>
+                    </label>
+                    <Input placeholder="你的真实姓名" {...register("fullName")} />
+                    {errors.fullName && (
+                      <p className="text-xs text-error-red">{errors.fullName.message}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-text-head">
+                      性别 <span className="text-error-red">*</span>
+                    </label>
+                    <select
+                      className="h-12 w-full rounded-md border border-border-main bg-bg-surface px-4 text-sm text-text-body focus:border-accent-purple focus:outline-none focus:ring-0"
+                      {...register("gender")}
+                    >
+                      <option value="male">男</option>
+                      <option value="female">女</option>
+                      <option value="other">其他</option>
+                    </select>
+                    {errors.gender && (
+                      <p className="text-xs text-error-red">{errors.gender.message}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-text-head">
+                      出生日期 <span className="text-error-red">*</span>
+                    </label>
+                    <Input type="date" {...register("birthDate")} />
+                    {errors.birthDate && (
+                      <p className="text-xs text-error-red">{errors.birthDate.message}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-text-head">
+                      学校 <span className="text-error-red">*</span>
+                    </label>
+                    <Input placeholder="你的学校名称" {...register("school")} />
+                    {errors.school && (
+                      <p className="text-xs text-error-red">{errors.school.message}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-text-head">
+                      手机号 <span className="text-error-red">*</span>
+                    </label>
+                    <Input placeholder="138 0000 0000" {...register("phone")} />
+                    {errors.phone && (
+                      <p className="text-xs text-error-red">{errors.phone.message}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2 sm:col-span-2">
+                    <label className="text-sm font-medium text-text-head">
+                      邮箱 <span className="text-error-red">*</span>
+                    </label>
+                    <Input placeholder="hello@example.com" {...register("email")} />
+                    {errors.email && (
+                      <p className="text-xs text-error-red">{errors.email.message}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-text-head">
+                    简历上传（可选）
+                  </label>
+                  <FileUpload
+                    onFileSelect={handleFileSelect}
+                    onFileRemove={handleFileRemove}
+                    uploadedFileName={uploadedFileName}
+                    isUploading={uploadingFile}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-text-head">
+                    如何了解到本次活动 <span className="text-error-red">*</span>
+                  </label>
+                  <Textarea
+                    rows={3}
+                    placeholder="请告诉我们您是如何了解到本次活动的"
+                    {...register("hearAbout")}
+                  />
+                  {errors.hearAbout && (
+                    <p className="text-xs text-error-red">{errors.hearAbout.message}</p>
                   )}
+                </div>
+
+                <div className="flex justify-end">
+                  <Button type="button" onClick={handleNextStep}>
+                    下一步
+                  </Button>
                 </div>
               </div>
-            </section>
+            )}
 
-            <section className="space-y-6">
-              <h2 className="text-xl font-semibold text-text-head">参赛信息</h2>
-              <div className="space-y-4">
+            {/* Page 2: Skills */}
+            {currentStep === 2 && (
+              <div className="space-y-6">
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-text-head">
-                    技术栈 / 专长
+                    技术技能 <span className="text-error-red">*</span>
                   </label>
                   <Textarea
                     rows={4}
-                    placeholder="请介绍你熟悉的技术、工具或作品链接"
-                    {...register("techStack")}
+                    placeholder="请描述您的技术技能，例如：编程语言、框架、工具等"
+                    {...register("technicalSkills")}
                   />
-                  {errors.techStack && (
+                  {errors.technicalSkills && (
                     <p className="text-xs text-error-red">
-                      {errors.techStack.message}
+                      {errors.technicalSkills.message}
                     </p>
                   )}
                 </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <label className="text-sm font-medium text-text-head">
+                      过往活动/项目经历（可选）
+                    </label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => append({ name: "", description: "" })}
+                    >
+                      <Plus className="mr-1 h-4 w-4" />
+                      添加
+                    </Button>
+                  </div>
+
+                  {fields.map((field, index) => (
+                    <div
+                      key={field.id}
+                      className="space-y-3 rounded-lg border border-border-main bg-bg-primary p-4"
+                    >
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-medium text-text-head">
+                          活动/项目 {index + 1}
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => remove(index)}
+                          className="text-error-red hover:text-error-red/80"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <div className="space-y-2">
+                        <Input
+                          placeholder="活动/项目名称"
+                          {...register(`pastActivities.${index}.name`)}
+                        />
+                        {errors.pastActivities?.[index]?.name && (
+                          <p className="text-xs text-error-red">
+                            {errors.pastActivities[index]?.name?.message}
+                          </p>
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Textarea
+                          rows={3}
+                          placeholder="描述"
+                          {...register(`pastActivities.${index}.description`)}
+                        />
+                        {errors.pastActivities?.[index]?.description && (
+                          <p className="text-xs text-error-red">
+                            {errors.pastActivities[index]?.description?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-text-head">
-                    参赛动机 / 期待
+                    作品集链接（可选）
                   </label>
                   <Textarea
-                    rows={5}
-                    placeholder="你希望在 BoHack 完成什么？任何值得分享的故事都欢迎在此写下。"
-                    {...register("motivation")}
+                    rows={3}
+                    placeholder="请提供您的作品集、GitHub、个人网站等链接"
+                    {...register("portfolioLinks")}
                   />
-                  {errors.motivation && (
+                </div>
+
+                <div className="flex justify-between">
+                  <Button type="button" variant="outline" onClick={handlePrevStep}>
+                    上一步
+                  </Button>
+                  <Button type="button" onClick={handleNextStep}>
+                    下一步
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Page 3: Reflection Questions */}
+            {currentStep === 3 && (
+              <div className="space-y-6">
+                <div className="space-y-4">
+                  <label className="text-sm font-medium text-text-head">
+                    思考问题 1 <span className="text-error-red">*</span>
+                  </label>
+                  <select
+                    className="h-12 w-full rounded-md border border-border-main bg-bg-surface px-4 text-sm text-text-body focus:border-accent-purple focus:outline-none focus:ring-0"
+                    {...register("question1.question")}
+                  >
+                    <option value="">请选择一个问题</option>
+                    {question1Options.map((q) => (
+                      <option key={q} value={q}>
+                        {q}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.question1?.question && (
                     <p className="text-xs text-error-red">
-                      {errors.motivation.message}
+                      {errors.question1.question.message}
+                    </p>
+                  )}
+                  <Textarea
+                    rows={5}
+                    placeholder="请输入您的回答"
+                    {...register("question1.answer")}
+                  />
+                  {errors.question1?.answer && (
+                    <p className="text-xs text-error-red">
+                      {errors.question1.answer.message}
                     </p>
                   )}
                 </div>
+
+                <div className="space-y-4">
+                  <label className="text-sm font-medium text-text-head">
+                    思考问题 2 <span className="text-error-red">*</span>
+                  </label>
+                  <select
+                    className="h-12 w-full rounded-md border border-border-main bg-bg-surface px-4 text-sm text-text-body focus:border-accent-purple focus:outline-none focus:ring-0"
+                    {...register("question2.question")}
+                  >
+                    <option value="">请选择一个问题</option>
+                    {question2Options.map((q) => (
+                      <option key={q} value={q}>
+                        {q}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.question2?.question && (
+                    <p className="text-xs text-error-red">
+                      {errors.question2.question.message}
+                    </p>
+                  )}
+                  <Textarea
+                    rows={5}
+                    placeholder="请输入您的回答"
+                    {...register("question2.answer")}
+                  />
+                  {errors.question2?.answer && (
+                    <p className="text-xs text-error-red">
+                      {errors.question2.answer.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-text-head">
+                    推荐朋友（可选）
+                  </label>
+                  <Textarea
+                    rows={3}
+                    placeholder="如果您想推荐朋友参加，请在此填写"
+                    {...register("question3")}
+                  />
+                </div>
+
+                <div className="flex justify-between">
+                  <Button type="button" variant="outline" onClick={handlePrevStep}>
+                    上一步
+                  </Button>
+                  <Button type="submit" isLoading={isSubmitting}>
+                    提交报名
+                  </Button>
+                </div>
               </div>
-            </section>
-
-            <div className="flex items-start gap-3 rounded-md border border-border-main bg-bg-surface px-4 py-3 text-sm">
-              <input
-                type="checkbox"
-                className="mt-1 h-4 w-4 border-border-main bg-bg-surface text-accent-purple focus:ring-accent-purple"
-                {...register("agreeTerms")}
-              />
-              <p>
-                我已阅读并同意
-                <a href="#" className="text-accent-purple">
-                  《BoHack 参赛条款》
-                </a>
-                ，承诺遵守活动规则与行为准则。
-              </p>
-            </div>
-            {errors.agreeTerms && (
-              <p className="text-xs text-error-red">{errors.agreeTerms.message}</p>
             )}
-
-            <div className="flex justify-end">
-              <Button type="submit" size="lg" isLoading={isSubmitting}>
-                提交报名
-              </Button>
-            </div>
           </form>
         </div>
       </Container>

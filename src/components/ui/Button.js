@@ -7,7 +7,8 @@ const variantStyles = {
     primary: "bg-neutral-600 text-neutral-100 shadow-button hover:bg-neutral-600/90 focus-visible:outline-neutral-600",
     secondary: "bg-neutral-200 text-neutral-600 border border-border-light hover:bg-neutral-200/80 hover:border-neutral-600 focus-visible:outline-neutral-600",
     tertiary: "bg-primary-blue-light text-primary-blue hover:bg-primary-blue-light/80 focus-visible:outline-primary-blue",
-    white: "bg-neutral-100 text-neutral-600 shadow-button hover:bg-neutral-100/90 focus-visible:outline-neutral-100"
+    white: "bg-neutral-100 text-neutral-600 shadow-button hover:bg-neutral-100/90 focus-visible:outline-neutral-100",
+    outline: "bg-transparent text-text-body border border-border-main hover:bg-bg-surface hover:border-accent-purple focus-visible:outline-accent-purple"
 };
 const sizeStyles = {
     xs: "px-3 py-1.5 text-xs leading-4 rounded gap-1",

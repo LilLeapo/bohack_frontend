@@ -101,10 +101,10 @@ const MainLayout = ({ children }: PropsWithChildren) => {
     <div
       ref={scrollContainerRef}
       data-scroll-container
-      className="bg-bg-primary text-text-body"
+      className="text-text-body"
     >
       <Navbar />
-      <main>
+      <main className="bg-bg-primary">
         <Outlet />
         {children}
       </main>

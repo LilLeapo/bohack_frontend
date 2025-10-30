@@ -37,9 +37,15 @@ html.has-scroll-smooth body {
 
 [data-scroll-container] {
   min-height: 100vh;
+  height: auto;
 }
 
 [data-scroll-section] {
   position: relative;
   width: 100%;
+}
+
+/* 确保 main 元素延伸到填充空间 */
+main {
+  min-height: 100vh;
 }

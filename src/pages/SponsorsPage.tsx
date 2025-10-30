@@ -48,12 +48,13 @@ const SponsorsPage = () => {
           ))}
         </div>
       </Container>
-      <PageSection
-        className="bg-bg-primary"
-        align="center"
-        title="成为赞助商"
-        description="我们提供品牌曝光、人才招募、技术专场等多种合作权益。欢迎与我们讨论定制方案。"
-      >
+      <div className="mt-16">
+        <PageSection
+          className="bg-bg-secondary"
+          align="center"
+          title="成为赞助商"
+          description="我们提供品牌曝光、人才招募、技术专场等多种合作权益。欢迎与我们讨论定制方案。"
+        >
         <div className="mx-auto max-w-xl rounded-md border border-border-main bg-bg-surface p-6 text-left text-sm text-text-body shadow-subtle">
           <p>赞助权益包含：</p>
           <ul className="mt-3 list-disc space-y-2 pl-5">
@@ -69,7 +70,8 @@ const SponsorsPage = () => {
             </a>
           </p>
         </div>
-      </PageSection>
+        </PageSection>
+      </div>
     </div>
   );
 };

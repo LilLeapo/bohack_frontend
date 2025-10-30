@@ -34,21 +34,37 @@ const LoginPage = () => {
 
     try {
       // 调用登录 API
+      console.log("开始登录...", values.identifier);
       const response = await authService.login(values.identifier, values.password);
+      console.log("登录响应:", response);
 
-      if (response.code === 200) {
+      if (response.code === 200 || response.code === 0) {
+        // 先存储 token 到 localStorage，这样后续请求才能带上 Authorization 头
+        console.log("存储 token...");
+        localStorage.setItem("access_token", response.data.access_token);
+        localStorage.setItem("refresh_token", response.data.refresh_token);
+
         // 获取用户信息
+        console.log("获取用户信息...");
         const userResponse = await authService.getProfile();
+        console.log("用户信息响应:", userResponse);
 
-        if (userResponse.code === 200) {
-          // 存储认证信息到 store
+        if (userResponse.code === 200 || userResponse.code === 0) {
+          // 存储完整的认证信息到 store
+          console.log("存储认证信息到 store...");
           setAuth(response.data, userResponse.data);
+          console.log("认证信息已存储，准备跳转");
 
           // 跳转到报名页面
           navigate("/register");
+        } else {
+          setApiError("获取用户信息失败");
         }
+      } else {
+        setApiError(response.message || "登录失败");
       }
     } catch (error: any) {
+      console.error("登录错误:", error);
       setApiError(error.message || "登录失败，请检查用户名和密码");
     }
   };
