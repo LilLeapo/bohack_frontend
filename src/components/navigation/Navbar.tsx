@@ -17,7 +17,6 @@ const navItems = [
   { label: "首页", path: "/" },
   { label: "活动日程", path: "/schedule" },
   { label: "新闻公告", path: "/news" },
-  { label: "评委团队", path: "/judges" },
   { label: "赞助伙伴", path: "/sponsors" },
   { label: "FAQ", path: "/faq" },
   { label: "联系我们", path: "/contact" }
@@ -57,37 +56,31 @@ const Navbar = () => {
     >
       <Container maxWidth="lg">
         <StyledToolbar variant="dense" disableGutters>
-          <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', px: 0 }}>
-            <RouterLink to="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '8px', bgcolor: 'white', color: 'black', fontWeight: 'bold', fontSize: '14px' }}>
-                BH
-              </Box>
-              <Box sx={{ fontSize: '18px', fontWeight: 600, color: 'white' }}>
-                BoHack
-              </Box>
-            </RouterLink>
-            <Box sx={{ display: { xs: 'none', md: 'flex' }, ml: 2 }}>
-              {navItems.map((item) => (
-                <Button
-                  key={item.path}
-                  component={RouterLink}
-                  to={item.path}
-                  variant="text"
-                  size="small"
-                  sx={{ color: 'white' }}
-                >
-                  {item.label}
-                </Button>
-              ))}
+          <RouterLink to="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '8px', bgcolor: 'white', color: 'black', fontWeight: 'bold', fontSize: '14px' }}>
+              BH
             </Box>
+            <Box sx={{ fontSize: '18px', fontWeight: 600, color: 'white' }}>
+              BoHack
+            </Box>
+          </RouterLink>
+
+          <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' }, justifyContent: 'center', gap: 3 }}>
+            {navItems.map((item) => (
+              <Button
+                key={item.path}
+                component={RouterLink}
+                to={item.path}
+                variant="text"
+                size="small"
+                sx={{ color: 'white' }}
+              >
+                {item.label}
+              </Button>
+            ))}
           </Box>
-          <Box
-            sx={{
-              display: { xs: 'none', md: 'flex' },
-              gap: 1,
-              alignItems: 'center',
-            }}
-          >
+
+          <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center' }}>
             <Button component={RouterLink} to="/login" variant="text" size="small" sx={{ color: 'white' }}>
               登录
             </Button>
