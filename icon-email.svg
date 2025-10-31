@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 31 27" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Email" filter="url(#filter0_d_3_1144)">
+<path id="Vector" d="M4.61538 6.57963C4.61538 4.94252 5.94252 3.61538 7.57963 3.61538H23.1419C24.7791 3.61538 26.1062 4.94252 26.1062 6.57963V18.3445C26.1062 19.9816 24.7791 21.3087 23.1419 21.3087H7.57963C5.94252 21.3087 4.61538 19.9816 4.61538 18.3445L4.61538 6.57963Z" fill="var(--fill-0, white)" stroke="var(--stroke-0, #6D758F)" stroke-width="1.23077" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_2" d="M5.76056 4.21287L13.9685 11.5833C14.7572 12.2915 15.9557 12.2822 16.7332 11.5616L24.6635 4.21287" fill="var(--fill-0, #B4B9C9)"/>
+<path id="Vector_3" d="M5.76055 4.39617L13.9685 11.7666C14.7572 12.4748 15.9557 12.4655 16.7332 11.7449L24.6635 4.39617" stroke="var(--stroke-0, #6D758F)" stroke-width="1.23077" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<filter id="filter0_d_3_1144" x="0" y="0" width="30.7216" height="26.9241" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0969792 0 0 0 0 0.127894 0 0 0 0 0.2375 0 0 0 0.08 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_3_1144"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_3_1144" result="shape"/>
+</filter>
+</defs>
+</svg>

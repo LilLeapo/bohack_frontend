@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 31 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Download" filter="url(#filter0_d_3_1149)">
+<g id="Vector">
+<path d="M6.7878 17.374C6.7878 17.374 4.61538 17.0119 4.61538 14.1154C4.61538 11.6343 6.53496 9.60167 8.96994 9.42148C9.15092 6.18448 11.8331 3.61538 15.1154 3.61538C18.3976 3.61538 21.0798 6.18448 21.2609 9.42148C23.6958 9.60167 25.6154 11.6343 25.6154 14.1154C25.6154 17.0119 23.443 17.374 23.443 17.374" fill="var(--fill-0, white)"/>
+<path d="M6.7878 17.374C6.7878 17.374 4.61538 17.0119 4.61538 14.1154C4.61538 11.6343 6.53496 9.60167 8.96994 9.42148C9.15092 6.18448 11.8331 3.61538 15.1154 3.61538C18.3976 3.61538 21.0798 6.18448 21.2609 9.42148C23.6958 9.60167 25.6154 11.6343 25.6154 14.1154C25.6154 17.0119 23.443 17.374 23.443 17.374" stroke="var(--stroke-0, #6D758F)" stroke-width="1.23077" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path id="Vector_2" d="M18.374 20.9947L15.1154 24.6154L11.8567 20.9947" stroke="var(--stroke-0, #6D758F)" stroke-width="1.23077" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_3" d="M15.1154 23.1671V15.2016" stroke="var(--stroke-0, #6D758F)" stroke-width="1.23077" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<filter id="filter0_d_3_1149" x="0" y="0" width="30.2308" height="30.2308" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0969792 0 0 0 0 0.127894 0 0 0 0 0.2375 0 0 0 0.08 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_3_1149"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_3_1149" result="shape"/>
+</filter>
+</defs>
+</svg>
