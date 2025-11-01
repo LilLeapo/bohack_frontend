@@ -1,3 +1,16 @@
-cd /root/bohack/bo-hack-frontend
+```bash
+pnpm install
 pnpm build
-sudo cp -r dist/* /var/www/bohack.top/
+pnpm run dev
+```
+
+# 内容更新
+push到main分支之后，action自动deploy，到服务器执行
+### Server Update:
+```bash
+cd /root/bohack/bo-hack-frontend
+git fetch origin deploy
+git checkout deploy
+git pull origin deploy
+sudo cp -r * /var/www/bohack.top/
+```
