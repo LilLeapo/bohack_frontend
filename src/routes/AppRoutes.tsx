@@ -4,7 +4,6 @@ import HomePage from "../pages/HomePage";
 import SchedulePage from "../pages/SchedulePage";
 import NewsPage from "../pages/NewsPage";
 import NewsDetailPage from "../pages/NewsDetailPage";
-import SponsorsPage from "../pages/SponsorsPage";
 import FaqPage from "../pages/FaqPage";
 import ContactPage from "../pages/ContactPage";
 import RegisterPage from "../pages/RegisterPage";
@@ -30,7 +29,6 @@ const AppRoutes = () => {
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/news" element={<NewsPage />} />
         <Route path="/news/:newsId" element={<NewsDetailPage />} />
-        <Route path="/sponsors" element={<SponsorsPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/register" element={<ProtectedRoute><RegisterPage /></ProtectedRoute>} />

@@ -19,7 +19,6 @@ const navItems = [
     { label: "首页", path: "/" },
     { label: "活动日程", path: "/schedule" },
     { label: "新闻公告", path: "/news" },
-    { label: "赞助伙伴", path: "/sponsors" },
     { label: "FAQ", path: "/faq" },
     { label: "联系我们", path: "/contact" }
 ];

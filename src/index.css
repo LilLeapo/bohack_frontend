@@ -38,14 +38,42 @@ html.has-scroll-smooth body {
 [data-scroll-container] {
   min-height: 100vh;
   height: auto;
+  /* 硬件加速优化 */
+  transform: translateZ(0);
+  will-change: transform;
+  /* 滚动性能优化 */
+  -webkit-overflow-scrolling: touch;
+  backface-visibility: hidden;
+  perspective: 1000px;
 }
 
 [data-scroll-section] {
   position: relative;
   width: 100%;
+  /* 硬件加速 */
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 /* 确保 main 元素延伸到填充空间 */
 main {
   min-height: 100vh;
+}
+
+/* 滚动性能优化类 */
+.scroll-optimized {
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* 为动画元素添加优化 */
+[data-scroll], [data-scroll-section] {
+  transform-style: preserve-3d;
+}
+
+/* 禁用某些浏览器的滚动条样式优化 */
+::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
 }

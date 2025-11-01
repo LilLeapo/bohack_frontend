@@ -39,25 +39,25 @@ const featureItems = [
   {
     title: "丰厚奖金与荣誉",
     description:
-      "总奖金池 50 万元人民币，覆盖最佳技术实现、最佳社会影响等多个奖项，团队与个人都能获得舞台与曝光。",
+      "奖项丰富、覆盖面广，覆盖主题奖、赛道奖等多个奖项，团队与个人都能获得舞台与曝光。",
     icon: Award
   },
   {
     title: "行业大咖与导师",
     description:
-      "来自 Stripe、Vercel、OpenAI 等公司的评委与导师全程陪伴，针对产品策略、架构设计和融资路径提供即时建议。",
+      "来自知名企业的专业评委与导师在路演阶段全程陪伴，针对产品策略、架构设计和融资路径提供即时建议。",
     icon: UsersRound
   },
   {
     title: "技术工作坊",
     description:
-      "赛前一周推出密集型 Workshop，包含 AI 应用快速落地、前端性能优化与产品叙事训练，帮助团队快速对齐方向。",
+      "赛前、赛中推出线上与线下的Workshop,与知名公司的创始人面对面交流，感受最新最酷的创业思潮。",
     icon: Laptop2
   },
   {
     title: "结识优秀伙伴",
     description:
-      "200+ 参赛者覆盖前端、后端、设计、商业等背景，Hack 期间的社交与配对环节将促成更多长期合作。",
+      "100+参赛者覆盖前端、后端、设计、商业等背景，Hack 期间的社交与配对环节将促成更多长期合作。",
     icon: Handshake
   }
 ];
@@ -97,28 +97,28 @@ const sponsors = [
 const timelineSteps = [
   {
     title: "Step 1 · 立即报名",
-    date: "即日起 - 2025 年 10 月 25 日",
-    description: "提交个人或团队信息，选择意向赛道，我们将在 48 小时内确认参赛资格。"
+    date: "即日起 - 2025 年 11 月 27 日",
+    description: "注册账号并提交个人信息，报名成功后我们将滚动录取参赛者并将结果发送至邮箱，请时刻关注邮箱信息。"
   },
   {
-    title: "Step 2 · 组队与创意",
-    date: "2025 年 10 月 26 日 - 11 月 1 日",
-    description: "参加线上配对活动，与潜在队友打磨创意，并提前预约导师方向。"
+    title: "Step 2 · 签到与组队",
+    date: "2025 年 11 月 28 日",
+    description: "在比赛当天按时签到并自行组队，与潜在队友打磨创意"
   },
   {
-    title: "Step 3 · 48 小时开发",
-    date: "2025 年 11 月 8 - 10 日",
+    title: "Step 3 · 42 小时开发",
+    date: "2025 年 11 月 28 - 30 日",
     description: "在天津高教科创园集中开发，我们提供现场设备、餐饮与技术支持。"
   },
   {
     title: "Step 4 · 项目提交",
-    date: "2025 年 11 月 10 日 18:00",
+    date: "2025 年 11 月 30 日 9:00前",
     description: "提交最终 Demo、文档与演示材料，评审组将进行初筛与评分。"
   },
   {
     title: "Step 5 · 路演与评审",
-    date: "2025 年 11 月 10 日 19:00",
-    description: "入围团队现场路演，评委提问点评，最终公布获奖名单与颁奖。"
+    date: "2025 年 11 月 30 日",
+    description: "入围团队现场路演，评委提问点评，最终公布获奖名单与颁奖，最后还有趣味的After Party哦~"
   }
 ];
 
@@ -202,7 +202,7 @@ const HomePage = () => {
 
         sections.forEach((section) => {
           if (!section || section === heroSectionRef.current) return;
-
+          
           gsap.fromTo(
             section,
             { autoAlpha: 0, y: 80 },
@@ -265,11 +265,13 @@ const HomePage = () => {
               ref={heroTitleRef}
               className="space-y-4 text-4xl font-semibold text-text-head sm:text-6xl"
             >
-                <div className="text-5xl sm:text-7xl">BoHack 2025</div>
+              <div className="text-5xl sm:text-7xl">BoHack 2025</div>
               <div>让创造驱散初冬的寒意</div>
             </h1>
             <p className="mx-auto max-w-2xl text-base text-text-body sm:text-lg">
-              BoHack 2025 全球创意黑客松 · 2025 年 11 月 8-10 日 · 天津南开
+              <span className="block sm:inline">BoHack 2025 天津黑客松</span>
+              <span className="hidden sm:inline"> · </span>
+              <span className="block sm:inline">2025 年 11 月 28-30 日 · 天津南开</span>
             </p>
             <Link to="/register">
               <button className="mt-8 rounded-lg bg-white px-8 py-3 text-base font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-lg">
@@ -348,7 +350,7 @@ const HomePage = () => {
       <section data-scroll-section className="js-fade-section">
         <PageSection
           title="你将获得什么？"
-          description="BoHack 的舞台为每支队伍提供资源、导师与曝光，让你的想法真正触达世界。"
+          description="BoHack的舞台为每支队伍提供资源供给、技术支持与媒体曝光，让你的想法真正地触达世界。"
         >
           <div className="grid gap-6 md:grid-cols-2">
             {featureItems.map((feature) => (
@@ -368,8 +370,8 @@ const HomePage = () => {
               实地体验 · 氛围先睹为快
             </h2>
             <p className="text-base text-text-body sm:text-lg">
-              黑客松核心赛区开放 24 小时，现场配备充足电源、展示区与导师休息室。ScrollTrigger
-              与 Locomotive Scroll 的组合，让我们可以在网页上模拟这种富有节奏感的步调与沉浸式体验。
+              黑客松核心赛区24小时，现场配备充足电源、展示区、休息室与医务室。
+              完善的配套设施与舒适的开发环境为你的创造保驾护航。
             </p>
           </div>
           <div className="flex-1">
@@ -383,7 +385,7 @@ const HomePage = () => {
         </Container>
       </section>
 
-      <section data-scroll-section className="js-fade-section">
+      {/* <section data-scroll-section className="js-fade-section">
         <PageSection
           title="重量级评委"
           description="评委团来自全球头部科技公司与投资机构，他们将以产品体验、技术深度和商业潜力等维度为你的项目评分。"
@@ -394,9 +396,9 @@ const HomePage = () => {
             ))}
           </div>
         </PageSection>
-      </section>
+      </section> */}
 
-      <section
+      {/* <section
         data-scroll-section
         className="js-fade-section bg-bg-secondary"
       >
@@ -411,7 +413,7 @@ const HomePage = () => {
             ))}
           </div>
         </PageSection>
-      </section>
+      </section> */}
 
       <section data-scroll-section className="js-fade-section">
         <PageSection
@@ -440,7 +442,7 @@ const HomePage = () => {
       <section data-scroll-section className="js-fade-section">
         <PageSection
           title="准备好接受挑战了吗？"
-          description="抓住这次与全球优秀开发者同台竞技的机会，让你的创意在 48 小时内跃迁为现实。"
+          description="抓住这次与全球优秀开发者同台竞技的机会，让你的创意在 42 小时内跃迁为现实。"
           align="center"
         >
           <div className="flex flex-col items-center gap-4">
@@ -448,7 +450,7 @@ const HomePage = () => {
               <Link to="/register">立即报名</Link>
             </Button>
             <p className="text-sm text-text-muted">
-              名额有限，报名确认采用滚动审核机制。
+              名额有限，参赛者名单将采用滚动录取机制。
             </p>
           </div>
         </PageSection>

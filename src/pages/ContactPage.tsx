@@ -56,7 +56,7 @@ const ContactPage = () => {
           </div>
         </div>
 
-        <div className="space-y-6 text-center">
+        {/* <div className="space-y-6 text-center">
           <h2 className="text-2xl font-semibold text-text-head sm:text-3xl">
             加入志愿者团队
           </h2>
@@ -69,7 +69,7 @@ const ContactPage = () => {
           >
             志愿者报名表
           </a>
-        </div>
+        </div> */}
       </Container>
     </div>
   );
