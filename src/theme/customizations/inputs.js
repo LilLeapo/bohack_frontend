@@ -56,7 +56,23 @@ export const inputsCustomizations = {
     },
     MuiOutlinedInput: {
         styleOverrides: {
-            input: { padding: 0 },
+            input: {
+                padding: 0,
+                outline: 'none',
+                boxShadow: 'none',
+                border: 0,
+                backgroundColor: 'transparent',
+                '&:focus': {
+                    outline: 'none',
+                    boxShadow: 'none',
+                    border: 0,
+                },
+                '&:focus-visible': {
+                    outline: 'none',
+                    boxShadow: 'none',
+                    border: 0,
+                },
+            },
             root: ({ theme }) => ({
                 padding: '8px 12px',
                 color: (theme.vars || theme).palette.text.primary,
@@ -64,10 +80,17 @@ export const inputsCustomizations = {
                 border: `1px solid ${(theme.vars || theme).palette.divider}`,
                 backgroundColor: (theme.vars || theme).palette.background.default,
                 transition: 'border 120ms ease-in',
+                outline: 'none',
+                boxShadow: 'none',
                 '&:hover': { borderColor: gray[400] },
                 [`&.${outlinedInputClasses.focused}`]: {
-                    outline: `3px solid ${alpha(brand[500], 0.5)}`,
+                    outline: 'none',
+                    boxShadow: 'none',
                     borderColor: brand[400],
+                },
+                '&:focus-within': {
+                    outline: 'none',
+                    boxShadow: 'none',
                 },
                 variants: [
                     { props: { size: 'medium' }, style: { height: '2.5rem' } },
