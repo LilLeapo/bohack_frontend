@@ -11,6 +11,8 @@ const MainLayout = ({ children }: PropsWithChildren) => {
   const locomotiveInstanceRef = useRef<LocomotiveScroll | null>(null);
   const location = useLocation();
 
+  const shouldHideNavFooter = false;
+
   useEffect(() => {
     const scrollEl = scrollContainerRef.current;
     if (!scrollEl) return;
@@ -73,17 +75,37 @@ const MainLayout = ({ children }: PropsWithChildren) => {
     ScrollTrigger.addEventListener("refresh", handleRefresh);
     ScrollTrigger.refresh();
 
-    // 延迟更新以确保所有内容都已加载
     setTimeout(() => {
       locomotive.update();
       ScrollTrigger.refresh();
     }, 100);
 
+    let rafId: number | null = null;
+    const resizeObserver = new ResizeObserver(() => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        try {
+          locomotive.update();
+          ScrollTrigger.refresh();
+        } catch (e) {
+          /* ignore */
+        }
+        rafId = null;
+      });
+    });
+    resizeObserver.observe(scrollEl);
+
     return () => {
       ScrollTrigger.removeEventListener("refresh", handleRefresh);
       unsubscribeScroll?.();
 
-      // 清理所有 ScrollTrigger 实例，防止残留动画引用
+      try {
+        resizeObserver.disconnect();
+      } catch (e) {
+        /* ignore */
+      }
+      if (rafId !== null) cancelAnimationFrame(rafId);
+
       ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
 
       locomotive.destroy();
@@ -92,10 +114,37 @@ const MainLayout = ({ children }: PropsWithChildren) => {
   }, []);
 
   useEffect(() => {
+    let topResetTimer: number | null = null;
     requestAnimationFrame(() => {
       locomotiveInstanceRef.current?.update();
     });
-  }, [location.pathname, location.search, location.hash]);
+
+    if (shouldHideNavFooter) {
+      requestAnimationFrame(() => {
+        try {
+          locomotiveInstanceRef.current?.update();
+          locomotiveInstanceRef.current?.scrollTo?.(0, { duration: 0, disableLerp: true });
+          ScrollTrigger.refresh();
+        } catch (e) {
+          // ignore
+        }
+      });
+
+      topResetTimer = window.setTimeout(() => {
+        try {
+          locomotiveInstanceRef.current?.update();
+          locomotiveInstanceRef.current?.scrollTo?.(0, { duration: 0, disableLerp: true });
+          ScrollTrigger.refresh();
+        } catch (e) {
+          // ignore
+        }
+      }, 120);
+    }
+
+    return () => {
+      if (topResetTimer !== null) clearTimeout(topResetTimer);
+    };
+  }, [location.pathname, location.search, location.hash, shouldHideNavFooter]);
 
   return (
     <div

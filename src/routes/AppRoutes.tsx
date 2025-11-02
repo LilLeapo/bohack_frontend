@@ -23,6 +23,8 @@ const AppRoutes = () => {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      
+      <Route path="/register" element={<ProtectedRoute><RegisterPage /></ProtectedRoute>} />
 
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
@@ -31,7 +33,6 @@ const AppRoutes = () => {
         <Route path="/news/:newsId" element={<NewsDetailPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/register" element={<ProtectedRoute><RegisterPage /></ProtectedRoute>} />
       </Route>
 
       <Route path="/dashboard" element={<DashboardLayout />}>
