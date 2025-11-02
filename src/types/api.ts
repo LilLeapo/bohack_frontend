@@ -23,7 +23,7 @@ export interface RegisterRequest {
 }
 
 export interface RegisterResponse {
-  userId: number;
+  uid: number;
   username: string;
   email: string;
 }
@@ -42,7 +42,7 @@ export interface AuthTokens {
 
 // User types
 export interface User {
-  userId: number;
+  uid: number;
   username: string;
   email: string;
   avatarUrl: string | null;
