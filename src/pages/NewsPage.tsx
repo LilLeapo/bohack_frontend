@@ -4,12 +4,13 @@ import Container from "../components/ui/Container";
 const newsList = [
   {
     id: "kickoff",
-    title: "黑客松 Kickoff 全面指南",
+    title: "BoHack报名开启",
     summary:
-      "了解开幕式流程、签到须知以及组委会为你准备的资源清单，帮助团队快速进入状态。",
-    publishDate: "2025-09-25"
+      "天津首场黑客松, 让创造驱散初冬的寒意。",
+    publishDate: "2025-09-25",
+    externalUrl: "https://mp.weixin.qq.com/s/kA51VeMkMDGeaOn3_E868w"  
   },
-  {
+  /*{
     id: "mentor-office-hours",
     title: "导师 Office Hour 预约通道开启",
     summary:
@@ -22,7 +23,7 @@ const newsList = [
     summary:
       "包含创新性、可行性、体验设计、潜在影响力与陈述表现五项维度，详列评分说明与建议。",
     publishDate: "2025-10-02"
-  }
+  }*/
 ];
 
 const NewsPage = () => {
@@ -39,9 +40,11 @@ const NewsPage = () => {
         </header>
         <div className="grid gap-6 md:grid-cols-2">
           {newsList.map((news) => (
-            <Link
+            <a
               key={news.id}
-              to={`/news/${news.id}`}
+              href={news.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="group rounded-md border border-border-main bg-bg-surface p-6 transition-transform duration-150 hover:-translate-y-1"
             >
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-text-muted">
@@ -54,7 +57,7 @@ const NewsPage = () => {
               <span className="mt-4 inline-block text-sm font-medium text-accent-purple">
                 阅读详情 →
               </span>
-            </Link>
+            </a>
           ))}
         </div>
       </Container>
