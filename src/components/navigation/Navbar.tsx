@@ -114,9 +114,15 @@ const Navbar = () => {
           <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center' }}>
             {user ? (
               <>
-                <Box sx={{ color: 'white', fontSize: '14px' }}>{user.username}</Box>
+                <Box sx={{ 
+                  color: 'white', 
+                  fontSize: '14px'
+                }}>
+                  {user.username}
+                  <span style={{ opacity: 0.7 }}>({"uid:" + user.uid})</span>
+                </Box>
                 <Button onClick={handleLogout} variant="text" size="small" sx={{ color: 'white' }}>
-                  注销
+                  退出登录
                 </Button>
                 {!hasRegistered && (
                   <Button component={RouterLink} to="/register" variant="contained" size="small" sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
