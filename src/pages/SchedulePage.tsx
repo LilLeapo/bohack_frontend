@@ -2,47 +2,48 @@ import PageSection from "../components/sections/PageSection";
 import Container from "../components/ui/Container";
 
 const scheduleItems = [
-  {
-    time: "09:00",
-    title: "签到 & 欢迎早餐",
-    location: "主会场 A",
-    description:
-      "完成签到、领取参赛包，与组委会、赞助商代表交流，了解赛事规则。"
-  },
-  {
-    time: "10:00",
-    title: "开幕式 & 评委介绍",
-    location: "主舞台",
-    description: "组委会介绍活动安排，评委分享关注赛道及评审标准。"
-  },
-  {
-    time: "11:00",
-    title: "黑客松正式开始",
-    location: "协作空间",
-    description:
-      "参赛队伍开始项目构建，可预约导师 Office Hour，申请云资源与 API Key。"
-  },
-  {
-    time: "18:00",
-    title: "中期同步 & 项目检查点",
-    location: "评审室",
-    description:
-      "提交项目进展速报，评委与导师提供定向反馈，确保项目保持在正确轨道。"
-  },
-  {
-    time: "次日 09:00",
-    title: "提交截止 & 技术验收",
-    location: "控制台",
-    description:
-      "完成 Demo、材料与代码提交，技术团队将统一进行部署与验收测试。"
-  },
-  {
-    time: "次日 14:00",
-    title: "决赛路演 & 颁奖",
-    location: "主舞台",
-    description:
-      "入围队伍进行 6 分钟展示 + 4 分钟 Q&A，全场票选与评委评分综合决出获奖名单。"
-  }
+    {
+        time: "2025.11.28 9:00~13:00",
+        title: "签到&社交组队",
+        location: "主会场 A",
+        description: "完成签到, 自由社交组队&参观企业展会"
+    },
+    {
+        time: "2025.11.28 13:00~14:00",
+        title: "开幕式&主题发布",
+        location: "主舞台",
+        description: "在主舞台参加BoHack的开幕式, 公布我们的主题"
+    },
+    {
+        time: "2025.11.28 ~ 2025.11.30",
+        title: "黑客松Dev Days",
+        location: "协作空间",
+        description: "全身心投入到你的项目中, 利用BoHack提供的资源和导师支持, 将你的想法落地"
+    },
+    {
+        time: "2025.11.29 ~ 2025.11.30",
+        title: "技术WorkShops",
+        location: "协作空间",
+        description: "在正式的Dev Days期间, 我们会安排多场技术WorkShops, 帮助你提升技能, 你可以自由选择自己感兴趣的参与"
+    },
+    {
+        time: "2025.11.30 7:00",
+        title: "最后的检查&项目提交",
+        location: "评审室",
+        description: "你需要在11.30日7:00前进行最后的检查并提交一个可以运行的Demo"
+    },
+    {
+        time: "2025.11.30 9:00~12:00",
+        title: "项目Expo&路演",
+        location: "控制台",
+        description: "你需要布置好你的展台, 在Expo上向评委与观众展示你的Ideas与Demo"
+    },
+    {
+        time: "2025.11.30 18:00~21:30",
+        title: "闭幕式&After Party",
+        location: "主舞台",
+        description: "在主舞台参加闭幕式, 颁发奖项, 并享受我们的After Party, 庆祝你在BoHack的成就"
+    }
 ];
 
 const SchedulePage = () => {
@@ -81,6 +82,7 @@ const SchedulePage = () => {
           ))}
         </div>
       </Container>
+      {/* 
       <PageSection
         title="更多活动 Tips"
         description="提前熟悉现场资源、提交规范与导师预约方式，会让你在黑客松期间轻松很多。"
@@ -101,6 +103,7 @@ const SchedulePage = () => {
           </ul>
         </div>
       </PageSection>
+       */}
     </div>
   );
 };
