@@ -48,10 +48,10 @@ const ContactPage = () => {
               线下会场
             </h2>
             <p className="text-lg font-semibold text-text-head">
-              上海市杨浦区创意路 88 号
+              天津市南开区天开高教科创园
             </p>
             <p className="text-sm text-text-body">
-              地铁 10 号线创智路站步行 5 分钟，活动当天会提供接驳指引。
+              市中心繁华地带、交通便利，活动当天会提供接驳指引
             </p>
           </div>
         </div>

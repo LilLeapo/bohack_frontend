@@ -66,7 +66,7 @@ const judges = [
   {
     name: "Luna Zhang",
     title: "Stripe 资深产品技术总监",
-    bio: "负责全球支付体验与新产品探索，专注打造以开发者为中心的产品生态。"
+    bio: "负责全国支付体验与新产品探索，专注打造以开发者为中心的产品生态。"
   },
   {
     name: "Leo Chen",
@@ -96,29 +96,29 @@ const sponsors = [
 
 const timelineSteps = [
   {
-    title: "Step 1 · 立即报名",
-    date: "即日起 - 2025 年 11 月 27 日",
-    description: "注册账号并提交个人信息，报名成功后我们将滚动录取参赛者并将结果发送至邮箱，请时刻关注邮箱信息。"
+    title: "活动报名",
+    date: "即日起 - 2025.11.27",
+    description: "注册账号并提交个人信息."
   },
   {
-    title: "Step 2 · 签到与组队",
-    date: "2025 年 11 月 28 日",
-    description: "在比赛当天按时签到并自行组队，与潜在队友打磨创意"
+    title: "黑客松首日",
+    date: "2025.11.28",
+    description: "活动开幕式，团队组建与项目启动."
   },
   {
-    title: "Step 3 · 42 小时开发",
-    date: "2025 年 11 月 28 - 30 日",
-    description: "在天津高教科创园集中开发，我们提供现场设备、餐饮与技术支持。"
+    title: "黑客松Dev Day",
+    date: "2025.11.28 13:00 - 2025.11.30 7:00",
+    description: "独立开发&Workshop技术分享会."
   },
   {
-    title: "Step 4 · 项目提交",
-    date: "2025 年 11 月 30 日 9:00前",
-    description: "提交最终 Demo、文档与演示材料，评审组将进行初筛与评分。"
+    title: "项目Expo路演",
+    date: "2025.11.30 9:00 - 12:00",
+    description: "项目展会与线下路演."
   },
   {
-    title: "Step 5 · 路演与评审",
-    date: "2025 年 11 月 30 日",
-    description: "入围团队现场路演，评委提问点评，最终公布获奖名单与颁奖，最后还有趣味的After Party哦~"
+    title: "闭幕式与音乐会",
+    date: "2025.11.30 18:00 - 21:30",
+    description: "Hackthon闭幕会&After Party."
   }
 ];
 
@@ -377,7 +377,7 @@ const HomePage = () => {
           <div className="flex-1">
             <img
               ref={parallaxImageRef}
-              src="https://images.unsplash.com/photo-1523475472560-d2df97ec485c?auto=format&fit=crop&w=1400&q=80"
+              src="https://www.tjcac.gov.cn/ztgz/zdzt/tkgjy/202305/W020230516572406204526_ORIGIN.jpg"
               alt="BoHack 黑客松现场"
               className="w-full max-w-3xl rounded-3xl shadow-2xl will-change-transform"
             />
@@ -388,7 +388,7 @@ const HomePage = () => {
       {/* <section data-scroll-section className="js-fade-section">
         <PageSection
           title="重量级评委"
-          description="评委团来自全球头部科技公司与投资机构，他们将以产品体验、技术深度和商业潜力等维度为你的项目评分。"
+          description="评委团来自全国头部科技公司与投资机构，他们将以产品体验、技术深度和商业潜力等维度为你的项目评分。"
         >
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {judges.map((judge) => (
@@ -442,7 +442,7 @@ const HomePage = () => {
       <section data-scroll-section className="js-fade-section">
         <PageSection
           title="准备好接受挑战了吗？"
-          description="抓住这次与全球优秀开发者同台竞技的机会，让你的创意在 42 小时内跃迁为现实。"
+          description="抓住这次与全国优秀开发者同台竞技的机会，让你的创意在 42 小时内跃迁为现实。"
           align="center"
         >
           <div className="flex flex-col items-center gap-4">
