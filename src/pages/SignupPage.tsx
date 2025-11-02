@@ -183,8 +183,36 @@ export default function SignupPage() {
       }
     } catch (error: any) {
       console.error("[SignupPage] 注册异常:", error);
-      setEmailError(true);
-      setEmailErrorMessage(error.message || "注册失败，请重试");
+      
+      // 清除所有错误状态
+      setEmailError(false);
+      setPasswordError(false);
+      setNameError(false);
+      setCodeError(false);
+      setEmailErrorMessage('');
+      setPasswordErrorMessage('');
+      setNameErrorMessage('');
+      setCodeErrorMessage('');
+
+      const errorMsg = error.message || "注册失败，请重试";
+      
+      // 根据错误消息内容判断错误类型
+      if (errorMsg.toLowerCase().includes('验证码')) {
+        setCodeError(true);
+        setCodeErrorMessage(errorMsg);
+      } else if (errorMsg.toLowerCase().includes('密码')) {
+        setPasswordError(true);
+        setPasswordErrorMessage(errorMsg);
+      } else if (errorMsg.toLowerCase().includes('用户名')) {
+        setNameError(true);
+        setNameErrorMessage(errorMsg);
+      } else if (errorMsg.toLowerCase().includes('邮箱')) {
+        setEmailError(true);
+        setEmailErrorMessage(errorMsg);
+      } else {
+        // 如果无法确定具体字段的错误，显示一个通用提示
+        showToast(errorMsg, "error");
+      }
     } finally {
       setIsSubmitting(false);
     }
