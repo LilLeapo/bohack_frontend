@@ -127,6 +127,22 @@ export default function LoginPage() {
     <AppTheme>
       <CssBaseline enableColorScheme />
       <SignInContainer direction="column" justifyContent="space-between">
+        <Link
+          href="/"
+          sx={{
+            color: 'white',
+            textDecoration: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            position: 'absolute',
+            top: '2rem',
+            left: '2rem',
+            '&:hover': { opacity: 0.8 }
+          }}
+        >
+          ← 返回首页
+        </Link>
         <Card variant="outlined">
           <BoHackIcon />
           <Typography component="h1" variant="h4" sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}>
