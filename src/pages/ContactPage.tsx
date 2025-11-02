@@ -13,7 +13,7 @@ const ContactPage = () => {
             如果你有合作、媒体采访、志愿者报名或其他问题，随时与 BoHack 团队联系。
           </p>
         </header>
-        <div className="grid gap-6 border border-border-main bg-bg-surface p-8 sm:grid-cols-2">
+        <div className="grid gap-6 rounded-md border border-border-main bg-bg-surface p-8 sm:grid-cols-2">
           <div className="space-y-2">
             <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-text-muted">
               通用咨询
