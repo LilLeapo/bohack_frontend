@@ -37,7 +37,7 @@ const FaqPage = () => {
             常见问题
           </h1>
           <p className="text-base text-text-body">
-            找不到答案？发送邮件至 hello@bohack.io，我们会及时答复。
+            找不到答案？发送邮件至 contact@bohack.top，我们会及时答复。
           </p>
         </header>
         <div className="space-y-6 rounded-md border border-border-main bg-bg-surface p-8">

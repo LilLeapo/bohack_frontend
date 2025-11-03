@@ -18,7 +18,7 @@ const ContactPage = () => {
             <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-text-muted">
               通用咨询
             </h2>
-            <p className="text-lg font-semibold text-text-head">hello@bohack.io</p>
+            <p className="text-lg font-semibold text-text-head">contact@bohack.top</p>
             <p className="text-sm text-text-body">
               报名进度、活动安排、现场支持等问题，请发送邮件，我们会在 24 小时内回复。
             </p>
@@ -28,7 +28,7 @@ const ContactPage = () => {
               商务合作
             </h2>
             <p className="text-lg font-semibold text-text-head">
-              partner@bohack.io
+              contact@bohack.top
             </p>
             <p className="text-sm text-text-body">
               品牌合作、赞助方案、评委/导师邀请，请联系商务团队洽谈。
@@ -38,7 +38,7 @@ const ContactPage = () => {
             <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-text-muted">
               媒体与公关
             </h2>
-            <p className="text-lg font-semibold text-text-head">press@bohack.io</p>
+            <p className="text-lg font-semibold text-text-head">contact@bohack.top</p>
             <p className="text-sm text-text-body">
               获取新闻稿、现场拍摄授权和受访对象安排，请发送邮件预约。
             </p>

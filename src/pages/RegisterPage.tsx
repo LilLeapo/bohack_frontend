@@ -221,7 +221,7 @@ const RegisterPage = () => {
         <Card>
           <Typography variant="h4" textAlign="center">报名参加 BoHack 2025</Typography>
           <Typography variant="body2" textAlign="center" color="text.secondary">
-            填写以下信息，我们会在 3 个工作日内发送审核结果和下一步指引。
+            感谢您对Bohack 2025的关注，请填写以下报名信息，我们会通过邮箱通知结果和下一步指引。
           </Typography>
 
           <Stepper activeStep={currentStep} sx={{ my: 3 }}>
@@ -257,20 +257,20 @@ const RegisterPage = () => {
                     <TextField type="date" {...register("birthDate")} error={!!errors.birthDate} helperText={errors.birthDate?.message} />
                   </FormControl>
                   <FormControl fullWidth>
-                    <FormLabel>学校 *</FormLabel>
+                    <FormLabel>学校/机构 *</FormLabel>
                     <TextField {...register("school")} error={!!errors.school} helperText={errors.school?.message} />
                   </FormControl>
                   <FormControl fullWidth>
-                    <FormLabel>手机号 *</FormLabel>
+                    <FormLabel>手机号/微信 *</FormLabel>
                     <TextField {...register("phone")} error={!!errors.phone} helperText={errors.phone?.message} />
                   </FormControl>
                   <FormControl fullWidth sx={{ gridColumn: { sm: 'span 2' } }}>
-                    <FormLabel>邮箱 *</FormLabel>
+                    <FormLabel>邮箱 *（请确保您的邮箱能收到消息，未来重要通知将通过邮箱发送）</FormLabel>
                     <TextField {...register("email")} error={!!errors.email} helperText={errors.email?.message} />
                   </FormControl>
                 </Box>
                 <FormControl fullWidth>
-                  <FormLabel>如何了解到本次活动 *</FormLabel>
+                  <FormLabel>您在何处了解到本次活动的 *</FormLabel>
                   <TextField multiline minRows={5} {...register("hearAbout")} error={!!errors.hearAbout} helperText={errors.hearAbout?.message} />
                 </FormControl>
                 <Box display="flex" justifyContent="flex-end">
@@ -282,29 +282,29 @@ const RegisterPage = () => {
             {currentStep === 1 && (
               <Stack spacing={3}>
                 <FormControl fullWidth>
-                  <FormLabel>技术技能 *</FormLabel>
+                  <FormLabel>你擅长的技术或产品技能 *</FormLabel>
                   <TextField multiline rows={4} {...register("technicalSkills")} error={!!errors.technicalSkills} helperText={errors.technicalSkills?.message} />
                 </FormControl>
                 <Box>
                   <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                    <Typography variant="body2">过往活动/项目经历（可选）</Typography>
+                    <Typography variant="body2">请列出你过去的活动/项目/奖项(可选)</Typography>
                     <Button size="small" startIcon={<Plus size={16} />} onClick={() => append({ name: "", description: "" })}>添加</Button>
                   </Box>
                   {fields.map((field, index) => (
                     <Box key={field.id} sx={{ p: 2, mb: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
                       <Box display="flex" justifyContent="space-between" mb={1}>
-                        <Typography variant="body2">活动/项目 {index + 1}</Typography>
+                        <Typography variant="body2">活动/项目/奖项 {index + 1}</Typography>
                         <IconButton size="small" onClick={() => remove(index)}><Trash2 size={16} /></IconButton>
                       </Box>
                       <Stack spacing={2}>
-                        <TextField size="small" placeholder="活动/项目名称" {...register(`pastActivities.${index}.name`)} />
+                        <TextField size="small" placeholder="活动/项目/奖项名称" {...register(`pastActivities.${index}.name`)} />
                         <TextField size="small" placeholder="描述" multiline rows={2} {...register(`pastActivities.${index}.description`)} />
                       </Stack>
                     </Box>
                   ))}
                 </Box>
                 <FormControl fullWidth>
-                  <FormLabel>作品集链接（可选）</FormLabel>
+                  <FormLabel>如果你有作品集/个人网站/Github/Linkedln或其他链接，请在下面列出(可选)</FormLabel>
                   <TextField multiline rows={3} {...register("portfolioLinks")} />
                 </FormControl>
                 <Box display="flex" justifyContent="space-between">
@@ -339,7 +339,7 @@ const RegisterPage = () => {
                   </FormControl>
                 </Box>
                 <FormControl fullWidth>
-                  <FormLabel>推荐朋友（可选）</FormLabel>
+                  <FormLabel>你会推荐身边的哪位朋友参加BoHack黑客松，为什么?(可选)</FormLabel>
                   <TextField multiline rows={3} {...register("question3")} />
                 </FormControl>
                 <Box display="flex" justifyContent="space-between">
