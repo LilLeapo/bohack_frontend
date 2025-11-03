@@ -131,7 +131,7 @@ const faqItems = [
   {
     question: "活动是线上还是线下？",
     answer:
-      "本届 BoHack 全程线下举行，地点位于天开高教科创园。我们提供 24 小时开放的黑客空间与完善的后勤保障。"
+      "本届 BoHack 全程线下举行，地点位于天开高教科创园。我们提供 42 小时开放的黑客空间与完善的后勤保障。"
   },
   {
     question: "需要提前准备代码或方案吗？",
@@ -266,7 +266,7 @@ const HomePage = () => {
               className="space-y-4 text-4xl font-semibold text-text-head sm:text-6xl"
             >
               <div className="text-5xl sm:text-7xl">BoHack 2025</div>
-              <div>让创造驱散初冬的寒意</div>
+              <div>Break the Wall · 破壁之行</div>
             </h1>
             <p className="mx-auto max-w-2xl text-base text-text-body sm:text-lg">
               <span className="block sm:inline">BoHack 2025 天津黑客松</span>
@@ -285,9 +285,9 @@ const HomePage = () => {
       <section data-scroll-section className="js-fade-section">
         <Container className="py-16 sm:py-20">
           <h2 className="mb-12 text-center text-3xl font-semibold text-text-head sm:text-4xl">
-            关于 BoHack 2025
+            关于 BoHack
           </h2>
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className="grid gap-12 lg:grid-cols-1 lg:gap-16">
             <div className="space-y-6">
               <p className="text-base leading-relaxed text-text-body sm:text-lg">
                 BoHack，取自渤海之意，是天津首个面向本地学生与市民的公益黑客松(Hackathon)，立足天津，渤海起航，欢迎每一个身处天津或愿意为天津而来的创造者。
@@ -296,7 +296,7 @@ const HomePage = () => {
                 我们将采取 Build in public 的形式，透明公开化活动推进和财务流程，将赞助费 100% 用于参赛者和体验者，让技术和创造本身成为主角。
               </p>
             </div>
-            <div className="space-y-6">
+            {/*<div className="space-y-6">
               <div className="flex gap-4">
                 <div className="flex-shrink-0">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-blue/10">
@@ -342,7 +342,7 @@ const HomePage = () => {
                   </p>
                 </div>
               </div>
-            </div>
+            </div>*/}
           </div>
         </Container>
       </section>
@@ -370,7 +370,7 @@ const HomePage = () => {
               实地体验 · 氛围先睹为快
             </h2>
             <p className="text-base text-text-body sm:text-lg">
-              黑客松核心赛区24小时，现场配备充足电源、展示区、休息室与医务室。
+              黑客松核心赛区42小时，现场配备充足电源、展示区、休息室与医务室。
               完善的配套设施与舒适的开发环境为你的创造保驾护航。
             </p>
           </div>
