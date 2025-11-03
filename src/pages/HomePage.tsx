@@ -35,6 +35,21 @@ const aboutHighlights = [
   }
 ];
 
+const valueItems = [
+  {
+    description:
+      "我们认为，创新不独属于某个坐标，而发生在所有敢于打破常规的土壤。天津有着深厚的工业底蕴、活跃的高校资源和独特的港口视野，它正需要一场这样的创造力盛宴，来激发这座城市隐藏的创新基因。",
+  },
+  {
+    description:
+      '我们相信，真正的创造从来不是一次性的表演，而是一种持续的实践。如果现有的模式已经形成新的"墙"，那我们就要创造一种新的可能——更开放、更包容、更敢于让疯狂的想法落地。',
+  },
+  {
+    description:
+      '我们愿意，接受不完美然后继续。破壁的意义不在于一次完美的结果，而在于每一次向前撞击的勇气。哪怕墙只松动了一寸，也证明它并非不可撼动。我们试图一起用代码、逻辑与协作，在创造的洪流中亲历这一场“穿越”。',
+  },
+];
+
 const featureItems = [
   {
     title: "丰厚奖金与荣誉",
@@ -345,6 +360,19 @@ const HomePage = () => {
             </div>*/}
           </div>
         </Container>
+      </section>
+
+      <section data-scroll-section className="js-fade-section bg-bg-secondary">
+        <PageSection
+          title="Bohack 2025"
+          description="旨在创造一个让技术人懂产品、让产品经理能编码、让不同背景的创造者自由碰撞的场域。在这里，标签被撕下，界限被打破，每个人都可以成为自己。"
+        >
+          <div className="grid gap-6 md:grid-rows-1">
+            {valueItems.map((feature) => (
+              <FeatureCard {...feature} />
+            ))}
+          </div>
+        </PageSection>
       </section>
 
       <section data-scroll-section className="js-fade-section">
