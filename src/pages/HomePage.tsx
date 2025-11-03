@@ -52,16 +52,10 @@ const valueItems = [
 
 const featureItems = [
   {
-    title: "丰厚奖金与荣誉",
+    title: "结识优秀伙伴",
     description:
-      "奖项丰富、覆盖面广，覆盖主题奖、赛道奖等多个奖项，团队与个人都能获得舞台与曝光。",
-    icon: Award
-  },
-  {
-    title: "行业大咖与导师",
-    description:
-      "来自知名企业的专业评委与导师在路演阶段全程陪伴，针对产品策略、架构设计和融资路径提供即时建议。",
-    icon: UsersRound
+      "100+参赛者覆盖前端、后端、设计、商业等背景，Hack 期间的社交与配对环节将促成更多长期合作。",
+    icon: Handshake
   },
   {
     title: "技术工作坊",
@@ -70,11 +64,17 @@ const featureItems = [
     icon: Laptop2
   },
   {
-    title: "结识优秀伙伴",
+    title: "行业大咖与导师",
     description:
-      "100+参赛者覆盖前端、后端、设计、商业等背景，Hack 期间的社交与配对环节将促成更多长期合作。",
-    icon: Handshake
-  }
+      "来自知名企业的专业评委与导师在路演阶段全程陪伴，针对产品策略、架构设计和融资路径提供即时建议。",
+    icon: UsersRound
+  },
+  {
+    title: "丰富资源供给",
+    description:
+      "奖项丰富、覆盖面广，覆盖主题奖、赛道奖等多个奖项，团队与个人都能获得舞台与曝光。",
+    icon: Award
+  },
 ];
 
 const judges = [
