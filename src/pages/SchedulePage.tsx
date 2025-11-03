@@ -58,7 +58,7 @@ const SchedulePage = () => {
             活动日程
           </h1>
           <p className="text-base text-text-body">
-            两天一夜的沉浸式黑客松体验，紧凑而富有激励。请关注每个关键里程碑，合理规划团队节奏。
+            一天两夜的沉浸式黑客松体验，紧凑而富有激励。请关注每个关键里程碑，合理规划团队节奏。
           </p>
         </header>
         <div className="relative border-l border-border-main">

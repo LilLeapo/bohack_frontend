@@ -7,7 +7,7 @@ const newsList = [
     title: "BoHack报名开启",
     summary:
       "天津首场黑客松, 让创造驱散初冬的寒意。",
-    publishDate: "2025-09-25",
+    publishDate: "2025-10-14",
     externalUrl: "https://mp.weixin.qq.com/s/kA51VeMkMDGeaOn3_E868w"  
   },
   /*{
