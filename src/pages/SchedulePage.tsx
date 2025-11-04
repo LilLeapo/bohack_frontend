@@ -3,43 +3,43 @@ import Container from "../components/ui/Container";
 
 const scheduleItems = [
     {
-        time: "2025.11.28 9:00~13:00",
+        time: "2025.12.26 9:00~13:00",
         title: "签到&社交组队",
         location: "主会场 A",
         description: "完成签到, 自由社交组队&参观企业展会"
     },
     {
-        time: "2025.11.28 13:00~14:00",
+        time: "2025.12.26 13:00~14:00",
         title: "开幕式&主题发布",
         location: "主舞台",
         description: "在主舞台参加BoHack的开幕式, 公布我们的主题"
     },
     {
-        time: "2025.11.28 ~ 2025.11.30",
+        time: "2025.12.26 ~ 2025.12.28",
         title: "黑客松Dev Days",
         location: "协作空间",
         description: "全身心投入到你的项目中, 利用BoHack提供的资源和导师支持, 将你的想法落地"
     },
     {
-        time: "2025.11.29 ~ 2025.11.30",
+        time: "2025.12.26 ~ 2025.12.28",
         title: "技术WorkShops",
         location: "协作空间",
         description: "在正式的Dev Days期间, 我们会安排多场技术WorkShops, 帮助你提升技能, 你可以自由选择自己感兴趣的参与"
     },
     {
-        time: "2025.11.30 7:00",
+        time: "2025.12.28 7:00",
         title: "最后的检查&项目提交",
         location: "评审室",
-        description: "你需要在11.30日7:00前进行最后的检查并提交一个可以运行的Demo"
+        description: "你需要在12.28日7:00前进行最后的检查并提交一个可以运行的Demo"
     },
     {
-        time: "2025.11.30 9:00~12:00",
+        time: "2025.12.28 9:00~12:00",
         title: "项目Expo&路演",
         location: "控制台",
         description: "你需要布置好你的展台, 在Expo上向评委与观众展示你的Ideas与Demo"
     },
     {
-        time: "2025.11.30 18:00~21:30",
+        time: "2025.12.28 18:00~21:30",
         title: "闭幕式&After Party",
         location: "主舞台",
         description: "在主舞台参加闭幕式, 颁发奖项, 并享受我们的After Party, 庆祝你在BoHack的成就"

@@ -112,27 +112,27 @@ const sponsors = [
 const timelineSteps = [
   {
     title: "活动报名",
-    date: "即日起 - 2025.11.27",
+    date: "即日起 - 2025.12.25",
     description: "注册账号并提交个人信息."
   },
   {
     title: "黑客松首日",
-    date: "2025.11.28",
+    date: "2025.12.26",
     description: "活动开幕式，团队组建与项目启动."
   },
   {
     title: "黑客松Dev Day",
-    date: "2025.11.28 13:00 - 2025.11.30 7:00",
+    date: "2025.12.27 13:00 - 2025.12.28 7:00",
     description: "独立开发&Workshop技术分享会."
   },
   {
     title: "项目Expo路演",
-    date: "2025.11.30 9:00 - 12:00",
+    date: "2025.12.28 9:00 - 12:00",
     description: "项目展会与线下路演."
   },
   {
     title: "闭幕式与音乐会",
-    date: "2025.11.30 18:00 - 21:30",
+    date: "2025.12.28 18:00 - 21:30",
     description: "Hackthon闭幕会&After Party."
   }
 ];
@@ -286,7 +286,7 @@ const HomePage = () => {
             <p className="mx-auto max-w-2xl text-base text-text-body sm:text-lg">
               <span className="block sm:inline">BoHack 2025 天津黑客松</span>
               <span className="hidden sm:inline"> · </span>
-              <span className="block sm:inline">2025 年 11 月 28-30 日 · 天津南开</span>
+              <span className="block sm:inline">2025 年 12 月 26-28 日 · 天津南开</span>
             </p>
             <Link to="/register">
               <button className="mt-8 rounded-lg bg-white px-8 py-3 text-base font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-lg">
