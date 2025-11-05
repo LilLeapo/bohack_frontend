@@ -13,6 +13,7 @@ import SponsorCard from "../components/sections/SponsorCard";
 import FeatureCard from "../components/ui/FeatureCard";
 import Timeline from "../components/ui/Timeline";
 import FaqAccordion from "../components/ui/FaqAccordion";
+import FloatingQuotes from "../components/ui/FloatingQuotes";
 
 const aboutHighlights = [
   {
@@ -467,11 +468,13 @@ const HomePage = () => {
         </PageSection>
       </section>
 
-      <section data-scroll-section className="js-fade-section">
+      <section data-scroll-section className="js-fade-section relative overflow-hidden">
+        <FloatingQuotes />
         <PageSection
-          title="准备好接受挑战了吗？"
+          title="准备好直面穿透这面高墙了吗？"
           description="抓住这次与全国优秀开发者同台竞技的机会，让你的创意在 42 小时内跃迁为现实。"
           align="center"
+          className="relative z-10"
         >
           <div className="flex flex-col items-center gap-4">
             <Button size="lg" asChild>
