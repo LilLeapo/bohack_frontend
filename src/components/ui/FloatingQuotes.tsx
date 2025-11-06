@@ -5,7 +5,7 @@ import gsap from "gsap";
 const quotes = [
   { zh: "「你太年轻了，别妄想改变什么。」", en: "You're too young to change anything." },
   { zh: "「你太年轻了，经验太少。」", en: "You're too young to change anything." },
-  { zh: "「48小时？你以为奇迹能编译出来？」", en: "48 hours? You think miracles can be compiled?" },
+  { zh: "「42小时？你以为奇迹能编译出来？」", en: "42 hours? You think miracles can be compiled?" },
   { zh: "「创新？你连睡眠都没管理好。」", en: "Innovation? You can't even manage your sleep." },
   { zh: "「没人会在乎你写的那几行代码。」", en: "No one cares about your lines of code." },
   { zh: "「AI是大人的游戏，不是你的。」", en: "AI is for the grown-ups, not you." },
@@ -52,9 +52,10 @@ const FloatingQuotes = () => {
 
     const generateQuotes = () => {
       const floatingQuotes: FloatingQuote[] = [];
-      const totalQuotes = 30; 
-      const columns = 6; 
-      const rowSpacing = 120; 
+      const rows = 6; 
+      const quotesPerRow = 8; 
+      const totalQuotes = rows * quotesPerRow;
+      const rowHeight = 100 / (rows + 1); 
 
       const shuffledQuotes = [...quotes].sort(() => Math.random() - 0.5);
 
@@ -62,22 +63,22 @@ const FloatingQuotes = () => {
         const quote = shuffledQuotes[i % shuffledQuotes.length];
         const useEnglish = Math.random() > 0.5;
         
-        const columnIndex = i % columns;
-        const baseX = (columnIndex / columns) * 100 + (100 / columns / 2);
-        const randomXOffset = (Math.random() - 0.5) * 15; 
+        const rowIndex = i % rows;
+        const baseY = rowHeight * (rowIndex + 1);
+        const randomYOffset = (Math.random() - 0.5) * 4; 
         
-        const rowIndex = Math.floor(i / columns);
-        const baseDelay = (rowIndex * rowSpacing) / 10; 
+        const colIndex = Math.floor(i / rows);
+        const spacingPerQuote = 130 / quotesPerRow; 
+        const baseX = (colIndex * spacingPerQuote) - 15; 
         
         floatingQuotes.push({
           text: useEnglish ? quote.en : quote.zh,
-          x: Math.max(5, Math.min(95, baseX + randomXOffset)), 
-          y: 150, 
-          size: Math.random() * 1.2 + 0.9, 
-          // opacity: Math.random() * 0.35 + 0.2,
+          x: baseX,
+          y: Math.max(10, Math.min(90, baseY + randomYOffset)), 
+          size: Math.random() * 0.8 + 0.9, 
           opacity: Math.random() * 0.15 + 0.2,  
-          duration: 25 + Math.random() * 10, 
-          delay: baseDelay + Math.random() * 3 
+          duration: 40, 
+          delay: 0
         });
       }
 
@@ -94,31 +95,39 @@ const FloatingQuotes = () => {
       element.style.cssText = `
         position: absolute;
         left: ${quote.x}%;
-        bottom: 0;
+        top: ${quote.y}%;
         white-space: nowrap;
         font-size: ${quote.size}em;
         opacity: ${quote.opacity};
         color: var(--text-muted, #9ca3af);
         pointer-events: none;
         font-weight: ${Math.random() > 0.6 ? '600' : '400'};
-        transform: translateY(100%);
+        transform: translateY(-50%);
       `;
       
       container.appendChild(element);
 
+      const totalDistance = 130; 
+      
       const animation = gsap.to(element, {
-        y: `-${quote.y}vh`,
+        left: `+=${totalDistance}%`, 
         duration: quote.duration,
         delay: quote.delay,
         ease: "none",
-        repeat: -1, 
-        repeatDelay: 0,
-        onRepeat: () => {
-          if (Math.random() > 0.7) {
-            const newQuote = quotes[Math.floor(Math.random() * quotes.length)];
-            const useEnglish = Math.random() > 0.5;
-            element.textContent = useEnglish ? newQuote.en : newQuote.zh;
+        repeat: -1,
+        modifiers: {
+          left: (left) => {
+            const leftNum = parseFloat(left);
+            if (leftNum > 115) {
+              return `${leftNum - totalDistance}%`;
+            }
+            return `${leftNum}%`;
           }
+        },
+        onRepeat: () => {
+          const newQuote = quotes[Math.floor(Math.random() * quotes.length)];
+          const useEnglish = Math.random() > 0.5;
+          element.textContent = useEnglish ? newQuote.en : newQuote.zh;
         }
       });
 
@@ -141,8 +150,8 @@ const FloatingQuotes = () => {
       ref={containerRef}
       className="pointer-events-none absolute inset-0 overflow-hidden"
       style={{ 
-        maskImage: "linear-gradient(to top, transparent 0%, black 15%, black 85%, transparent 100%)",
-        WebkitMaskImage: "linear-gradient(to top, transparent 0%, black 15%, black 85%, transparent 100%)"
+        maskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+        WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)"
       }}
     />
   );

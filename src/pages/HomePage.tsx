@@ -480,9 +480,6 @@ const HomePage = () => {
             <Button size="lg" asChild>
               <Link to="/register">立即报名</Link>
             </Button>
-            <p className="text-sm text-text-muted">
-              名额有限，参赛者名单将采用滚动录取机制。
-            </p>
           </div>
         </PageSection>
       </section>
