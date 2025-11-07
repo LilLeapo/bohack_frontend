@@ -174,16 +174,39 @@ const Navbar = () => {
                   </MenuItem>
                 ))}
                 <Divider sx={{ my: 3, borderColor: 'rgba(255, 255, 255, 0.1)' }} />
-                <MenuItem>
-                  <Button component={RouterLink} to="/register" variant="contained" fullWidth sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
-                    立即报名
-                  </Button>
-                </MenuItem>
-                <MenuItem>
-                  <Button component={RouterLink} to="/login" variant="outlined" fullWidth sx={{ color: 'white', borderColor: 'white' }}>
-                    登录
-                  </Button>
-                </MenuItem>
+                {user ? (
+                  <>
+                    <MenuItem sx={{ color: 'white', fontSize: '14px', justifyContent: 'center', py: 2 }}>
+                      {user.username}
+                      <span style={{ opacity: 0.7, marginLeft: '8px' }}>({"uid:" + user.uid})</span>
+                    </MenuItem>
+                    <MenuItem>
+                      <Button onClick={handleLogout} variant="outlined" fullWidth sx={{ color: 'white', borderColor: 'white' }}>
+                        退出登录
+                      </Button>
+                    </MenuItem>
+                    {!hasRegistered && (
+                      <MenuItem>
+                        <Button component={RouterLink} to="/register" variant="contained" fullWidth sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
+                          立即报名
+                        </Button>
+                      </MenuItem>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <MenuItem>
+                      <Button component={RouterLink} to="/register" variant="contained" fullWidth sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
+                        立即报名
+                      </Button>
+                    </MenuItem>
+                    <MenuItem>
+                      <Button component={RouterLink} to="/login" variant="outlined" fullWidth sx={{ color: 'white', borderColor: 'white' }}>
+                        登录
+                      </Button>
+                    </MenuItem>
+                  </>
+                )}
               </Box>
             </Drawer>
           </Box>
