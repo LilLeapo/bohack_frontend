@@ -88,8 +88,12 @@ const Navbar = () => {
       <Container maxWidth="lg">
         <StyledToolbar variant="dense" disableGutters>
           <RouterLink to="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '8px', bgcolor: 'white', color: 'black', fontWeight: 'bold', fontSize: '14px' }}>
-              BH
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '8px', bgcolor: 'white', overflow: 'hidden' }}>
+              <img 
+                src="/favicon.svg" 
+                alt="BoHack Logo" 
+                style={{ width: '45px', height: '45px', objectFit: 'contain' }}
+              />
             </Box>
             <Box sx={{ fontSize: '18px', fontWeight: 600, color: 'white' }}>
               BoHack
