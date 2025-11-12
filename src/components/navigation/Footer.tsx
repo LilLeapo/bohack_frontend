@@ -12,14 +12,14 @@ const Footer = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-6">
-          <Link to="/contact" className="hover:text-text-head">
-            联系我们
+          <Link to="/news" className="hover:text-text-head">
+            新闻公告
           </Link>
           <Link to="/faq" className="hover:text-text-head">
             常见问题
           </Link>
-          <Link to="/news" className="hover:text-text-head">
-            最新动态
+          <Link to="/contact" className="hover:text-text-head">
+            联系我们
           </Link>
         </div>
         <div className="flex flex-col gap-2 text-xs">

@@ -17,9 +17,9 @@ import { registrationService } from "../../lib/api/registrationService";
 
 const navItems = [
   { label: "首页", path: "/" },
-  { label: "活动日程", path: "/schedule" },
   { label: "新闻公告", path: "/news" },
-  { label: "FAQ", path: "/faq" },
+  { label: "活动日程", path: "/schedule" }, 
+  { label: "常见问题", path: "/faq" },
   { label: "联系我们", path: "/contact" }
 ];
 
@@ -88,9 +88,9 @@ const Navbar = () => {
       <Container maxWidth="lg">
         <StyledToolbar variant="dense" disableGutters>
           <RouterLink to="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '8px', bgcolor: 'white', overflow: 'hidden' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '8px', bgcolor: 'black', overflow: 'hidden' }}>
               <img 
-                src="/favicon.svg" 
+                src="/reverse.svg" 
                 alt="BoHack Logo" 
                 style={{ width: '45px', height: '45px', objectFit: 'contain' }}
               />
@@ -107,42 +107,48 @@ const Navbar = () => {
                 component={RouterLink}
                 to={item.path}
                 variant="text"
-                size="small"
-                sx={{ color: 'white' }}
+                size="medium"
+                sx={{ 
+                  color: 'white',
+                  fontSize: '16px',
+                  fontWeight: 500
+                }}
               >
                 {item.label}
               </Button>
             ))}
           </Box>
 
-          <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center' }}>
+          <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 2, alignItems: 'center' }}>
             {user ? (
               <>
                 <Box sx={{ 
                   color: 'white', 
-                  fontSize: '14px'
+                  fontSize: '16px',
+                  fontWeight: 500
                 }}>
                   {user.username}
-                  <span style={{ opacity: 0.7 }}>({"uid:" + user.uid})</span>
+                  <span style={{ opacity: 0.7, fontSize: '14px', marginLeft: '4px' }}>({"uid:" + user.uid})</span>
                 </Box>
-                <Button onClick={handleLogout} variant="text" size="small" sx={{ color: 'white' }}>
+                <Button onClick={handleLogout} variant="text" size="medium" sx={{ color: 'white', fontSize: '16px', fontWeight: 500 }}>
                   退出登录
                 </Button>
                 {!hasRegistered && (
-                  <Button component={RouterLink} to="/register" variant="contained" size="small" sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
+                  <Button component={RouterLink} to="/register" variant="contained" size="medium" sx={{ 
+                    bgcolor: 'white', 
+                    color: 'black', 
+                    fontSize: '16px',
+                    fontWeight: 500,
+                    '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } 
+                  }}>
                     立即报名
                   </Button>
                 )}
               </>
             ) : (
-              <>
-                <Button component={RouterLink} to="/login" variant="text" size="small" sx={{ color: 'white' }}>
-                  登录
-                </Button>
-                <Button component={RouterLink} to="/register" variant="contained" size="small" sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
-                  立即报名
-                </Button>
-              </>
+              <Button component={RouterLink} to="/login" variant="text" size="medium" sx={{ color: 'white', fontSize: '16px', fontWeight: 500 }}>
+                登录
+              </Button>
             )}
           </Box>
           <Box sx={{ display: { xs: 'flex', md: 'none' }, gap: 1 }}>
@@ -173,7 +179,7 @@ const Navbar = () => {
                 </Box>
 
                 {navItems.map((item) => (
-                  <MenuItem key={item.path} component={RouterLink} to={item.path} onClick={toggleDrawer(false)} sx={{ color: 'white' }}>
+                  <MenuItem key={item.path} component={RouterLink} to={item.path} onClick={toggleDrawer(false)} sx={{ color: 'white', fontSize: '16px', py: 1.5 }}>
                     {item.label}
                   </MenuItem>
                 ))}
@@ -198,18 +204,11 @@ const Navbar = () => {
                     )}
                   </>
                 ) : (
-                  <>
-                    <MenuItem>
-                      <Button component={RouterLink} to="/register" variant="contained" fullWidth sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
-                        立即报名
-                      </Button>
-                    </MenuItem>
-                    <MenuItem>
-                      <Button component={RouterLink} to="/login" variant="outlined" fullWidth sx={{ color: 'white', borderColor: 'white' }}>
-                        登录
-                      </Button>
-                    </MenuItem>
-                  </>
+                  <MenuItem>
+                    <Button component={RouterLink} to="/login" variant="outlined" fullWidth sx={{ color: 'white', borderColor: 'white' }}>
+                      登录
+                    </Button>
+                  </MenuItem>
                 )}
               </Box>
             </Drawer>

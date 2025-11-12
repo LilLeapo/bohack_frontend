@@ -14,6 +14,7 @@ import FeatureCard from "../components/ui/FeatureCard";
 import Timeline from "../components/ui/Timeline";
 import FaqAccordion from "../components/ui/FaqAccordion";
 import FloatingQuotes from "../components/ui/FloatingQuotes";
+import ImageCarousel from "../components/ui/ImageCarousel";
 
 const aboutHighlights = [
   {
@@ -138,6 +139,18 @@ const timelineSteps = [
   }
 ];
 
+const venueImages = [
+  {
+    src: "https://www.tjcac.gov.cn/ztgz/zdzt/tkgjy/202305/W020230516572406204526_ORIGIN.jpg",
+    alt: "BoHack 黑客松现场",
+    link: "https://surl.amap.com/4bz6AS7f1AeJW"
+  },
+  {
+    src: "/black.jpg",
+    alt: "黑客松开发区域"
+  },
+];
+
 const faqItems = [
   {
     question: "谁可以参加 BoHack？",
@@ -255,22 +268,39 @@ const HomePage = () => {
         data-scroll-section
         className="relative flex min-h-screen items-center overflow-hidden bg-neutral-950 py-20 sm:py-28"
       >
-        {/* Background Effects */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          {/* BG Effect */}
-          <div className="absolute left-1/2 top-0 h-[80vh] w-[120vw] sm:h-[150vh] sm:min-w-[1400px] -translate-x-1/2 opacity-10">
+        {/* Background Effects with enhanced Firefox compatibility */}
+        <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
+          {/* Primary solid background */}
+          <div className="absolute inset-0 bg-neutral-950"></div>
+          
+          {/* Enhanced CSS Gradient for optimal Firefox support */}
+          <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 via-blue-900/50 to-neutral-950"></div>
+          
+          {/* BG Effect with improved Firefox compatibility */}
+          <div className="absolute left-1/2 top-0 h-[80vh] w-[120vw] sm:h-[150vh] sm:min-w-[1400px] -translate-x-1/2 opacity-20">
             <img
               src="/bg-effect.svg"
               alt=""
               className="h-full w-full object-cover object-center"
+              onError={(e) => {
+                // Fallback for SVG loading issues
+                const target = e.target as HTMLImageElement;
+                target.style.display = 'none';
+              }}
             />
           </div>
-          {/* Gradient & Grid */}
-          <div className="absolute left-1/2 top-[55%] h-[100vh] w-[200vw] sm:top-[40%] sm:h-[200vh] sm:w-[140vw] sm:min-w-[1600px] -translate-x-1/2 opacity-90">
+          
+          {/* Gradient & Grid with enhanced Firefox compatibility */}
+          <div className="absolute left-1/2 top-[55%] h-[100vh] w-[200vw] sm:top-[40%] sm:h-[200vh] sm:w-[140vw] sm:min-w-[1600px] -translate-x-1/2 opacity-70">
             <img
               src="/gradient-grid.svg"
               alt=""
               className="h-full w-full object-cover object-center"
+              onError={(e) => {
+                // Fallback for SVG loading issues
+                const target = e.target as HTMLImageElement;
+                target.style.display = 'none';
+              }}
             />
           </div>
         </div>
@@ -279,18 +309,18 @@ const HomePage = () => {
           <div className="space-y-6">
             <h1
               ref={heroTitleRef}
-              className="space-y-4 text-4xl font-semibold text-text-head sm:text-6xl"
+              className="space-y-4 text-5xl font-semibold text-text-head sm:text-7xl"
             >
-              <div className="text-5xl sm:text-7xl">BoHack 2025</div>
+              <div className="text-6xl sm:text-8xl">BoHack 2025</div>
               <div>Break the Wall · 破壁之行</div>
             </h1>
-            <p className="mx-auto max-w-2xl text-base text-text-body sm:text-lg">
+            <p className="mx-auto max-w-2xl text-lg text-text-body sm:text-xl">
               <span className="block sm:inline">BoHack 2025 天津黑客松</span>
               <span className="hidden sm:inline"> · </span>
               <span className="block sm:inline">2025 年 12 月 26-28 日 · 天津南开</span>
             </p>
             <Link to="/register">
-              <button className="mt-8 rounded-lg bg-white px-8 py-3 text-base font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-lg">
+              <button className="mt-8 rounded-lg bg-white px-8 py-3 text-lg font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-xl">
                 立即报名
               </button>
             </Link>
@@ -305,12 +335,12 @@ const HomePage = () => {
           </h2>
           <div className="grid gap-12 lg:grid-cols-1 lg:gap-16">
             <div className="space-y-6">
-              <p className="text-base leading-relaxed text-text-body sm:text-lg">
-                BoHack，取自渤海之意，是天津首个面向本地学生与市民的公益黑客松(Hackathon)，立足天津，渤海起航，欢迎每一个身处天津或愿意为天津而来的创造者。
-              </p>
-              <p className="text-base leading-relaxed text-text-body sm:text-lg">
-                我们将采取 Build in public 的形式，透明公开化活动推进和财务流程，将赞助费 100% 用于参赛者和体验者，让技术和创造本身成为主角。
-              </p>
+              <p className="text-lg leading-relaxed text-text-body sm:text-xl">
+              BoHack，取自渤海之意，是天津首个面向青年创造者的公益黑客松(Hackathon)，立足天津，渤海起航，欢迎每一个身处天津或愿意为天津而来的创造者。
+            </p>
+            <p className="text-lg leading-relaxed text-text-body sm:text-xl">
+              我们将采取 Build in public 的形式，透明公开化活动推进和财务流程，将赞助费 100% 用于参赛者和体验者，让技术和创造本身成为主角。
+            </p>
             </div>
             {/*<div className="space-y-6">
               <div className="flex gap-4">
@@ -366,7 +396,7 @@ const HomePage = () => {
       <section data-scroll-section className="js-fade-section bg-bg-secondary">
         <PageSection
           title="Bohack 2025"
-          description="旨在创造一个让技术人懂产品、让产品经理能编码、让不同背景的创造者自由碰撞的场域。在这里，标签被撕下，界限被打破，每个人都可以成为自己。"
+          description="我们旨在构建一个让不同背景的创造者自由碰撞的场域，在这里，标签被撕下，界限被打破，每个人都可以成为自己。"
         >
           <div className="grid gap-6 md:grid-rows-1">
             {valueItems.map((feature) => (
@@ -395,21 +425,16 @@ const HomePage = () => {
       >
         <Container className="flex flex-col gap-12 py-16 sm:py-20 lg:flex-row lg:items-center">
           <div className="flex-1 space-y-6">
-            <h2 className="text-3xl font-semibold text-text-head sm:text-4xl">
+            <h2 className="text-4xl font-semibold text-text-head sm:text-5xl">
               实地体验 · 氛围先睹为快
             </h2>
-            <p className="text-base text-text-body sm:text-lg">
+            <p className="text-lg text-text-body sm:text-xl">
               黑客松核心赛区42小时，现场配备充足电源、展示区、休息室与医务室。
               完善的配套设施与舒适的开发环境为你的创造保驾护航。
             </p>
           </div>
           <div className="flex-1">
-            <img
-              ref={parallaxImageRef}
-              src="https://www.tjcac.gov.cn/ztgz/zdzt/tkgjy/202305/W020230516572406204526_ORIGIN.jpg"
-              alt="BoHack 黑客松现场"
-              className="w-full max-w-3xl rounded-3xl shadow-2xl will-change-transform"
-            />
+            <ImageCarousel images={venueImages} />
           </div>
         </Container>
       </section>
@@ -453,7 +478,7 @@ const HomePage = () => {
         </PageSection>
       </section>
 
-      <section
+      {/* <section
         data-scroll-section
         className="js-fade-section bg-bg-secondary"
       >
@@ -466,13 +491,13 @@ const HomePage = () => {
         >
           <FaqAccordion items={faqItems} />
         </PageSection>
-      </section>
+      </section> */}
 
       <section data-scroll-section className="js-fade-section relative overflow-hidden">
         <FloatingQuotes />
         <PageSection
           title="准备好直面穿透这面高墙了吗？"
-          description="抓住这次与全国优秀开发者同台竞技的机会，让你的创意在 42 小时内跃迁为现实。"
+          description="撞了再说  撞了再说  撞了再说"
           align="center"
           className="relative z-10"
         >

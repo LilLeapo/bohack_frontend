@@ -21,17 +21,18 @@ const FeatureCard = ({
         className
       )}
     >
-      {Icon && (
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-bg-secondary text-accent-purple">
-          <Icon className="h-6 w-6" aria-hidden />
-        </span>
-      )}
-
-      {title && <h3 className="text-lg font-semibold text-text-head">{title}</h3>}
-      <p className="text-sm text-text-body leading-relaxed">{description}</p>
+      <div className="flex items-start justify-between">
+        {title && <h3 className="text-xl font-semibold text-text-head">{title}</h3>}
+        {Icon && (
+          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-bg-secondary text-accent-purple">
+            <Icon className="h-6 w-6" aria-hidden />
+          </span>
+        )}
+      </div>
+      
+      <p className="text-base text-text-body leading-relaxed">{description}</p>
     </article>
   );
 };
 
 export default FeatureCard;
-

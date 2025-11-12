@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 
@@ -46,16 +46,32 @@ const FloatingQuotes = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const quotesRef = useRef<FloatingQuote[]>([]);
   const animationsRef = useRef<gsap.core.Tween[]>([]);
+  
+  // 检测是否为移动端
+  const [isMobile, setIsMobile] = useState(false);
+  
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768); // 768px 是 Tailwind 的 md 断点
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+    };
+  }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion || !containerRef.current) return;
+    if (prefersReducedMotion || !containerRef.current || isMobile) return;
 
     const generateQuotes = () => {
       const floatingQuotes: FloatingQuote[] = [];
-      const rows = 6; 
-      const quotesPerRow = 8; 
+      const rows = 4; // 减少行数，避免重叠
+      const quotesPerRow = 6; // 减少每行文字数量
       const totalQuotes = rows * quotesPerRow;
-      const rowHeight = 100 / (rows + 1); 
+      const rowHeight = 100 / (rows + 2); // 增加行间距
 
       const shuffledQuotes = [...quotes].sort(() => Math.random() - 0.5);
 
@@ -65,20 +81,20 @@ const FloatingQuotes = () => {
         
         const rowIndex = i % rows;
         const baseY = rowHeight * (rowIndex + 1);
-        const randomYOffset = (Math.random() - 0.5) * 4; 
+        const randomYOffset = (Math.random() - 0.5) * 2; // 减少垂直随机偏移
         
         const colIndex = Math.floor(i / rows);
-        const spacingPerQuote = 130 / quotesPerRow; 
-        const baseX = (colIndex * spacingPerQuote) - 15; 
+        const spacingPerQuote = 150 / quotesPerRow; // 增加水平间距
+        const baseX = (colIndex * spacingPerQuote) - 10; 
         
         floatingQuotes.push({
           text: useEnglish ? quote.en : quote.zh,
           x: baseX,
-          y: Math.max(10, Math.min(90, baseY + randomYOffset)), 
-          size: Math.random() * 0.8 + 0.9, 
-          opacity: Math.random() * 0.15 + 0.2,  
-          duration: 40, 
-          delay: 0
+          y: Math.max(15, Math.min(85, baseY + randomYOffset)), // 调整边界限制
+          size: Math.random() * 0.4 + 0.8, // 减小文字大小差异
+          opacity: Math.random() * 0.1 + 0.15,  // 降低透明度范围
+          duration: 45, // 调整动画速度
+          delay: Math.random() * 2 // 减少初始延迟，让文字更快开始滚动
         });
       }
 
@@ -107,7 +123,7 @@ const FloatingQuotes = () => {
       
       container.appendChild(element);
 
-      const totalDistance = 130; 
+      const totalDistance = 160; // 增加移动距离，确保文字完全移出屏幕
       
       const animation = gsap.to(element, {
         left: `+=${totalDistance}%`, 
@@ -118,7 +134,7 @@ const FloatingQuotes = () => {
         modifiers: {
           left: (left) => {
             const leftNum = parseFloat(left);
-            if (leftNum > 115) {
+            if (leftNum > 140) { // 调整边界检测，确保文字完全消失后再重新出现
               return `${leftNum - totalDistance}%`;
             }
             return `${leftNum}%`;
@@ -128,6 +144,8 @@ const FloatingQuotes = () => {
           const newQuote = quotes[Math.floor(Math.random() * quotes.length)];
           const useEnglish = Math.random() > 0.5;
           element.textContent = useEnglish ? newQuote.en : newQuote.zh;
+          // 每次重复时微调位置，避免固定位置重叠
+          element.style.top = `${Math.max(15, Math.min(85, parseFloat(element.style.top) + (Math.random() - 0.5) * 1))}%`;
         }
       });
 
@@ -143,7 +161,7 @@ const FloatingQuotes = () => {
     };
   }, [prefersReducedMotion]);
 
-  if (prefersReducedMotion) return null;
+  if (prefersReducedMotion || isMobile) return null;
 
   return (
     <div 

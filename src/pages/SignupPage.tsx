@@ -12,7 +12,6 @@ import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
 import AppTheme from "../theme/AppTheme";
-import { BoHackIcon } from "../components/auth/BoHackIcon";
 import { authService } from "../lib/api/authService";
 import { useToast } from "../hooks/useToast";
 
@@ -223,13 +222,19 @@ export default function SignupPage() {
       <CssBaseline enableColorScheme />
       <SignUpContainer direction="column" justifyContent="space-between">
         <Card variant="outlined">
-          <BoHackIcon />
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+            <img 
+              src="/reverse.svg" 
+              alt="BoHack Logo" 
+              style={{ width: '120px', height: '40px', objectFit: 'contain' }}
+            />
+          </Box>
           <Typography component="h1" variant="h4" sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}>
             注册
           </Typography>
           <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <FormControl>
-              <FormLabel htmlFor="name">用户名</FormLabel>
+              <FormLabel htmlFor="name" sx={{ color: 'white', fontSize: '16px', fontWeight: 'bold' }}>用户名</FormLabel>
               <TextField
                 autoComplete="username"
                 name="name"
@@ -243,7 +248,7 @@ export default function SignupPage() {
               />
             </FormControl>
             <FormControl>
-              <FormLabel htmlFor="email">邮箱</FormLabel>
+              <FormLabel htmlFor="email" sx={{ color: 'white', fontSize: '16px', fontWeight: 'bold' }}>邮箱</FormLabel>
               <TextField
                 required
                 fullWidth
@@ -258,7 +263,7 @@ export default function SignupPage() {
               />
             </FormControl>
             <FormControl>
-              <FormLabel htmlFor="code">验证码</FormLabel>
+              <FormLabel htmlFor="code" sx={{ color: 'white', fontSize: '16px', fontWeight: 'bold' }}>验证码</FormLabel>
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <TextField
                   required
@@ -277,7 +282,7 @@ export default function SignupPage() {
               </Box>
             </FormControl>
             <FormControl>
-              <FormLabel htmlFor="password">密码</FormLabel>
+              <FormLabel htmlFor="password" sx={{ color: 'white', fontSize: '16px', fontWeight: 'bold' }}>密码</FormLabel>
               <TextField
                 required
                 fullWidth
@@ -293,7 +298,7 @@ export default function SignupPage() {
               />
             </FormControl>
             <FormControl>
-              <FormLabel htmlFor="confirmPassword">确认密码</FormLabel>
+              <FormLabel htmlFor="confirmPassword" sx={{ color: 'white', fontSize: '16px', fontWeight: 'bold' }}>确认密码</FormLabel>
               <TextField
                 required
                 fullWidth

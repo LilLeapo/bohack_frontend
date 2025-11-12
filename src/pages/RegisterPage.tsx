@@ -11,6 +11,7 @@ import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
 import FormLabel from '@mui/material/FormLabel';
 import FormControl from '@mui/material/FormControl';
+import FormHelperText from '@mui/material/FormHelperText';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import IconButton from '@mui/material/IconButton';
@@ -271,7 +272,15 @@ const RegisterPage = () => {
                 </Box>
                 <FormControl fullWidth>
                   <FormLabel>您在何处了解到本次活动的 *</FormLabel>
-                  <TextField multiline minRows={5} {...register("hearAbout")} error={!!errors.hearAbout} helperText={errors.hearAbout?.message} />
+                  <Select {...register("hearAbout")} defaultValue="" error={!!errors.hearAbout}>
+                    <MenuItem value="">请选择</MenuItem>
+                    <MenuItem value="微信朋友圈/社群">微信朋友圈/社群</MenuItem>
+                    <MenuItem value="朋友/同事/家人推荐">朋友/同事/家人推荐</MenuItem>
+                    <MenuItem value="线下海报/宣传单页">线下海报/宣传单页</MenuItem>
+                    <MenuItem value="公众号推文">公众号推文</MenuItem>
+                    <MenuItem value="其他">其他</MenuItem>
+                  </Select>
+                  {errors.hearAbout && <FormHelperText error>{errors.hearAbout.message}</FormHelperText>}
                 </FormControl>
                 <Box display="flex" justifyContent="flex-end">
                   <Button variant="contained" onClick={handleNextStep}>下一步</Button>
@@ -329,10 +338,9 @@ const RegisterPage = () => {
                 </Box>
                 <Box>
                   <FormLabel>思考问题 2 *</FormLabel>
-                  <Select {...register("question2.question")} defaultValue="" fullWidth sx={{ mb: 2 }}>
-                    <MenuItem value="">请选择一个问题</MenuItem>
-                    {question2Options.map((q) => <MenuItem key={q} value={q}>{q}</MenuItem>)}
-                  </Select>
+                  <Typography variant="body1" sx={{ mb: 2, fontWeight: 'bold' }}>
+                    请阐述最近的产品设计或创业思考
+                  </Typography>
                   <FormControl fullWidth>
                     <FormLabel>您的回答</FormLabel>
                     <TextField multiline rows={5} {...register("question2.answer")} error={!!errors.question2?.answer} helperText={errors.question2?.answer?.message} />

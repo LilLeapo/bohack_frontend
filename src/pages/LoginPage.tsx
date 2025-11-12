@@ -12,7 +12,6 @@ import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
 import AppTheme from "../theme/AppTheme";
-import { BoHackIcon } from "../components/auth/BoHackIcon";
 import ForgotPasswordDialog from "../components/auth/ForgotPasswordDialog";
 import { authService } from "../lib/api/authService";
 import { useAuthStore } from "../stores/authStore";
@@ -144,13 +143,19 @@ export default function LoginPage() {
           ← 返回首页
         </Link>
         <Card variant="outlined">
-          <BoHackIcon />
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+            <img 
+              src="/reverse.svg" 
+              alt="BoHack Logo" 
+              style={{ width: '120px', height: '40px', objectFit: 'contain' }}
+            />
+          </Box>
           <Typography component="h1" variant="h4" sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}>
             登录
           </Typography>
           <Box component="form" onSubmit={handleSubmit} noValidate sx={{ display: 'flex', flexDirection: 'column', width: '100%', gap: 2 }}>
             <FormControl>
-              <FormLabel htmlFor="identifier">邮箱或用户名</FormLabel>
+              <FormLabel htmlFor="identifier" sx={{ color: 'white', fontSize: '16px', fontWeight: 'bold' }}>邮箱或用户名</FormLabel>
               <TextField
                 error={identifierError}
                 helperText={identifierErrorMessage}
@@ -167,7 +172,7 @@ export default function LoginPage() {
               />
             </FormControl>
             <FormControl>
-              <FormLabel htmlFor="password">密码</FormLabel>
+              <FormLabel htmlFor="password" sx={{ color: 'white', fontSize: '16px', fontWeight: 'bold' }}>密码</FormLabel>
               <TextField
                 error={passwordError}
                 helperText={passwordErrorMessage}
