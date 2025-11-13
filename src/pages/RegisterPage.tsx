@@ -61,6 +61,7 @@ const RegisterPage = () => {
   const [loading, setLoading] = useState(true);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
+  const [contactType, setContactType] = useState<"phone" | "wechat">("phone");
   const user = useAuthStore((state) => state.user);
 
   const {
@@ -78,6 +79,7 @@ const RegisterPage = () => {
       pastActivities: [],
       question1: { question: "", answer: "" },
       question2: { question: "", answer: "" },
+      contactType: "phone",
     },
     mode: "onChange",
   });
@@ -132,7 +134,7 @@ const RegisterPage = () => {
   const handleNextStep = async () => {
     let fieldsToValidate: any[] = [];
     if (currentStep === 0) {
-      fieldsToValidate = ["nickname", "fullName", "gender", "birthDate", "school", "phone", "email", "hearAbout"];
+      fieldsToValidate = ["nickname", "fullName", "gender", "birthDate", "school", "contactType", "phone", "email", "hearAbout"];
     } else if (currentStep === 1) {
       fieldsToValidate = ["technicalSkills"];
     }
@@ -262,8 +264,22 @@ const RegisterPage = () => {
                     <TextField {...register("school")} error={!!errors.school} helperText={errors.school?.message} />
                   </FormControl>
                   <FormControl fullWidth>
-                    <FormLabel>手机号/微信 *</FormLabel>
-                    <TextField {...register("phone")} error={!!errors.phone} helperText={errors.phone?.message} />
+                    <FormLabel>联系方式 *</FormLabel>
+                    <Select 
+                      {...register("contactType")}
+                      value={contactType} 
+                      onChange={(e) => setContactType(e.target.value as "phone" | "wechat")}
+                      sx={{ mb: 2 }}
+                    >
+                      <MenuItem value="phone">手机号</MenuItem>
+                      <MenuItem value="wechat">微信</MenuItem>
+                    </Select>
+                    <TextField 
+                      {...register("phone")} 
+                      error={!!errors.phone} 
+                      helperText={errors.phone?.message}
+                      placeholder={contactType === "phone" ? "请输入手机号" : "请输入微信号"}
+                    />
                   </FormControl>
                   <FormControl fullWidth sx={{ gridColumn: { sm: 'span 2' } }}>
                     <FormLabel>邮箱 *（请确保您的邮箱能收到消息，未来重要通知将通过邮箱发送）</FormLabel>

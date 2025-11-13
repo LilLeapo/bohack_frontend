@@ -268,39 +268,22 @@ const HomePage = () => {
         data-scroll-section
         className="relative flex min-h-screen items-center overflow-hidden bg-neutral-950 py-20 sm:py-28"
       >
-        {/* Background Effects with enhanced Firefox compatibility */}
-        <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
-          {/* Primary solid background */}
-          <div className="absolute inset-0 bg-neutral-950"></div>
-          
-          {/* Enhanced CSS Gradient for optimal Firefox support */}
-          <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 via-blue-900/50 to-neutral-950"></div>
-          
-          {/* BG Effect with improved Firefox compatibility */}
-          <div className="absolute left-1/2 top-0 h-[80vh] w-[120vw] sm:h-[150vh] sm:min-w-[1400px] -translate-x-1/2 opacity-20">
+        {/* Background Effects */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          {/* BG Effect */}
+          <div className="absolute left-1/2 top-0 h-[80vh] w-[120vw] sm:h-[150vh] sm:min-w-[1400px] -translate-x-1/2 opacity-10">
             <img
               src="/bg-effect.svg"
               alt=""
               className="h-full w-full object-cover object-center"
-              onError={(e) => {
-                // Fallback for SVG loading issues
-                const target = e.target as HTMLImageElement;
-                target.style.display = 'none';
-              }}
             />
           </div>
-          
-          {/* Gradient & Grid with enhanced Firefox compatibility */}
-          <div className="absolute left-1/2 top-[55%] h-[100vh] w-[200vw] sm:top-[40%] sm:h-[200vh] sm:w-[140vw] sm:min-w-[1600px] -translate-x-1/2 opacity-70">
+          {/* Gradient & Grid */}
+          <div className="absolute left-1/2 top-[55%] h-[100vh] w-[200vw] sm:top-[40%] sm:h-[200vh] sm:w-[140vw] sm:min-w-[1600px] -translate-x-1/2 opacity-90">
             <img
               src="/gradient-grid.svg"
               alt=""
               className="h-full w-full object-cover object-center"
-              onError={(e) => {
-                // Fallback for SVG loading issues
-                const target = e.target as HTMLImageElement;
-                target.style.display = 'none';
-              }}
             />
           </div>
         </div>

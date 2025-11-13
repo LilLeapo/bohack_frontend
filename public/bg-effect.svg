@@ -1,17 +1,17 @@
 <svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 1564 1762" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="BG Effect" opacity="0.25">
-<path id="Vector 3" d="M2 1760L2 2" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 8" d="M652 1762L652 4" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 4" d="M132 1760L132 2" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 9" d="M782 1762L782 4" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 5" d="M262 1760L262 2" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 10" d="M912 1762L912 4" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 13" d="M1302 1760V2" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 6" d="M392 1760L392 2" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 11" d="M1042 1762V4" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 14" d="M1432 1760V2" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 7" d="M522 1758L522 0" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 12" d="M1172 1760V2" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
-<path id="Vector 15" d="M1562 1758V0" stroke="#D8DFE6" stroke-opacity="0.2" stroke-width="4"/>
+<g id="BG Effect" style="mix-blend-mode:plus-darker" opacity="0.45">
+<path id="Vector 3" d="M2 1760L2 2" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 8" d="M652 1762L652 4" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 4" d="M132 1760L132 2" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 9" d="M782 1762L782 4" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 5" d="M262 1760L262 2" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 10" d="M912 1762L912 4" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 13" d="M1302 1760V2" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 6" d="M392 1760L392 2" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 11" d="M1042 1762V4" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 14" d="M1432 1760V2" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 7" d="M522 1758L522 0" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 12" d="M1172 1760V2" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
+<path id="Vector 15" d="M1562 1758V0" stroke="var(--stroke-0, #D8DFE6)" stroke-opacity="0.3" stroke-width="4"/>
 </g>
 </svg>
