@@ -40,6 +40,24 @@ export interface AuthTokens {
   token_type: string;
 }
 
+export interface ForgotPasswordSendCodeRequest {
+  email: string;
+}
+
+export interface ForgotPasswordSendCodeResponse {
+  expire_in: number;
+}
+
+export interface ForgotPasswordResetRequest {
+  email: string;
+  verification_code: string;
+  new_password: string;
+}
+
+export interface ForgotPasswordResetResponse {
+  message?: string;
+}
+
 // User types
 export interface User {
   uid: number;

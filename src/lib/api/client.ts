@@ -3,7 +3,9 @@ import type { ApiResponse } from "../../types/api";
 
 // 创建 axios 实例
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "https://www.bohack.top/api",
+  // baseURL: import.meta.env.VITE_API_BASE_URL || "https://www.bohack.top/api",
+  // http://71.136.119.100:8000
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://71.136.119.100:8000",
   timeout: 15000,
   headers: {
     "Content-Type": "application/json"

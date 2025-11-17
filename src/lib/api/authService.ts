@@ -7,7 +7,11 @@ import type {
   RegisterResponse,
   LoginRequest,
   AuthTokens,
-  User
+  User,
+  ForgotPasswordSendCodeRequest,
+  ForgotPasswordSendCodeResponse,
+  ForgotPasswordResetRequest,
+  ForgotPasswordResetResponse
 } from "../../types/api";
 
 export const authService = {
@@ -52,5 +56,25 @@ export const authService = {
   // 获取用户信息
   async getProfile(): Promise<ApiResponse<User>> {
     return apiClient.get("/user/profile");
+  },
+
+  async sendForgotPasswordCode(
+    email: string
+  ): Promise<ApiResponse<ForgotPasswordSendCodeResponse>> {
+    const data: ForgotPasswordSendCodeRequest = { email };
+    return apiClient.post("/auth/forgot-password/send-code", data);
+  },
+
+  async resetPassword(
+    email: string,
+    verificationCode: string,
+    newPassword: string
+  ): Promise<ApiResponse<ForgotPasswordResetResponse>> {
+    const data: ForgotPasswordResetRequest = {
+      email,
+      verification_code: verificationCode,
+      new_password: newPassword
+    };
+    return apiClient.post("/auth/forgot-password/reset", data);
   }
 };
