@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "../hooks/useToast";
+import { agreementContent } from "../data/agreementContent";
+import type { Language, AgreementType } from "../data/agreementContent";
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
@@ -19,12 +21,20 @@ import Alert from '@mui/material/Alert';
 import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Link from '@mui/material/Link';
 import { styled } from '@mui/material/styles';
 import { Plus, Trash2 } from "lucide-react";
 import AppTheme from "../theme/AppTheme";
 import { registrationService } from "../lib/api/registrationService";
 import { uploadService } from "../lib/api/uploadService";
 import { useAuthStore } from "../stores/authStore";
+import FileUpload from "../components/ui/FileUpload";
 import {
   registrationFormSchema,
   question1Options,
@@ -59,9 +69,13 @@ const RegisterPage = () => {
   const [apiError, setApiError] = useState("");
   const [existingRegistration, setExistingRegistration] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [uploadingFile, setUploadingFile] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
   const [contactType, setContactType] = useState<"phone" | "wechat">("phone");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogType, setDialogType] = useState<AgreementType>("terms");
+  const [currentLanguage, setCurrentLanguage] = useState<Language>("zh");
+  const [isFormSubmitting, setIsFormSubmitting] = useState(false);
   const user = useAuthStore((state) => state.user);
 
   const {
@@ -72,17 +86,21 @@ const RegisterPage = () => {
     setValue,
     trigger,
     control,
+    watch,
   } = useForm<RegistrationFormData>({
     resolver: zodResolver(registrationFormSchema),
     defaultValues: {
       gender: "male",
       pastActivities: [],
       question1: { question: "", answer: "" },
-      question2: { question: "", answer: "" },
+      question2: { question: question2Options[0], answer: "" },
       contactType: "phone",
+      agreementAccepted: false,
     },
     mode: "onChange",
   });
+
+  const agreementAccepted = watch("agreementAccepted");
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -115,20 +133,15 @@ const RegisterPage = () => {
     }
   }, [user, setValue]);
 
-  const handleFileSelect = async (file: File) => {
-    setUploadingFile(true);
+  const handleFileSelect = (file: File) => {
+    setSelectedFile(file);
+    setUploadedFileName(file.name);
     setApiError("");
-    try {
-      const response = await uploadService.uploadFile(file);
-      if (response.code === 200) {
-        setValue("resumeUrl", response.data.url);
-        setUploadedFileName(file.name);
-      }
-    } catch (error: any) {
-      setApiError(error.message || "文件上传失败");
-    } finally {
-      setUploadingFile(false);
-    }
+  };
+
+  const handleFileRemove = () => {
+    setSelectedFile(null);
+    setUploadedFileName("");
   };
 
   const handleNextStep = async () => {
@@ -142,12 +155,56 @@ const RegisterPage = () => {
     if (isValid) setCurrentStep(currentStep + 1);
   };
 
+  const handleOpenDialog = (type: AgreementType) => {
+    setDialogType(type);
+    setCurrentLanguage("zh"); // 每次打开弹窗时重置为中文
+    setDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+  };
+
   const onSubmit = async (values: RegistrationFormData) => {
-    setApiError("");
-    console.log("[RegisterPage] 开始提交报名");
+    console.log("[RegisterPage] onSubmit 函数被调用");
     console.log("[RegisterPage] 表单数据:", values);
+    console.log("[RegisterPage] 表单验证错误:", errors);
+    console.log("[RegisterPage] 用户协议勾选状态:", values.agreementAccepted);
+    
+    // 检查表单验证是否通过
+    const isValid = await trigger();
+    console.log("[RegisterPage] 表单验证是否通过:", isValid);
+    
+    if (!isValid) {
+      console.log("[RegisterPage] 表单验证失败，停止提交");
+      console.log("[RegisterPage] 详细验证错误:", errors);
+      return;
+    }
+    
+    console.log("[RegisterPage] 表单验证通过，开始提交流程");
+    setIsFormSubmitting(true);
+    setApiError("");
+    
+    console.log("[RegisterPage] 开始提交报名");
+    console.log("[RegisterPage] 用户协议是否勾选:", values.agreementAccepted);
 
     try {
+      let attachmentIds: number[] = [];
+      
+      // 如果有选中的简历文件，先上传简历
+      if (selectedFile) {
+        console.log("[RegisterPage] 开始上传简历文件");
+        const uploadResponse = await uploadService.uploadFile(selectedFile, "registration");
+        console.log("[RegisterPage] 简历上传响应:", uploadResponse);
+        
+        if (uploadResponse.code === 200 || uploadResponse.code === 0) {
+          attachmentIds = [uploadResponse.data.attachment_id];
+          console.log("[RegisterPage] 简历上传成功，attachment_id:", uploadResponse.data.attachment_id);
+        } else {
+          throw new Error(uploadResponse.message || "简历上传失败");
+        }
+      }
+
       const note: RegistrationNote = {
         basicInfo: {
           nickname: values.nickname,
@@ -157,7 +214,7 @@ const RegisterPage = () => {
           school: values.school,
           phone: values.phone,
           email: values.email,
-          resumeUrl: values.resumeUrl,
+          resumeUrl: selectedFile ? "已通过attachment_id上传" : undefined,
           hearAbout: values.hearAbout,
         },
         skills: {
@@ -173,7 +230,10 @@ const RegisterPage = () => {
       };
 
       console.log("[RegisterPage] 报名信息:", note);
-      const requestData = { description: JSON.stringify(note) };
+      const requestData = { 
+        description: JSON.stringify(note),
+        attachment_id: attachmentIds.length > 0 ? attachmentIds : undefined
+      };
       console.log("[RegisterPage] 请求数据:", requestData);
 
       const response = await registrationService.submitRegistration(requestData);
@@ -189,6 +249,8 @@ const RegisterPage = () => {
     } catch (error: any) {
       console.error("[RegisterPage] 报名失败:", error);
       setApiError(error.message || "报名失败，请重试");
+    } finally {
+      setIsFormSubmitting(false);
     }
   };
 
@@ -298,6 +360,23 @@ const RegisterPage = () => {
                   </Select>
                   {errors.hearAbout && <FormHelperText error>{errors.hearAbout.message}</FormHelperText>}
                 </FormControl>
+                
+                {/* 简历上传功能 */}
+                <FormControl fullWidth>
+                  <FormLabel>上传简历 (可选)</FormLabel>
+                  <FileUpload
+                    onFileSelect={handleFileSelect}
+                    onFileRemove={handleFileRemove}
+                    accept=".pdf,.jpg,.jpeg,.png,.gif,.webp"
+                    maxSize={10}
+                    uploadedFileName={uploadedFileName}
+                    error={apiError}
+                  />
+                  <FormHelperText>
+                    支持 PDF、JPG、PNG、GIF、WEBP 格式，最大 10MB
+                  </FormHelperText>
+                </FormControl>
+                
                 <Box display="flex" justifyContent="flex-end">
                   <Button variant="contained" onClick={handleNextStep}>下一步</Button>
                 </Box>
@@ -366,19 +445,98 @@ const RegisterPage = () => {
                   <FormLabel>你会推荐身边的哪位朋友参加BoHack黑客松，为什么?(可选)</FormLabel>
                   <TextField multiline rows={3} {...register("question3")} />
                 </FormControl>
+                
+                {/* 用户协议和隐私政策 */}
+                <FormControl fullWidth error={!!errors.agreementAccepted}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        {...register("agreementAccepted")}
+                        color="primary"
+                      />
+                    }
+                    label={
+                      <Typography variant="body2">
+                        我已阅读并同意 
+                        <Link 
+                          component="button" 
+                          type="button"
+                          onClick={() => handleOpenDialog("terms")}
+                          sx={{ mx: 0.5 }}
+                        >
+                          用户协议
+                        </Link>
+                        和
+                        <Link 
+                          component="button" 
+                          type="button"
+                          onClick={() => handleOpenDialog("privacy")}
+                          sx={{ mx: 0.5 }}
+                        >
+                          隐私政策
+                        </Link>
+                      </Typography>
+                    }
+                  />
+                  {errors.agreementAccepted && (
+                    <FormHelperText error>{errors.agreementAccepted.message}</FormHelperText>
+                  )}
+                </FormControl>
+                
                 <Box display="flex" justifyContent="space-between">
                   <Button variant="outlined" onClick={() => setCurrentStep(1)}>上一步</Button>
-                  <Button variant="contained" type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? '提交中...' : '提交报名'}
+                  <Button variant="contained" type="submit" disabled={isFormSubmitting}>
+                    {isFormSubmitting ? '提交中...' : '提交报名'}
                   </Button>
                 </Box>
               </Stack>
             )}
           </Box>
-        </Card>
-      </Container>
-    </AppTheme>
-  );
+      </Card>
+
+      {/* 用户协议和隐私政策弹窗 */}
+      <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="md" fullWidth>
+        <DialogTitle>
+          <Box display="flex" justifyContent="space-between" alignItems="center">
+            <Typography variant="h6">
+              {dialogType === "terms" ? 
+                (currentLanguage === "zh" ? "用户协议" : "User Agreement") : 
+                (currentLanguage === "zh" ? "隐私政策" : "Privacy Policy")
+              }
+            </Typography>
+            <Box display="flex" gap={1}>
+              <Button 
+                variant={currentLanguage === "zh" ? "contained" : "outlined"}
+                size="small"
+                onClick={() => setCurrentLanguage("zh")}
+              >
+                中文
+              </Button>
+              <Button 
+                variant={currentLanguage === "en" ? "contained" : "outlined"}
+                size="small"
+                onClick={() => setCurrentLanguage("en")}
+              >
+                English
+              </Button>
+            </Box>
+          </Box>
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body1" sx={{ mt: 2, whiteSpace: 'pre-line', maxHeight: '400px', overflowY: 'auto' }}>
+            {agreementContent[dialogType][currentLanguage]}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseDialog}>
+            {currentLanguage === "zh" ? "关闭" : "Close"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Container>
+  </AppTheme>
+);
+
 };
 
 export default RegisterPage;

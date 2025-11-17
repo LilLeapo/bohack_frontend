@@ -7,17 +7,15 @@ interface FileUploadProps {
   accept?: string;
   maxSize?: number; // in MB
   uploadedFileName?: string;
-  isUploading?: boolean;
   error?: string;
 }
 
 const FileUpload: React.FC<FileUploadProps> = ({
   onFileSelect,
   onFileRemove,
-  accept = ".pdf,.doc,.docx",
+  accept = ".pdf,.jpg,.jpeg,.png,.gif,.webp",
   maxSize = 10,
   uploadedFileName,
-  isUploading = false,
   error,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
@@ -33,7 +31,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
     const acceptedTypes = accept.split(",").map((type) => type.trim());
     const fileExtension = "." + file.name.split(".").pop()?.toLowerCase();
     if (!acceptedTypes.includes(fileExtension)) {
-      return `只支持 ${accept} 格式的文件`;
+      return `只支持 PDF、JPG、PNG、GIF、WEBP 格式的文件`;
     }
 
     return null;
@@ -105,7 +103,6 @@ const FileUpload: React.FC<FileUploadProps> = ({
             accept={accept}
             onChange={handleFileInput}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            disabled={isUploading}
           />
           <Upload
             className={`mb-3 h-10 w-10 ${
@@ -113,10 +110,10 @@ const FileUpload: React.FC<FileUploadProps> = ({
             }`}
           />
           <p className="mb-1 text-sm font-medium text-text-body">
-            {isUploading ? "上传中..." : "点击上传或拖拽文件到此处"}
+            点击上传或拖拽文件到此处
           </p>
           <p className="text-xs text-text-muted">
-            支持 {accept} 格式，最大 {maxSize}MB
+            支持 PDF、JPG、PNG、GIF、WEBP 格式，最大 {maxSize}MB
           </p>
         </div>
       ) : (
@@ -136,7 +133,6 @@ const FileUpload: React.FC<FileUploadProps> = ({
             type="button"
             onClick={onFileRemove}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-bg-primary hover:text-error-red"
-            disabled={isUploading}
           >
             <X className="h-5 w-5" />
           </button>

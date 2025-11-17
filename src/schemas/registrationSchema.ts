@@ -53,6 +53,9 @@ export const reflectionSchema = z.object({
     answer: z.string().min(1, "请回答问题"),
   }),
   question3: z.string().optional(),
+  agreementAccepted: z.boolean().refine(val => val === true, {
+    message: "请阅读并同意用户协议和隐私政策"
+  }),
 });
 
 // Complete Registration Form Schema

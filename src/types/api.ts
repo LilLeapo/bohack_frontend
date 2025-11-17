@@ -78,6 +78,7 @@ export interface UpdateProfileRequest {
 // Registration types
 export interface RegistrationRequest {
   description: string;
+  attachment_id?: number[];
 }
 
 export interface Registration {
