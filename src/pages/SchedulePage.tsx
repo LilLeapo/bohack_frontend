@@ -2,48 +2,84 @@ import PageSection from "../components/sections/PageSection";
 import Container from "../components/ui/Container";
 
 const scheduleItems = [
-    {
-        time: "2025.12.26 9:00~13:00",
-        title: "签到&社交组队",
-        location: "主会场 A",
-        description: "完成签到, 自由社交组队&参观企业展会"
-    },
-    {
-        time: "2025.12.26 13:00~14:00",
-        title: "开幕式&主题发布",
-        location: "主舞台",
-        description: "在主舞台参加BoHack的开幕式, 公布我们的主题"
-    },
-    {
-        time: "2025.12.26 ~ 2025.12.28",
-        title: "黑客松Dev Days",
-        location: "协作空间",
-        description: "全身心投入到你的项目中, 利用BoHack提供的资源和导师支持, 将你的想法落地"
-    },
-    {
-        time: "2025.12.26 ~ 2025.12.28",
-        title: "技术WorkShops",
-        location: "协作空间",
-        description: "在正式的Dev Days期间, 我们会安排多场技术WorkShops, 帮助你提升技能, 你可以自由选择自己感兴趣的参与"
-    },
-    {
-        time: "2025.12.28 7:00",
-        title: "最后的检查&项目提交",
-        location: "评审室",
-        description: "你需要在12.28日7:00前进行最后的检查并提交一个可以运行的Demo"
-    },
-    {
-        time: "2025.12.28 9:00~12:00",
-        title: "项目Expo&路演",
-        location: "控制台",
-        description: "你需要布置好你的展台, 在Expo上向评委与观众展示你的Ideas与Demo"
-    },
-    {
-        time: "2025.12.28 18:00~21:30",
-        title: "闭幕式&After Party",
-        location: "主舞台",
-        description: "在主舞台参加闭幕式, 颁发奖项, 并享受我们的After Party, 庆祝你在BoHack的成就"
-    }
+  {
+    time: "2025.12.26 9:00~13:00",
+    title: "签到&社交组队",
+    location: "主会场 A",
+    description: "完成签到, 自由社交组队&参观企业展会"
+  },
+  {
+    time: "2025.12.26 13:00~14:00",
+    title: "开幕式&主题发布",
+    location: "主舞台",
+    description: "在主舞台参加BoHack的开幕式, 公布我们的主题"
+  },
+  {
+    time: "2025.12.26 ~ 2025.12.28",
+    title: "黑客松Dev Days",
+    location: "协作空间",
+    description: "全身心投入到你的项目中, 利用BoHack提供的资源和导师支持, 将你的想法落地"
+  },
+  {
+    time: "2025.12.26 ~ 2025.12.28",
+    title: "技术WorkShops",
+    location: "协作空间",
+    description: "在正式的Dev Days期间, 我们会安排多场技术WorkShops, 帮助你提升技能, 你可以自由选择自己感兴趣的参与"
+  },
+  {
+    time: "2025.12.28 07:00",
+    title: "项目提交通道关闭",
+    location: "评审室",
+    description: "你需要在12.28日7:00前进行最后的检查并提交一个可以运行的Demo"
+  },
+  {
+    time: "2025.12.28 08:00 前",
+    title: "选手个人物品撤场",
+    //location: "主会场",
+    description: "参赛者在 8:00 前完成个人物品整理与撤离，为后续布场留出空间。"
+  },
+  {
+    time: "2025.12.28 08:00~10:00",
+    title: "志愿者布置 Demo 场",
+    //location: "Demo 区",
+    description: "志愿者团队布置展位与动线，选手可配合完成基础布场需求。"
+  },
+  {
+    time: "2025.12.28 10:00",
+    title: "游客进场",
+    //location: "主会场",
+    description: "对外开放，凭二维码入场，欢迎亲友及企业嘉宾参观。"
+  },
+  {
+    time: "2025.12.28 10:00~12:00",
+    title: "项目 Demo 展示",
+    location: "主会场",
+    description: "主展区 Demo 展示，12:30 前需完成 Pre 布展。"
+  },
+  {
+    time: "2025.12.28 10:00~18:00",
+    title: "企业展会",
+    //location: "企业展区",
+    description: "合作企业同步开展展会互动，持续开放至 18:00。"
+  },
+  {
+    time: "2025.12.28 13:00~15:00",
+    title: "全员到场 · 公开答辩（Pre）",
+    location: "Workshop",
+    description: "所有团队公开答辩，评委现场打分，请提前准备演示材料。"
+  },
+  {
+    time: "2025.12.28 15:30~18:00",
+    title: "结果公布 & 闭幕式 & 音乐会",
+    //location: "主舞台",
+    description: "公布最终结果、颁奖合影，并与大家一起享受 After-Party。"
+  },
+  {
+    time: "2025.12.28 20:00",
+    title: "全场馆关闭",
+    location: "主会场 & 黑客大厅",
+    description: "场地正式关闭，请大家确认随身物品后离场。"
+  }
 ];
 
 const SchedulePage = () => {

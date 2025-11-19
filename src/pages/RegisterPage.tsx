@@ -111,15 +111,13 @@ const RegisterPage = () => {
     const checkRegistrationStatus = async () => {
       try {
         const response = await registrationService.getRegistrationStatus();
-        console.log("[RegisterPage] 报名状态响应:", response);
         if ((response.code === 200 || response.code === 0) && response.data && response.data.status === "pending") {
-          console.log("[RegisterPage] 用户已报名:", response.data);
           setExistingRegistration(response.data);
         } else {
-          console.log("[RegisterPage] 用户未报名");
+          setExistingRegistration(null);
         }
       } catch (error) {
-        console.log("[RegisterPage] 获取报名状态失败:", error);
+        setExistingRegistration(null);
       } finally {
         setLoading(false);
       }
@@ -166,40 +164,23 @@ const RegisterPage = () => {
   };
 
   const onSubmit = async (values: RegistrationFormData) => {
-    console.log("[RegisterPage] onSubmit 函数被调用");
-    console.log("[RegisterPage] 表单数据:", values);
-    console.log("[RegisterPage] 表单验证错误:", errors);
-    console.log("[RegisterPage] 用户协议勾选状态:", values.agreementAccepted);
-    
     // 检查表单验证是否通过
     const isValid = await trigger();
-    console.log("[RegisterPage] 表单验证是否通过:", isValid);
-    
     if (!isValid) {
-      console.log("[RegisterPage] 表单验证失败，停止提交");
-      console.log("[RegisterPage] 详细验证错误:", errors);
       return;
     }
-    
-    console.log("[RegisterPage] 表单验证通过，开始提交流程");
+
     setIsFormSubmitting(true);
     setApiError("");
-    
-    console.log("[RegisterPage] 开始提交报名");
-    console.log("[RegisterPage] 用户协议是否勾选:", values.agreementAccepted);
 
     try {
       let attachmentIds: number[] = [];
       
       // 如果有选中的简历文件，先上传简历
       if (selectedFile) {
-        console.log("[RegisterPage] 开始上传简历文件");
         const uploadResponse = await uploadService.uploadFile(selectedFile, "registration");
-        console.log("[RegisterPage] 简历上传响应:", uploadResponse);
-        
         if (uploadResponse.code === 200 || uploadResponse.code === 0) {
           attachmentIds = [uploadResponse.data.attachment_id];
-          console.log("[RegisterPage] 简历上传成功，attachment_id:", uploadResponse.data.attachment_id);
         } else {
           throw new Error(uploadResponse.message || "简历上传失败");
         }
@@ -229,18 +210,13 @@ const RegisterPage = () => {
         },
       };
 
-      console.log("[RegisterPage] 报名信息:", note);
       const requestData = { 
         description: JSON.stringify(note),
         attachment_id: attachmentIds.length > 0 ? attachmentIds : undefined
       };
-      console.log("[RegisterPage] 请求数据:", requestData);
 
       const response = await registrationService.submitRegistration(requestData);
-      console.log("[RegisterPage] API 响应:", response);
-
       if (response.code === 200 || response.code === 0) {
-        console.log("[RegisterPage] 报名成功");
         showToast("报名成功！", "success");
         setTimeout(() => {
           navigate("/");
@@ -367,13 +343,13 @@ const RegisterPage = () => {
                   <FileUpload
                     onFileSelect={handleFileSelect}
                     onFileRemove={handleFileRemove}
-                    accept=".pdf,.jpg,.jpeg,.png,.gif,.webp"
+                    accept=".pdf"
                     maxSize={10}
                     uploadedFileName={uploadedFileName}
                     error={apiError}
                   />
                   <FormHelperText>
-                    支持 PDF、JPG、PNG、GIF、WEBP 格式，最大 10MB
+                    仅支持单个 PDF 文件，最大 10MB
                   </FormHelperText>
                 </FormControl>
                 

@@ -13,7 +13,7 @@ interface FileUploadProps {
 const FileUpload: React.FC<FileUploadProps> = ({
   onFileSelect,
   onFileRemove,
-  accept = ".pdf,.jpg,.jpeg,.png,.gif,.webp",
+  accept = ".pdf",
   maxSize = 10,
   uploadedFileName,
   error,
@@ -31,7 +31,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
     const acceptedTypes = accept.split(",").map((type) => type.trim());
     const fileExtension = "." + file.name.split(".").pop()?.toLowerCase();
     if (!acceptedTypes.includes(fileExtension)) {
-      return `只支持 PDF、JPG、PNG、GIF、WEBP 格式的文件`;
+      return `文件格式不支持，仅可上传 ${acceptedTypes.join("、")} 文件`;
     }
 
     return null;
@@ -113,7 +113,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
             点击上传或拖拽文件到此处
           </p>
           <p className="text-xs text-text-muted">
-            支持 PDF、JPG、PNG、GIF、WEBP 格式，最大 {maxSize}MB
+            支持 {accept.replaceAll(".", "").toUpperCase()} 格式，最大 {maxSize}MB
           </p>
         </div>
       ) : (
