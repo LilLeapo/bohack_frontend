@@ -32,7 +32,7 @@ const aboutHighlights = [
   {
     title: "纯粹平等，公益透明",
     description:
-      "公益性质，财务透明，采取 Build in public 的形式，将赞助费 100% 用于参赛者和体验者，让技术和创造本身成为主角。",
+      "公益性质，财务透明，采取 build in public 的形式，将赞助费 100% 用于参赛者和体验者，让技术和创造本身成为主角。",
     icon: Heart
   }
 ];
@@ -367,7 +367,7 @@ const HomePage = () => {
               BoHack，取自渤海之意，是天津首个面向青年创造者的公益黑客松(Hackathon)，立足天津，渤海起航，欢迎每一个身处天津或愿意为天津而来的创造者。
             </p>
             <p className="text-lg leading-relaxed text-text-body sm:text-xl">
-              我们将采取 Build in public 的形式，透明公开化活动推进和财务流程，将赞助费 100% 用于参赛者和体验者，让技术和创造本身成为主角。
+              我们将采取 build in public 的形式，透明公开化活动推进和财务流程，将赞助费 100% 用于参赛者和体验者，让技术和创造本身成为主角。
             </p>
             </div>
             {/*<div className="space-y-6">

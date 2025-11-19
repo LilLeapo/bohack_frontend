@@ -126,6 +126,7 @@ export interface RegistrationFormData {
   birthDate: string;
   school: string;
   phone: string;
+  wechat?: string;
   email: string;
   resumeUrl?: string;
   hearAbout: string;

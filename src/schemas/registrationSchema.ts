@@ -9,24 +9,29 @@ export const basicInfoSchema = z.object({
   }),
   birthDate: z.string().min(1, "请选择出生日期"),
   school: z.string().min(1, "请输入学校名称"),
-  contactType: z.enum(["phone", "wechat"], {
-    required_error: "请选择联系方式",
-  }),
   phone: z
     .string()
-    .min(1, "请输入手机号或微信号")
+    .optional()
     .refine((value) => {
+      if (value === undefined || value === null || value === "") return true;
       // 手机号验证: 1开头，11位数字
       const phoneRegex = /^1[3-9]\d{9}$/;
+      return phoneRegex.test(value);
+    }, "请输入有效的手机号"),
+  wechat: z
+    .string()
+    .optional()
+    .refine((value) => {
+      if (value === undefined || value === null || value === "") return true;
       // 微信号验证: 6-20位，可包含字母、数字、下划线、减号
       const wechatRegex = /^[a-zA-Z0-9_-]{6,20}$/;
-      
-      return phoneRegex.test(value) || wechatRegex.test(value);
-    }, "请输入有效的手机号或微信号"),
+      return wechatRegex.test(value);
+    }, "请输入有效的微信号"),
   email: z.string().min(1, "请输入邮箱").email("请输入有效的邮箱地址"),
   resumeUrl: z.string().optional(),
   hearAbout: z.string().min(1, "请告诉我们您是如何了解到本次活动的"),
 });
+
 
 // Page 2: Skills Schema
 export const skillsSchema = z.object({
@@ -63,6 +68,11 @@ export const registrationFormSchema = z.object({
   ...basicInfoSchema.shape,
   ...skillsSchema.shape,
   ...reflectionSchema.shape,
+}).refine((data) => {
+  return !!(data.phone || (data as any).wechat);
+}, {
+  message: "请输入手机号或微信号",
+  path: ["phone"],
 });
 
 export type BasicInfoFormData = z.infer<typeof basicInfoSchema>;

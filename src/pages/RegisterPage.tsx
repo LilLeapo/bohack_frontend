@@ -71,7 +71,6 @@ const RegisterPage = () => {
   const [loading, setLoading] = useState(true);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
-  const [contactType, setContactType] = useState<"phone" | "wechat">("phone");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogType, setDialogType] = useState<AgreementType>("terms");
   const [currentLanguage, setCurrentLanguage] = useState<Language>("zh");
@@ -87,6 +86,9 @@ const RegisterPage = () => {
     trigger,
     control,
     watch,
+    setError,
+    getValues,
+    clearErrors,
   } = useForm<RegistrationFormData>({
     resolver: zodResolver(registrationFormSchema),
     defaultValues: {
@@ -94,7 +96,7 @@ const RegisterPage = () => {
       pastActivities: [],
       question1: { question: "", answer: "" },
       question2: { question: question2Options[0], answer: "" },
-      contactType: "phone",
+        wechat: "",
       agreementAccepted: false,
     },
     mode: "onChange",
@@ -145,12 +147,36 @@ const RegisterPage = () => {
   const handleNextStep = async () => {
     let fieldsToValidate: any[] = [];
     if (currentStep === 0) {
-      fieldsToValidate = ["nickname", "fullName", "gender", "birthDate", "school", "contactType", "phone", "email", "hearAbout"];
+      fieldsToValidate = ["nickname", "fullName", "gender", "birthDate", "school", "phone", "wechat", "email", "hearAbout"];
     } else if (currentStep === 1) {
       fieldsToValidate = ["technicalSkills"];
     }
     const isValid = await trigger(fieldsToValidate as any);
-    if (isValid) setCurrentStep(currentStep + 1);
+    if (!isValid) return;
+
+    // 当第一页通过字段校验后，额外保证联系方式至少填写一项。
+    if (currentStep === 0) {
+      const values = getValues();
+      const phoneFilled = !!(values as any).phone;
+      const wechatFilled = !!(values as any).wechat;
+      if (!phoneFilled && !wechatFilled) {
+        setError("phone", { type: "manual", message: "请输入手机号或微信号" });
+        setError("wechat", { type: "manual", message: "请输入手机号或微信号" });
+        return;
+      }
+      if (phoneFilled || wechatFilled) {
+        clearErrors(["phone", "wechat"]);
+      }
+      // 额外校验：hearAbout 必填（与 schema 保持一致）
+      if (!((values as any).hearAbout && (values as any).hearAbout.length > 0)) {
+        setError("hearAbout", { type: "manual", message: "请告诉我们您是如何了解到本次活动的" });
+        return;
+      } else {
+        clearErrors(["hearAbout"]);
+      }
+    }
+
+    setCurrentStep(currentStep + 1);
   };
 
   const handleOpenDialog = (type: AgreementType) => {
@@ -193,7 +219,7 @@ const RegisterPage = () => {
           gender: values.gender,
           birthDate: values.birthDate,
           school: values.school,
-          phone: values.phone,
+          phone: [values.phone, (values as any).wechat].filter(Boolean).join(' / '),
           email: values.email,
           resumeUrl: selectedFile ? "已通过attachment_id上传" : undefined,
           hearAbout: values.hearAbout,
@@ -303,21 +329,22 @@ const RegisterPage = () => {
                   </FormControl>
                   <FormControl fullWidth>
                     <FormLabel>联系方式 *</FormLabel>
-                    <Select 
-                      {...register("contactType")}
-                      value={contactType} 
-                      onChange={(e) => setContactType(e.target.value as "phone" | "wechat")}
-                      sx={{ mb: 2 }}
-                    >
-                      <MenuItem value="phone">手机号</MenuItem>
-                      <MenuItem value="wechat">微信</MenuItem>
-                    </Select>
-                    <TextField 
-                      {...register("phone")} 
-                      error={!!errors.phone} 
-                      helperText={errors.phone?.message}
-                      placeholder={contactType === "phone" ? "请输入手机号" : "请输入微信号"}
-                    />
+                    <Box display="grid" gridTemplateColumns={{ xs: '1fr', sm: '1fr 1fr' }} gap={2}>
+                      <TextField 
+                        fullWidth
+                        {...register("phone")} 
+                        error={!!errors.phone} 
+                        helperText={errors.phone?.message}
+                        placeholder="请输入手机号"
+                      />
+                      <TextField 
+                        fullWidth
+                        {...register("wechat")} 
+                        error={!!errors.wechat}
+                        helperText={errors.wechat?.message}
+                        placeholder="请输入微信号"
+                      />
+                    </Box>
                   </FormControl>
                   <FormControl fullWidth sx={{ gridColumn: { sm: 'span 2' } }}>
                     <FormLabel>邮箱 *（请确保您的邮箱能收到消息，未来重要通知将通过邮箱发送）</FormLabel>
