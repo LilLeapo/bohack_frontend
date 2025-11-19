@@ -115,27 +115,72 @@ const timelineSteps = [
   {
     title: "活动报名",
     date: "即日起 - 2025.12.25",
-    description: "注册账号并提交个人信息."
+    description: "注册账号并提交个人信息。"
   },
   {
-    title: "黑客松首日",
-    date: "2025.12.26",
-    description: "活动开幕式，团队组建与项目启动."
+    title: "签到 & 社交组队",
+    date: "2025.12.26 09:00 - 13:00",
+    description: "抵达主会场完成签到，自由社交并参观企业展区。"
   },
   {
-    title: "黑客松Dev Day",
-    date: "2025.12.27 13:00 - 2025.12.28 7:00",
-    description: "独立开发&Workshop技术分享会."
+    title: "开幕式 & 主题发布",
+    date: "2025.12.26 13:00 - 14:00",
+    description: "在主舞台公布年度主题，团队正式启动。"
   },
   {
-    title: "项目Expo路演",
-    date: "2025.12.28 9:00 - 12:00",
-    description: "项目展会与线下路演."
+    title: "黑客松 Dev Days",
+    date: "2025.12.26 - 12.28",
+    description: "协作空间连续开发，导师与资源全程开放。"
   },
   {
-    title: "闭幕式与音乐会",
-    date: "2025.12.28 18:00 - 21:30",
-    description: "Hackthon闭幕会&After Party."
+    title: "技术 Workshops",
+    date: "2025.12.26 - 12.28",
+    description: "多场技术/产品工作坊自由参加，快速补给灵感。"
+  },
+  {
+    title: "项目提交截止",
+    date: "2025.12.28 07:00",
+    description: "提交通道关闭，确认团队成员与材料。"
+  },
+  {
+    title: "选手个人物品撤场",
+    date: "2025.12.28 08:00 前",
+    description: "参赛者整理并撤离个人物品，为后续布场腾出空间。"
+  },
+  {
+    title: "志愿者布置 Demo 场",
+    date: "2025.12.28 08:00 - 10:00",
+    description: "志愿者团队完成展位与动线布置，协助选手调试设备。"
+  },
+  {
+    title: "游客进场",
+    date: "2025.12.28 10:00",
+    description: "对外开放，凭二维码入场，迎接评委与公众。"
+  },
+  {
+    title: "项目 Demo 展示",
+    date: "2025.12.28 10:00 - 12:00",
+    description: "主展区展示作品，12:30 前须完成预布展。"
+  },
+  {
+    title: "企业展会",
+    date: "2025.12.28 10:00 - 18:00",
+    description: "合作企业整日互动展示，探索合作机会。"
+  },
+  {
+    title: "公开答辩（Pre）",
+    date: "2025.12.28 13:00 - 15:00",
+    description: "全员到场公开答辩，评委现场评分。"
+  },
+  {
+    title: "结果公布 & 闭幕式",
+    date: "2025.12.28 15:30 - 18:00",
+    description: "公布最终结果、颁奖合影，与乐队共庆。"
+  },
+  {
+    title: "After-Party & 场馆关闭",
+    date: "2025.12.28 18:00 - 20:00",
+    description: "After-Party 后 20:00 全场封馆，确认随身物品。"
   }
 ];
 
