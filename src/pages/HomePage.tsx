@@ -125,7 +125,7 @@ const timelineSteps = [
   {
     title: "Day 2",
     date: "2025.12.27",
-    description: "24H全天 赛程继续，企业Workshop体验，不定时 彩蛋放送"
+    description: "24H全天赛程继续，企业Workshop体验，不定时彩蛋放送"
   },
   {
     title: "Day 3",
