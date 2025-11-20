@@ -95,8 +95,26 @@ const MainLayout = ({ children }: PropsWithChildren) => {
     });
     resizeObserver.observe(scrollEl);
 
+    // ★ 处理浏览器后退/前进时的 BFCache 恢复
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        // 页面从 BFCache 恢复，需要重新初始化 Locomotive Scroll
+        setTimeout(() => {
+          try {
+            locomotive.update();
+            locomotive.scrollTo(0, { duration: 0, disableLerp: true });
+            ScrollTrigger.refresh();
+          } catch (e) {
+            /* ignore */
+          }
+        }, 50);
+      }
+    };
+    window.addEventListener("pageshow", handlePageShow);
+
     return () => {
       ScrollTrigger.removeEventListener("refresh", handleRefresh);
+      window.removeEventListener("pageshow", handlePageShow);
       unsubscribeScroll?.();
 
       try {
