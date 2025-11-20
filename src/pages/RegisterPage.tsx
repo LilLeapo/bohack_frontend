@@ -376,7 +376,7 @@ const RegisterPage = () => {
                     error={apiError}
                   />
                   <FormHelperText>
-                    仅支持单个 PDF 文件，最大 10MB
+                  如有简历欢迎上传，以便我们更好的了解你；仅支持单个 PDF 文件，最大 10MB
                   </FormHelperText>
                 </FormControl>
                 

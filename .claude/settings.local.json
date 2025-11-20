@@ -15,7 +15,8 @@
       "Bash(pnpm install:*)",
       "Bash(npm install:*)",
       "Bash(pnpm dev)",
-      "Bash(git rm:*)"
+      "Bash(git rm:*)",
+      "Bash(cat:*)"
     ],
     "deny": [],
     "ask": []
