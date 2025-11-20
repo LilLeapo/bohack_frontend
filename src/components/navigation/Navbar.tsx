@@ -53,8 +53,14 @@ const Navbar = () => {
           const registered = !!((response.code === 200 || response.code === 0) && response.data && response.data.status === "pending");
           console.log("[Navbar] 用户是否已报名:", registered);
           setHasRegistered(registered);
-        } catch (error) {
+        } catch (error: any) {
           console.log("[Navbar] 获取报名状态失败:", error);
+          // 如果是 401 错误，说明 token 已过期，静默清除认证状态
+          // 但不强制跳转，让用户继续浏览公开页面
+          if (error?.status === 401 || error?.message?.includes("401")) {
+            console.log("[Navbar] Token 已过期，清除认证状态");
+            logout();
+          }
           setHasRegistered(false);
         }
       } else {
@@ -63,7 +69,7 @@ const Navbar = () => {
       }
     };
     checkRegistration();
-  }, [user]);
+  }, [user, logout]);
 
   const handleLogout = () => {
     logout();

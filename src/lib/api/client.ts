@@ -56,11 +56,22 @@ apiClient.interceptors.response.use(
 
       switch (status) {
         case 401:
-          // 未授权，清除 token 并跳转到登录页
+          // 未授权，清除 token
           localStorage.removeItem("access_token");
           localStorage.removeItem("refresh_token");
-          if (window.location.pathname !== "/login") {
+          localStorage.removeItem("user");
+
+          // 只有在访问受保护页面时才强制跳转到登录页
+          // 对于公开页面（如首页），允许用户继续浏览
+          const protectedPaths = ["/dashboard", "/register"];
+          const currentPath = window.location.pathname;
+
+          if (protectedPaths.some(path => currentPath.startsWith(path)) &&
+              currentPath !== "/login") {
+            console.log("[API Client] 访问受保护页面但未授权，跳转到登录页");
             window.location.href = "/login";
+          } else {
+            console.log("[API Client] 401 错误，已清除 token，但不跳转（公开页面）");
           }
           break;
         case 403:
