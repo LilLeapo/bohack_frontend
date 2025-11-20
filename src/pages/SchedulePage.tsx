@@ -3,82 +3,59 @@ import Container from "../components/ui/Container";
 
 const scheduleItems = [
   {
-    time: "2025.12.26 9:00~13:00",
-    title: "签到&社交组队",
-    location: "主会场 A",
-    description: "完成签到, 自由社交组队&参观企业展会"
+    time: "2025.12.26 10:00-13:00",
+    title: "签到、自由组队",
+    description: "选手签到组队，参观设备展厅"
   },
   {
-    time: "2025.12.26 13:00~14:00",
-    title: "开幕式&主题发布",
-    location: "主舞台",
-    description: "在主舞台参加BoHack的开幕式, 公布我们的主题"
+    time: "2025.12.26 13:00-14:00",
+    title: "开幕式及赛题发布",
+    description: "Bohack2025主题赛道发布"
   },
   {
-    time: "2025.12.26 ~ 2025.12.28",
-    title: "黑客松Dev Days",
-    location: "协作空间",
-    description: "全身心投入到你的项目中, 利用BoHack提供的资源和导师支持, 将你的想法落地"
+    time: "2025.12.26 14:00起",
+    title: "42H黑客松正式启动",
+    description: "选手移步Coding区域，开启专注创造"
   },
   {
-    time: "2025.12.26 ~ 2025.12.28",
-    title: "技术WorkShops",
-    location: "协作空间",
-    description: "在正式的Dev Days期间, 我们会安排多场技术WorkShops, 帮助你提升技能, 你可以自由选择自己感兴趣的参与"
+    time: "2025.12.27 24H·全天",
+    title: "持续编程",
+    description: ""
   },
   {
-    time: "2025.12.28 07:00",
+    time: "2025.12.27 10:00-17:00",
+    title: "企业Workshop分享",
+    description: "嘉宾带来前沿技术及创新创业相关的Workshop"
+  },
+  {
+    time: "2025.12.27 不定时",
+    title: "彩蛋放送",
+    description: ""
+  },
+  {
+    time: "2025.12.28 7:00",
     title: "项目提交通道关闭",
-    location: "评审室",
-    description: "你需要在12.28日7:00前进行最后的检查并提交一个可以运行的Demo"
+    description: "42H创造时间结束，提交项目产品"
   },
   {
-    time: "2025.12.28 08:00 前",
-    title: "选手个人物品撤场",
-    //location: "主会场",
-    description: "参赛者在 8:00 前完成个人物品整理与撤离，为后续布场留出空间。"
+    time: "2025.12.28 10:00-12:00",
+    title: "项目Demo展示",
+    description: "与企业展厅同步，像游客、评审展现项目成果"
   },
   {
-    time: "2025.12.28 08:00~10:00",
-    title: "志愿者布置 Demo 场",
-    //location: "Demo 区",
-    description: "志愿者团队布置展位与动线，选手可配合完成基础布场需求。"
+    time: "2025.12.28 13:00-15:00",
+    title: "项目答辩展示",
+    description: "全员到场，每个项目都可以获得评审嘉宾的直接建议"
   },
   {
-    time: "2025.12.28 10:00",
-    title: "游客进场",
-    //location: "主会场",
-    description: "对外开放，凭二维码入场，欢迎亲友及企业嘉宾参观。"
-  },
-  {
-    time: "2025.12.28 10:00~12:00",
-    title: "项目 Demo 展示",
-    location: "主会场",
-    description: "主展区 Demo 展示，12:30 前需完成 Pre 布展。"
-  },
-  {
-    time: "2025.12.28 10:00~18:00",
-    title: "企业展会",
-    //location: "企业展区",
-    description: "合作企业同步开展展会互动，持续开放至 18:00。"
-  },
-  {
-    time: "2025.12.28 13:00~15:00",
-    title: "全员到场 · 公开答辩（Pre）",
-    location: "Workshop",
-    description: "所有团队公开答辩，评委现场打分，请提前准备演示材料。"
-  },
-  {
-    time: "2025.12.28 15:30~18:00",
-    title: "结果公布 & 闭幕式 & 音乐会",
-    //location: "主舞台",
-    description: "公布最终结果、颁奖合影，并与大家一起享受 After-Party。"
+    time: "2025.12.28 15:30-18:00",
+    title: "闭幕式&After party",
+    description: "赛程总结及颁奖，赛后放松交流"
   },
   {
     time: "2025.12.28 20:00",
-    title: "全场馆关闭",
-    location: "主会场 & 黑客大厅",
-    description: "场地正式关闭，请大家确认随身物品后离场。"
+    title: "闭馆",
+    description: "场地正式关闭"
   }
 ];
 
@@ -94,7 +71,7 @@ const SchedulePage = () => {
             活动日程
           </h1>
           <p className="text-base text-text-body">
-            一天两夜的沉浸式黑客松体验，紧凑而富有激励。请关注每个关键里程碑，合理规划团队节奏。
+            三天两夜42H沉浸式黑客松，纯粹的技术与创造，等待你来体验
           </p>
         </header>
         <div className="relative border-l border-border-main">
@@ -107,7 +84,6 @@ const SchedulePage = () => {
               <h2 className="mt-2 text-xl font-semibold text-text-head">
                 {item.title}
               </h2>
-              <p className="text-sm text-accent-purple">{item.location}</p>
               <p className="mt-3 text-sm leading-relaxed text-text-body">
                 {item.description}
               </p>

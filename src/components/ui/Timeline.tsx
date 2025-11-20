@@ -14,7 +14,7 @@ type TimelineProps = {
 const Timeline = ({ steps, className }: TimelineProps) => {
   return (
     <div className={cn("relative", className)}>
-      <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8 md:gap-10">
+      <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
         {steps.map((step, index) => {
           return (
             <li key={step.title} className="relative flex flex-col">
