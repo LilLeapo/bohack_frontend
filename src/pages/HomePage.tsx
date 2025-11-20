@@ -118,7 +118,7 @@ const timelineSteps = [
     description: "官网注册账号，报名填写参赛信息，等待录取通知。席位有限，滚动录取。"
   },
   {
-    title: "Day One",
+    title: "Day 1",
     date: "2025.12.26",
     description: "抵达主会场签到、自由组队，开幕式及赛题发布"
   },
