@@ -40,7 +40,7 @@ const scheduleItems = [
   {
     time: "2025.12.28 10:00-12:00",
     title: "项目Demo展示",
-    description: "与企业展厅同步，像游客、评审展现项目成果"
+    description: "与企业展厅同步，向游客、评审展现项目成果"
   },
   {
     time: "2025.12.28 13:00-15:00",
