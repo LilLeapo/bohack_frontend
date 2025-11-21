@@ -290,7 +290,7 @@ const HomePage = () => {
               className="space-y-4 text-5xl font-semibold text-text-head sm:text-7xl"
             >
               <div className="text-6xl sm:text-8xl">BoHack 2025</div>
-              <div>Break the Wall · 破壁之行</div>
+              <div>东曦既驾 · 破晓新程</div>
             </h1>
             <p className="mx-auto max-w-2xl text-lg text-text-body sm:text-xl">
               <span className="block sm:inline">BoHack 2025 天津黑客松</span>
