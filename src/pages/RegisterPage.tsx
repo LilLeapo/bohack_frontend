@@ -93,10 +93,11 @@ const RegisterPage = () => {
     resolver: zodResolver(registrationFormSchema),
     defaultValues: {
       gender: "male",
+      hearAbout: "",
       pastActivities: [],
       question1: { question: "", answer: "" },
       question2: { question: question2Options[0], answer: "" },
-        wechat: "",
+      wechat: "",
       agreementAccepted: false,
     },
     mode: "onChange",
@@ -237,7 +238,8 @@ const RegisterPage = () => {
       };
 
       const requestData = { 
-        description: JSON.stringify(note),
+        // description: JSON.stringify(note),
+        note: JSON.stringify(note),
         attachment_id: attachmentIds.length > 0 ? attachmentIds : undefined
       };
 
@@ -246,7 +248,7 @@ const RegisterPage = () => {
         showToast("报名成功！", "success");
         setTimeout(() => {
           navigate("/");
-        }, 3000);
+        }, 1000);
       }
     } catch (error: any) {
       console.error("[RegisterPage] 报名失败:", error);
@@ -313,7 +315,7 @@ const RegisterPage = () => {
                   </FormControl>
                   <FormControl fullWidth>
                     <FormLabel>性别 *</FormLabel>
-                    <Select {...register("gender")} defaultValue="male">
+                    <Select {...register("gender")} value={watch("gender") || "male"}>
                       <MenuItem value="male">男</MenuItem>
                       <MenuItem value="female">女</MenuItem>
                       <MenuItem value="other">其他</MenuItem>
@@ -353,7 +355,7 @@ const RegisterPage = () => {
                 </Box>
                 <FormControl fullWidth>
                   <FormLabel>您在何处了解到本次活动的 *</FormLabel>
-                  <Select {...register("hearAbout")} defaultValue="" error={!!errors.hearAbout}>
+                  <Select {...register("hearAbout")} value={watch("hearAbout") || ""} error={!!errors.hearAbout}>
                     <MenuItem value="">请选择</MenuItem>
                     <MenuItem value="微信朋友圈/社群">微信朋友圈/社群</MenuItem>
                     <MenuItem value="朋友/同事/家人推荐">朋友/同事/家人推荐</MenuItem>
@@ -425,7 +427,7 @@ const RegisterPage = () => {
               <Stack spacing={3}>
                 <Box>
                   <FormLabel>思考问题 1 *</FormLabel>
-                  <Select {...register("question1.question")} defaultValue="" fullWidth sx={{ mb: 2 }}>
+                  <Select {...register("question1.question")} value={watch("question1.question") || ""} fullWidth sx={{ mb: 2 }}>
                     <MenuItem value="">请选择一个问题</MenuItem>
                     {question1Options.map((q) => <MenuItem key={q} value={q}>{q}</MenuItem>)}
                   </Select>
