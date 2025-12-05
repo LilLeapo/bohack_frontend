@@ -293,8 +293,8 @@ const HomePage = () => {
       </section>
 
       {/* ==================== 01 / About BoHack ==================== */}
-      <section data-scroll-section className="ocean-section">
-        <Container className="py-20 sm:py-28">
+      <section data-scroll-section className="noise-texture">
+        <Container className="py-24 sm:py-32">
           <div className="intro-grid">
             {/* 左侧标题区 */}
             <div className="space-y-4">
@@ -316,33 +316,33 @@ const HomePage = () => {
       </section>
 
       {/* ==================== 02 / Vision 2025 ==================== */}
-      <section data-scroll-section className="ocean-section">
-        <Container className="py-20 sm:py-28">
-          <span className="section-label mb-4 block">02 / Vision 2025</span>
-          <h1 className="gradient-title mb-12 text-4xl font-extrabold sm:text-5xl lg:text-6xl">
+      <section data-scroll-section className="noise-texture">
+        <Container className="py-24 sm:py-32">
+          <span className="section-label mb-6 block">02 / Vision 2025</span>
+          <h1 className="hero-gradient-title mb-16 text-4xl font-extrabold sm:text-5xl lg:text-6xl">
             撕下标签，<br />界限被打破。
           </h1>
 
           <div className="vision-cards-container grid-cols-1 md:grid-cols-2">
             <article className="vision-card">
               <div className="icon-box">XY</div>
-              <h3 className="mb-4 text-xl font-semibold text-white">打破常规的土壤</h3>
-              <p className="text-muted-premium text-justify">
+              <h3 className="mb-4 text-xl font-semibold">打破常规的土壤</h3>
+              <p>
                 创新不独属于某个坐标。天津深厚的工业底蕴、活跃的高校资源和独特的港口视野，正是这座城市隐藏的创新基因。我们只需要一场火花。
               </p>
             </article>
             <article className="vision-card">
               <div className="icon-box">∞</div>
-              <h3 className="mb-4 text-xl font-semibold text-white">持续的实践</h3>
-              <p className="text-muted-premium text-justify">
+              <h3 className="mb-4 text-xl font-semibold">持续的实践</h3>
+              <p>
                 真正的创造从来不是一次性的表演。如果现有的模式已经形成新的"墙"，那我们就创造一种新的可能——更开放、更包容、更敢于让疯狂的想法落地。
               </p>
             </article>
           </div>
 
           {/* 底部宣言 */}
-          <div className="manifesto-bg mt-16 py-12 text-center">
-            <p className="font-mono text-sm tracking-widest text-slate-500">
+          <div className="manifesto-bg mt-20 py-16 text-center">
+            <p className="font-mono text-sm tracking-widest text-neutral-600">
               DESIGNED FOR BUILDERS IN TIANJIN
             </p>
           </div>
@@ -350,15 +350,21 @@ const HomePage = () => {
       </section>
 
       {/* ==================== 03 / What You Get ==================== */}
-      <section data-scroll-section className="ocean-section">
-        <Container className="py-20 sm:py-28">
-          <span className="section-label mb-4 block">03 / Benefits</span>
-          <h2 className="gradient-title mb-6 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-            你将获得什么？
-          </h2>
-          <p className="text-muted-premium mb-12 max-w-2xl">
-            BoHack的舞台为每支队伍提供资源供给、技术支持与媒体曝光，让你的想法真正地触达世界。
-          </p>
+      <section data-scroll-section className="noise-texture">
+        <Container className="py-24 sm:py-32">
+          <div className="intro-grid mb-16">
+            <div className="space-y-4">
+              <span className="section-label block">03 / Benefits</span>
+              <h2 className="gradient-title text-3xl font-extrabold sm:text-4xl">
+                你将获得什么？
+              </h2>
+            </div>
+            <div>
+              <p className="text-lead">
+                BoHack的舞台为每支队伍提供资源供给、技术支持与媒体曝光，让你的想法真正地触达世界。
+              </p>
+            </div>
+          </div>
 
           <div className="vision-cards-container grid-cols-1 md:grid-cols-2">
             {featureItems.map((feature) => (
@@ -366,8 +372,8 @@ const HomePage = () => {
                 <div className="icon-box">
                   <feature.icon className="h-4 w-4" />
                 </div>
-                <h3 className="mb-4 text-xl font-semibold text-white">{feature.title}</h3>
-                <p className="text-muted-premium text-justify">{feature.description}</p>
+                <h3 className="mb-4 text-xl font-semibold">{feature.title}</h3>
+                <p>{feature.description}</p>
               </article>
             ))}
           </div>
@@ -375,9 +381,9 @@ const HomePage = () => {
       </section>
 
       {/* ==================== 04 / Venue Preview ==================== */}
-      <section data-scroll-section className="ocean-section">
-        <Container className="py-20 sm:py-28">
-          <div className="intro-grid items-center">
+      <section data-scroll-section className="noise-texture">
+        <Container className="py-24 sm:py-32">
+          <div className="intro-grid items-start">
             {/* 左侧标题区 */}
             <div className="space-y-4">
               <span className="section-label block">04 / Venue</span>
@@ -402,20 +408,32 @@ const HomePage = () => {
       </section>
 
       {/* ==================== 05 / Timeline ==================== */}
-      <section data-scroll-section className="ocean-section">
-        <Container className="py-20 sm:py-28">
-          <div className="mb-12 text-center">
-            <span className="section-label mb-4 block">05 / Schedule</span>
-            <h2 className="gradient-title mb-6 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-              活动流程
-            </h2>
-            <p className="text-muted-premium mx-auto max-w-xl">
-              快速了解活动安排，详情见活动指引
-            </p>
+      <section data-scroll-section className="noise-texture">
+        <Container className="py-24 sm:py-32">
+          <div className="intro-grid mb-16">
+            <div className="space-y-4">
+              <span className="section-label block">05 / Schedule</span>
+              <h2 className="gradient-title text-3xl font-extrabold sm:text-4xl">
+                活动流程
+              </h2>
+            </div>
+            <div>
+              <p className="text-lead">
+                快速了解活动安排，详情见活动指引
+              </p>
+            </div>
           </div>
 
-          <div className="timeline-enhanced">
-            <Timeline steps={timelineSteps} />
+          {/* 新版时间线 - 全宽卡片布局 */}
+          <div className="full-width-cards">
+            {timelineSteps.map((step, index) => (
+              <article key={step.title} className="full-width-card">
+                <div className="stat-number mb-2">{String(index + 1).padStart(2, '0')}</div>
+                <p className="text-xs uppercase tracking-widest text-neutral-500 mb-3">{step.date}</p>
+                <h3 className="text-lg font-semibold text-white mb-3">{step.title}</h3>
+                <p className="text-sm text-neutral-500 leading-relaxed">{step.description}</p>
+              </article>
+            ))}
           </div>
         </Container>
       </section>
