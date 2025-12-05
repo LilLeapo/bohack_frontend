@@ -1,60 +1,348 @@
-import Input from "../../components/ui/Input";
-import Textarea from "../../components/ui/Textarea";
-import Button from "../../components/ui/Button";
+import { useState } from 'react';
 
 const DashboardProfilePage = () => {
+  const [qrHovered, setQrHovered] = useState(false);
+
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold text-text-head">个人资料</h1>
-        <p className="text-sm text-text-body">
-          完善你的基本信息、技能标签与社交链接，便于队友和导师了解你。
-        </p>
-      </header>
+    <div className="min-h-screen bg-[#030305] text-gray-300 font-sans relative overflow-hidden selection:bg-white/10">
+      {/* Background Effects */}
+      <div className="fixed inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48ZmlsdGVyIGlkPSJnaSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuNjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZykiIG9wYWNpdHk9IjAuMDMiLz48L3N2Zz4=')] pointer-events-none z-50 mix-blend-overlay opacity-40"></div>
+      <div className="fixed inset-0 bg-[radial-gradient(100%_50%_at_50%_0%,rgba(56,189,248,0.08)_0%,rgba(0,0,0,0)_100%)] pointer-events-none z-0"></div>
+      <div className="fixed -top-40 -right-40 w-96 h-96 bg-purple-500/10 rounded-full blur-[120px] animate-pulse-slow pointer-events-none z-0"></div>
+      <div className="fixed -bottom-40 -left-40 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px] animate-pulse-slow pointer-events-none z-0" style={{ animationDelay: '2s' }}></div>
 
-      <form className="space-y-6 rounded-md border border-border-main bg-bg-surface p-6 shadow-subtle">
-        <section className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-text-head">姓名</label>
-            <Input defaultValue="张晨" />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-text-head">昵称</label>
-            <Input placeholder="例如：Luna" />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-text-head">所在城市</label>
-            <Input placeholder="上海" />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-text-head">公司 / 学校</label>
-            <Input placeholder="BoHack Labs" />
-          </div>
-        </section>
+      <div className="relative z-10 container mx-auto px-4 py-8 md:py-12 max-w-7xl">
 
-        <section className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-text-head">技能标签</label>
-            <Input placeholder="如 React, Rust, UI Motion" />
+        {/* Header */}
+        <header className="mb-8 md:mb-12">
+          <div className="flex items-center gap-3 mb-4 opacity-70">
+            <div className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+            </div>
+            <span className="text-[10px] font-mono tracking-[0.2em] uppercase">System Live</span>
           </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-text-head">社交链接</label>
-            <Input placeholder="https://github.com/username" />
-          </div>
-        </section>
+          <h1 className="text-4xl md:text-5xl font-light tracking-tight text-white mb-3">
+            个人中心 <span className="font-medium bg-gradient-to-br from-white to-gray-400 bg-clip-text text-transparent">Profile</span>
+          </h1>
+          <p className="text-sm md:text-base text-gray-400 max-w-2xl">
+            管理你的参赛信息、团队协作与赛事进展
+          </p>
+        </header>
 
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-text-head">个人简介</label>
-          <Textarea rows={5} placeholder="用几句话介绍你擅长的领域、代表作品或参赛目标。" />
+        {/* Main Grid - Responsive Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
+
+          {/* Left Column - ID Card & Stats (Mobile Full Width, Desktop 5 cols) */}
+          <div className="lg:col-span-5 space-y-6">
+
+            {/* Contestant ID Card */}
+            <div className="relative group">
+              <div className="absolute -inset-4 bg-gradient-to-br from-blue-500/20 to-purple-500/20 blur-3xl rounded-full opacity-50 group-hover:opacity-75 transition-opacity duration-700"></div>
+
+              <div className="glass-premium rounded-3xl p-6 md:p-8 relative overflow-hidden border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1),0_1px_2px_0_rgba(0,0,0,0.4)] transition-all duration-300 hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_4px_12px_0_rgba(0,0,0,0.5)]">
+
+                {/* Hologram Effect */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent opacity-30 pointer-events-none"></div>
+
+                {/* Lanyard Slot */}
+                <div className="w-16 h-2 mx-auto mb-6 rounded-full bg-[#1a1a20] shadow-[inset_0_1px_3px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.1)]"></div>
+
+                {/* Badge */}
+                <div className="text-center mb-6 relative z-10">
+                  <div className="inline-block px-3 py-1 rounded-full border border-blue-500/30 bg-blue-500/10 text-blue-400 text-[10px] font-mono tracking-[0.2em] mb-6 shadow-[0_0_10px_rgba(59,130,246,0.3)]">
+                    OFFICIAL CONTESTANT
+                  </div>
+
+                  {/* Avatar */}
+                  <div className="w-28 h-28 mx-auto rounded-full p-1 border-2 border-white/10 bg-white/5 relative mb-4">
+                    <img
+                      src="https://api.dicebear.com/7.x/notionists/svg?seed=Felix"
+                      className="w-full h-full rounded-full bg-[#1a1a1a]"
+                      alt="Avatar"
+                    />
+                    <div className="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-2 border-[#030305] rounded-full"></div>
+                  </div>
+
+                  <h2 className="text-2xl md:text-3xl font-medium text-white tracking-tight">Neo_Hacker</h2>
+                  <p className="text-xs text-gray-500 font-mono mt-1">ID: #8092-A</p>
+                </div>
+
+                {/* QR Code */}
+                <div
+                  className="bg-white/5 rounded-2xl border border-white/5 p-6 mb-6 relative overflow-hidden cursor-pointer transition-all duration-300 hover:bg-white/10"
+                  onMouseEnter={() => setQrHovered(true)}
+                  onMouseLeave={() => setQrHovered(false)}
+                >
+                  <div className="w-48 h-48 bg-white p-3 rounded-xl mx-auto relative">
+                    <img
+                      src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=BoHack_Player_8092A"
+                      className="w-full h-full mix-blend-multiply opacity-90"
+                      alt="QR Code"
+                    />
+                    {/* Scanning Line Animation */}
+                    {qrHovered && (
+                      <div className="absolute top-0 left-0 w-full h-0.5 bg-blue-500 shadow-[0_0_8px_#3B82F6] animate-scan-line"></div>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-gray-500 font-mono mt-4 text-center tracking-widest uppercase">
+                    Scan for Check-in & Pay
+                  </p>
+                </div>
+
+                {/* Info Section */}
+                <div className="border-t border-white/10 pt-4 space-y-3 relative z-10">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] text-gray-500 uppercase font-mono">Affiliation</span>
+                    <span className="text-sm text-white font-medium">Team Neural Link</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] text-gray-500 uppercase font-mono">Access Level</span>
+                    <span className="text-sm text-green-400 font-mono">LV.3 AUTHORIZED</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] text-gray-500 uppercase font-mono">Status</span>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                      <span className="text-sm text-white font-mono">ACTIVE</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Download Button */}
+                <button className="w-full mt-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm text-white transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 group">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span>下载电子参赛证</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Stats Cards - Mobile 2 Cols, Desktop Full */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="glass-premium rounded-2xl p-5 border border-white/10 hover:border-white/20 transition-all duration-300 group">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-3">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div className="text-sm text-gray-400 mb-1">参赛时长</div>
+                <div className="text-2xl font-mono text-white">14h 32m</div>
+              </div>
+
+              <div className="glass-premium rounded-2xl p-5 border border-white/10 hover:border-white/20 transition-all duration-300 group">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-3">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                  </svg>
+                </div>
+                <div className="text-sm text-gray-400 mb-1">完成任务</div>
+                <div className="text-2xl font-mono text-white">3/5</div>
+              </div>
+
+              <div className="glass-premium rounded-2xl p-5 border border-white/10 hover:border-white/20 transition-all duration-300 group">
+                <div className="w-10 h-10 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-400 mb-3">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                </div>
+                <div className="text-sm text-gray-400 mb-1">团队成员</div>
+                <div className="text-2xl font-mono text-white">4</div>
+              </div>
+
+              <div className="glass-premium rounded-2xl p-5 border border-white/10 hover:border-white/20 transition-all duration-300 group">
+                <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 mb-3">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  </svg>
+                </div>
+                <div className="text-sm text-gray-400 mb-1">排名</div>
+                <div className="text-2xl font-mono text-white">#12</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column - Details (Mobile Full Width, Desktop 7 cols) */}
+          <div className="lg:col-span-7 space-y-6">
+
+            {/* Current Phase */}
+            <div className="glass-premium rounded-2xl p-6 border border-white/10 relative overflow-hidden">
+              <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-500 to-purple-500"></div>
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div className="flex-1">
+                  <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Current Phase</div>
+                  <div className="text-2xl md:text-3xl font-mono text-blue-400 animate-pulse">CODING_BLOCK_2</div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-gray-600"></div>
+                    <span className="text-xs text-gray-500">Kick-off</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_#3B82F6]"></div>
+                    <span className="text-xs text-white font-medium">Development</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-gray-600 border border-white/10"></div>
+                    <span className="text-xs text-gray-500">Submission</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Project Information */}
+            <div className="glass-premium rounded-2xl p-6 border border-white/10">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-lg font-medium text-white flex items-center gap-2">
+                  <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                  项目信息
+                </h3>
+                <span className="text-[10px] bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded border border-yellow-500/20">DRAFT</span>
+              </div>
+
+              <div className="space-y-4">
+                <div className="group">
+                  <label className="block text-[10px] text-gray-500 font-mono uppercase mb-2 group-focus-within:text-blue-400 transition-colors">Project Name</label>
+                  <input
+                    type="text"
+                    defaultValue="Neural Link V1"
+                    className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500/50 transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-gray-500 font-mono uppercase mb-2">Tagline</label>
+                  <input
+                    type="text"
+                    defaultValue="Connecting minds through code."
+                    className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500/50 transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-gray-500 font-mono uppercase mb-2">Repository URL</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      defaultValue="github.com/neo/neural-link"
+                      className="flex-1 bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-sm text-gray-400 font-mono focus:outline-none focus:border-blue-500/50 transition-colors"
+                    />
+                    <button className="px-4 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition text-white">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <button className="w-full mt-4 py-3 bg-blue-500/10 border border-blue-500/50 text-blue-400 rounded-xl text-sm font-medium hover:bg-blue-500/20 hover:scale-[1.01] transition-all flex items-center justify-center gap-2 group">
+                  <span>部署并提交</span>
+                  <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            {/* Team & Resources - Mobile Stack, Desktop Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+              {/* Active Squad */}
+              <div className="glass-premium rounded-2xl p-6 border border-white/10">
+                <h3 className="text-sm font-medium text-white mb-4">团队成员</h3>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src="https://api.dicebear.com/7.x/notionists/svg?seed=Felix"
+                        className="w-10 h-10 rounded-full bg-black"
+                        alt=""
+                      />
+                      <div>
+                        <div className="text-sm text-gray-200">Neo_Hacker <span className="text-xs text-gray-600">(You)</span></div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] text-green-400 font-mono">LEADER</span>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/5 transition cursor-pointer">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src="https://api.dicebear.com/7.x/notionists/svg?seed=Alex"
+                        className="w-10 h-10 rounded-full bg-black"
+                        alt=""
+                      />
+                      <div>
+                        <div className="text-sm text-gray-200">Alex_Code</div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] text-blue-400 font-mono">DEV</span>
+                  </div>
+
+                  <button className="flex items-center justify-center gap-3 w-full p-3 rounded-xl hover:bg-white/5 border border-white/10 hover:border-white/20 transition group">
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-gray-400 border border-white/10 group-hover:border-white/20">
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      </svg>
+                    </div>
+                    <div className="text-sm text-gray-400 group-hover:text-gray-200 transition">邀请队友</div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Field Resources */}
+              <div className="glass-premium rounded-2xl p-6 border border-white/10">
+                <h3 className="text-sm font-medium text-white mb-4">现场资源</h3>
+                <div className="space-y-3">
+                  <div className="bg-black/30 p-4 rounded-xl border border-white/5">
+                    <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Wi-Fi SSID</div>
+                    <div className="text-sm text-white font-mono">BoHack_Secure</div>
+                  </div>
+                  <div className="bg-black/30 p-4 rounded-xl border border-white/5">
+                    <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Password</div>
+                    <div className="text-sm text-blue-400 font-mono cursor-pointer hover:underline">Click2Reveal</div>
+                  </div>
+                  <div className="bg-black/30 p-4 rounded-xl border border-white/5">
+                    <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Support Desk</div>
+                    <div className="text-sm text-white font-mono">Booth #3 - Main Hall</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <div className="flex justify-end gap-3">
-          <Button variant="secondary" type="button">
-            取消
-          </Button>
-          <Button type="submit">保存修改</Button>
-        </div>
-      </form>
+      <style>{`
+        .glass-premium {
+          background: rgba(15, 15, 20, 0.5);
+          backdrop-filter: blur(24px) saturate(110%);
+          -webkit-backdrop-filter: blur(24px) saturate(110%);
+        }
+
+        @keyframes pulse-slow {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
+        }
+
+        .animate-pulse-slow {
+          animation: pulse-slow 8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes scan-line {
+          0% { transform: translateY(0); opacity: 0; }
+          10% { opacity: 1; }
+          90% { opacity: 1; }
+          100% { transform: translateY(11rem); opacity: 0; }
+        }
+
+        .animate-scan-line {
+          animation: scan-line 2.5s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import Footer from "../components/navigation/Footer";
@@ -58,7 +58,6 @@ const DashboardLayout = () => {
         </main>
         <Footer />
       </div>
-      <ScrollRestoration />
     </div>
   );
 };

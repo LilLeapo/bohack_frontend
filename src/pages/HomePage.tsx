@@ -182,11 +182,21 @@ const HomePage = () => {
     gsap.registerPlugin(ScrollTrigger);
 
     let ctx: gsap.Context | null = null;
+    let isDestroyed = false;
 
-    // Add a small delay to ensure DOM is fully ready
+    // Add a longer delay to ensure DOM and Locomotive Scroll are fully ready
     const timer = setTimeout(() => {
+      if (isDestroyed) return;
+
+      // Check if scroll container exists
+      const scrollContainer = document.querySelector("[data-scroll-container]");
+      if (!scrollContainer) {
+        console.warn("ScrollTrigger: scroll container not found, skipping animations");
+        return;
+      }
+
       ctx = gsap.context(() => {
-        // Check if elements exist before animating
+        // Only animate the hero title - other sections use CSS animations to avoid conflicts
         if (heroTitleRef.current) {
           gsap.fromTo(
             heroTitleRef.current,
@@ -195,13 +205,7 @@ const HomePage = () => {
               opacity: 1,
               y: 0,
               duration: 1.1,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: heroTitleRef.current,
-                scroller: "[data-scroll-container]",
-                start: "top 80%",
-                toggleActions: "play none none none"
-              }
+              ease: "power3.out"
             }
           );
         }
@@ -212,47 +216,29 @@ const HomePage = () => {
             ease: "none",
             scrollTrigger: {
               trigger: parallaxImageRef.current,
-              scroller: "[data-scroll-container]",
+              scroller: scrollContainer,
               start: "top bottom",
               end: "bottom top",
               scrub: true
             }
           });
         }
-
-        const sections = gsap.utils.toArray<HTMLElement>(
-          "[data-scroll-section].js-fade-section"
-        );
-
-        sections.forEach((section) => {
-          if (!section || section === heroSectionRef.current) return;
-          
-          gsap.fromTo(
-            section,
-            { autoAlpha: 0, y: 80 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 1,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: section,
-                scroller: "[data-scroll-container]",
-                start: "top 85%",
-                toggleActions: "play none none reverse"
-              }
-            }
-          );
-        });
       }, pageRef);
-    }, 100);
+    }, 200);
 
     return () => {
+      isDestroyed = true;
       clearTimeout(timer);
       if (ctx) {
         ctx.revert();
       }
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+      ScrollTrigger.getAll().forEach(trigger => {
+        try {
+          trigger.kill();
+        } catch (e) {
+          // Ignore errors during cleanup
+        }
+      });
     };
   }, [prefersReducedMotion]);
 
@@ -306,154 +292,132 @@ const HomePage = () => {
         </Container>
       </section>
 
-      <section data-scroll-section className="js-fade-section">
-        <Container className="py-16 sm:py-20">
-          <h2 className="mb-12 text-center text-3xl font-semibold text-text-head sm:text-4xl">
-            关于 BoHack
-          </h2>
-          <div className="grid gap-12 lg:grid-cols-1 lg:gap-16">
-            <div className="space-y-6">
-              <p className="text-lg leading-relaxed text-text-body sm:text-xl">
-              BoHack，取自渤海之意，是天津首个面向青年创造者的公益黑客松(Hackathon)，立足天津，渤海起航，欢迎每一个身处天津或愿意为天津而来的创造者。
-            </p>
-            <p className="text-lg leading-relaxed text-text-body sm:text-xl">
-              我们将采取 build in public 的形式，透明公开化活动推进和财务流程，将赞助费 100% 用于参赛者和体验者，让技术和创造本身成为主角。
-            </p>
+      {/* ==================== 01 / About BoHack ==================== */}
+      <section data-scroll-section className="ocean-section">
+        <Container className="py-20 sm:py-28">
+          <div className="intro-grid">
+            {/* 左侧标题区 */}
+            <div className="space-y-4">
+              <span className="section-label block">01 / About</span>
+              <h2 className="text-2xl font-semibold text-white">BoHack</h2>
             </div>
-            {/*<div className="space-y-6">
-              <div className="flex gap-4">
-                <div className="flex-shrink-0">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-blue/10">
-                    <MapPin className="h-5 w-5 text-accent-blue" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="mb-2 font-semibold text-text-head">
-                    天津首个本地化黑客松
-                  </h3>
-                  <p className="text-sm text-text-body">
-                    具备强烈的城市符号和媒体关注度
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <div className="flex-shrink-0">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-blue/10">
-                    <Users className="h-5 w-5 text-accent-blue" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="mb-2 font-semibold text-text-head">
-                    覆盖高质量参与者
-                  </h3>
-                  <p className="text-sm text-text-body">
-                    覆盖天津及周边城市高校学生、年轻开发者、AI初创企业等高质量参与者
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <div className="flex-shrink-0">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-blue/10">
-                    <Heart className="h-5 w-5 text-accent-blue" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="mb-2 font-semibold text-text-head">
-                    纯粹平等，公益透明
-                  </h3>
-                  <p className="text-sm text-text-body">
-                    公益性质，财务透明，确保活动体验品质
-                  </p>
-                </div>
-              </div>
-            </div>*/}
+            {/* 右侧内容区 */}
+            <div className="space-y-6">
+              <span className="premium-badge">Build in Public</span>
+              <p className="text-lead">
+                取自渤海之意，天津首个面向青年创造者的公益黑客松。立足天津，渤海起航，欢迎每一个身处天津或愿意为天津而来的创造者。
+              </p>
+              <p className="text-muted-premium">
+                我们承诺绝对透明。所有的活动推进与财务流程将完全公开，赞助费 100% 用于参赛者和体验者。在这场盛宴中，技术和创造本身才是唯一的主角。
+              </p>
+            </div>
           </div>
         </Container>
       </section>
 
-      <section data-scroll-section className="js-fade-section bg-bg-secondary">
-        <PageSection
-          title="Bohack 2025"
-          description="我们旨在构建一个让不同背景的创造者自由碰撞的场域，在这里，标签被撕下，界限被打破，每个人都可以成为自己。"
-        >
-          <div className="grid gap-6 md:grid-rows-1">
-            {valueItems.map((feature) => (
-              <FeatureCard {...feature} />
-            ))}
-          </div>
-        </PageSection>
-      </section>
+      {/* ==================== 02 / Vision 2025 ==================== */}
+      <section data-scroll-section className="ocean-section">
+        <Container className="py-20 sm:py-28">
+          <span className="section-label mb-4 block">02 / Vision 2025</span>
+          <h1 className="gradient-title mb-12 text-4xl font-extrabold sm:text-5xl lg:text-6xl">
+            撕下标签，<br />界限被打破。
+          </h1>
 
-      <section data-scroll-section className="js-fade-section">
-        <PageSection
-          title="你将获得什么？"
-          description="BoHack的舞台为每支队伍提供资源供给、技术支持与媒体曝光，让你的想法真正地触达世界。"
-        >
-          <div className="grid gap-6 md:grid-cols-2">
-            {featureItems.map((feature) => (
-              <FeatureCard key={feature.title} {...feature} />
-            ))}
+          <div className="vision-cards-container grid-cols-1 md:grid-cols-2">
+            <article className="vision-card">
+              <div className="icon-box">XY</div>
+              <h3 className="mb-4 text-xl font-semibold text-white">打破常规的土壤</h3>
+              <p className="text-muted-premium text-justify">
+                创新不独属于某个坐标。天津深厚的工业底蕴、活跃的高校资源和独特的港口视野，正是这座城市隐藏的创新基因。我们只需要一场火花。
+              </p>
+            </article>
+            <article className="vision-card">
+              <div className="icon-box">∞</div>
+              <h3 className="mb-4 text-xl font-semibold text-white">持续的实践</h3>
+              <p className="text-muted-premium text-justify">
+                真正的创造从来不是一次性的表演。如果现有的模式已经形成新的"墙"，那我们就创造一种新的可能——更开放、更包容、更敢于让疯狂的想法落地。
+              </p>
+            </article>
           </div>
-        </PageSection>
-      </section>
 
-      <section
-        data-scroll-section
-        className="js-fade-section bg-bg-secondary"
-      >
-        <Container className="flex flex-col gap-12 py-16 sm:py-20 lg:flex-row lg:items-center">
-          <div className="flex-1 space-y-6">
-            <h2 className="text-4xl font-semibold text-text-head sm:text-5xl">
-              实地体验 · 氛围先睹为快
-            </h2>
-            <p className="text-lg text-text-body sm:text-xl">
-              黑客松核心赛区42小时，现场配备充足电源、展示区、休息室与医务室。
-              完善的配套设施与舒适的开发环境为你的创造保驾护航。
+          {/* 底部宣言 */}
+          <div className="manifesto-bg mt-16 py-12 text-center">
+            <p className="font-mono text-sm tracking-widest text-slate-500">
+              DESIGNED FOR BUILDERS IN TIANJIN
             </p>
           </div>
-          <div className="flex-1">
-            <ImageCarousel images={venueImages} />
+        </Container>
+      </section>
+
+      {/* ==================== 03 / What You Get ==================== */}
+      <section data-scroll-section className="ocean-section">
+        <Container className="py-20 sm:py-28">
+          <span className="section-label mb-4 block">03 / Benefits</span>
+          <h2 className="gradient-title mb-6 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
+            你将获得什么？
+          </h2>
+          <p className="text-muted-premium mb-12 max-w-2xl">
+            BoHack的舞台为每支队伍提供资源供给、技术支持与媒体曝光，让你的想法真正地触达世界。
+          </p>
+
+          <div className="vision-cards-container grid-cols-1 md:grid-cols-2">
+            {featureItems.map((feature) => (
+              <article key={feature.title} className="vision-card">
+                <div className="icon-box">
+                  <feature.icon className="h-4 w-4" />
+                </div>
+                <h3 className="mb-4 text-xl font-semibold text-white">{feature.title}</h3>
+                <p className="text-muted-premium text-justify">{feature.description}</p>
+              </article>
+            ))}
           </div>
         </Container>
       </section>
 
-      {/* <section data-scroll-section className="js-fade-section">
-        <PageSection
-          title="重量级评委"
-          description="评委团来自全国头部科技公司与投资机构，他们将以产品体验、技术深度和商业潜力等维度为你的项目评分。"
-        >
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {judges.map((judge) => (
-              <JudgeCard key={judge.name} {...judge} />
-            ))}
+      {/* ==================== 04 / Venue Preview ==================== */}
+      <section data-scroll-section className="ocean-section">
+        <Container className="py-20 sm:py-28">
+          <div className="intro-grid items-center">
+            {/* 左侧标题区 */}
+            <div className="space-y-4">
+              <span className="section-label block">04 / Venue</span>
+              <h2 className="gradient-title text-3xl font-extrabold sm:text-4xl">
+                实地体验
+              </h2>
+              <p className="text-muted-premium">
+                氛围先睹为快
+              </p>
+            </div>
+            {/* 右侧内容区 */}
+            <div className="space-y-6">
+              <p className="text-lead">
+                黑客松核心赛区42小时，现场配备充足电源、展示区、休息室与医务室。完善的配套设施与舒适的开发环境为你的创造保驾护航。
+              </p>
+              <div className="venue-card">
+                <ImageCarousel images={venueImages} />
+              </div>
+            </div>
           </div>
-        </PageSection>
-      </section> */}
+        </Container>
+      </section>
 
-      {/* <section
-        data-scroll-section
-        className="js-fade-section bg-bg-secondary"
-      >
-        <PageSection
-          title="合作伙伴"
-          description="感谢各位赞助伙伴对 BoHack 的持续支持，他们将为参赛团队提供云资源、支付服务、开发者工具与更多生态资源。"
-          className="bg-transparent"
-        >
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {sponsors.map((sponsor) => (
-              <SponsorCard key={sponsor.name} {...sponsor} />
-            ))}
+      {/* ==================== 05 / Timeline ==================== */}
+      <section data-scroll-section className="ocean-section">
+        <Container className="py-20 sm:py-28">
+          <div className="mb-12 text-center">
+            <span className="section-label mb-4 block">05 / Schedule</span>
+            <h2 className="gradient-title mb-6 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
+              活动流程
+            </h2>
+            <p className="text-muted-premium mx-auto max-w-xl">
+              快速了解活动安排，详情见活动指引
+            </p>
           </div>
-        </PageSection>
-      </section> */}
 
-      <section data-scroll-section className="js-fade-section">
-        <PageSection
-          title="活动流程"
-          description="快速了解活动安排，详情见活动指引"
-        >
-          <Timeline steps={timelineSteps} />
-        </PageSection>
+          <div className="timeline-enhanced">
+            <Timeline steps={timelineSteps} />
+          </div>
+        </Container>
       </section>
 
       {/* <section
@@ -471,7 +435,7 @@ const HomePage = () => {
         </PageSection>
       </section> */}
 
-      <section data-scroll-section className="js-fade-section relative overflow-hidden">
+      <section data-scroll-section className="relative overflow-hidden">
         <FloatingQuotes />
         <PageSection
           title="准备好直面穿透这面高墙了吗？"

@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
-import { styled, alpha } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
@@ -12,13 +12,13 @@ import MenuItem from '@mui/material/MenuItem';
 import Drawer from '@mui/material/Drawer';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import { useAuthStore } from "../../stores/authStore";
-import { registrationService } from "../../lib/api/registrationService";
 
 const navItems = [
   { label: "首页", path: "/" },
   { label: "新闻公告", path: "/news" },
-  { label: "活动日程", path: "/schedule" }, 
+  { label: "活动日程", path: "/schedule" },
   { label: "常见问题", path: "/faq" },
   { label: "联系我们", path: "/contact" }
 ];
@@ -39,37 +39,9 @@ const StyledToolbar = styled(Toolbar)(({ theme }) => ({
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const [hasRegistered, setHasRegistered] = useState(false);
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const checkRegistration = async () => {
-      if (user) {
-        try {
-          const response = await registrationService.getRegistrationStatus();
-          console.log("[Navbar] 报名状态响应:", response);
-          const registered = !!((response.code === 200 || response.code === 0) && response.data && response.data.status === "pending");
-          console.log("[Navbar] 用户是否已报名:", registered);
-          setHasRegistered(registered);
-        } catch (error: any) {
-          console.log("[Navbar] 获取报名状态失败:", error);
-          // 如果是 401 错误，说明 token 已过期，静默清除认证状态
-          // 但不强制跳转，让用户继续浏览公开页面
-          if (error?.status === 401 || error?.message?.includes("401")) {
-            console.log("[Navbar] Token 已过期，清除认证状态");
-            logout();
-          }
-          setHasRegistered(false);
-        }
-      } else {
-        console.log("[Navbar] 用户未登录");
-        setHasRegistered(false);
-      }
-    };
-    checkRegistration();
-  }, [user, logout]);
 
   const handleLogout = () => {
     logout();
@@ -95,9 +67,9 @@ const Navbar = () => {
         <StyledToolbar variant="dense" disableGutters>
           <RouterLink to="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '8px', bgcolor: 'black', overflow: 'hidden' }}>
-              <img 
-                src="/reverse.svg" 
-                alt="BoHack Logo" 
+              <img
+                src="/reverse.svg"
+                alt="BoHack Logo"
                 style={{ width: '45px', height: '45px', objectFit: 'contain' }}
               />
             </Box>
@@ -114,7 +86,7 @@ const Navbar = () => {
                 to={item.path}
                 variant="text"
                 size="medium"
-                sx={{ 
+                sx={{
                   color: 'white',
                   fontSize: '16px',
                   fontWeight: 500
@@ -125,31 +97,32 @@ const Navbar = () => {
             ))}
           </Box>
 
+          {/* Desktop: Right side */}
           <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 2, alignItems: 'center' }}>
             {user ? (
               <>
-                <Box sx={{ 
-                  color: 'white', 
-                  fontSize: '16px',
-                  fontWeight: 500
-                }}>
+                <Box sx={{ color: 'white', fontSize: '16px', fontWeight: 500 }}>
                   {user.username}
-                  <span style={{ opacity: 0.7, fontSize: '14px', marginLeft: '4px' }}>({"uid:" + user.uid})</span>
                 </Box>
-                <Button onClick={handleLogout} variant="text" size="medium" sx={{ color: 'white', fontSize: '16px', fontWeight: 500 }}>
-                  退出登录
+                <Button onClick={handleLogout} variant="text" size="small" sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '14px' }}>
+                  退出
                 </Button>
-                {!hasRegistered && (
-                  <Button component={RouterLink} to="/register" variant="contained" size="medium" sx={{ 
-                    bgcolor: 'white', 
-                    color: 'black', 
-                    fontSize: '16px',
-                    fontWeight: 500,
-                    '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } 
-                  }}>
-                    立即报名
-                  </Button>
-                )}
+                <IconButton
+                  component={RouterLink}
+                  to="/profile"
+                  sx={{
+                    width: 40,
+                    height: 40,
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                    border: '2px solid rgba(255,255,255,0.2)',
+                    '&:hover': {
+                      bgcolor: 'rgba(255,255,255,0.2)',
+                      border: '2px solid rgba(255,255,255,0.4)'
+                    }
+                  }}
+                >
+                  <AccountCircleIcon sx={{ color: 'white', fontSize: 24 }} />
+                </IconButton>
               </>
             ) : (
               <Button component={RouterLink} to="/login" variant="text" size="medium" sx={{ color: 'white', fontSize: '16px', fontWeight: 500 }}>
@@ -157,6 +130,8 @@ const Navbar = () => {
               </Button>
             )}
           </Box>
+
+          {/* Mobile: Hamburger menu */}
           <Box sx={{ display: { xs: 'flex', md: 'none' }, gap: 1 }}>
             <IconButton aria-label="Menu button" onClick={toggleDrawer(true)} sx={{ color: 'white' }}>
               <MenuIcon />
@@ -173,12 +148,7 @@ const Navbar = () => {
               }}
             >
               <Box sx={{ p: 2 }}>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                  }}
-                >
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                   <IconButton onClick={toggleDrawer(false)} sx={{ color: 'white' }}>
                     <CloseRoundedIcon />
                   </IconButton>
@@ -194,20 +164,17 @@ const Navbar = () => {
                   <>
                     <MenuItem sx={{ color: 'white', fontSize: '14px', justifyContent: 'center', py: 2 }}>
                       {user.username}
-                      <span style={{ opacity: 0.7, marginLeft: '8px' }}>({"uid:" + user.uid})</span>
+                    </MenuItem>
+                    <MenuItem component={RouterLink} to="/profile" onClick={toggleDrawer(false)} sx={{ justifyContent: 'center', py: 2 }}>
+                      <IconButton sx={{ bgcolor: 'rgba(255,255,255,0.1)', border: '2px solid rgba(255,255,255,0.2)' }}>
+                        <AccountCircleIcon sx={{ color: 'white', fontSize: 28 }} />
+                      </IconButton>
                     </MenuItem>
                     <MenuItem>
-                      <Button onClick={handleLogout} variant="outlined" fullWidth sx={{ color: 'white', borderColor: 'white' }}>
+                      <Button onClick={handleLogout} variant="outlined" fullWidth sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.3)' }}>
                         退出登录
                       </Button>
                     </MenuItem>
-                    {!hasRegistered && (
-                      <MenuItem>
-                        <Button component={RouterLink} to="/register" variant="contained" fullWidth sx={{ bgcolor: 'white', color: 'black', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)' } }}>
-                          立即报名
-                        </Button>
-                      </MenuItem>
-                    )}
                   </>
                 ) : (
                   <MenuItem>

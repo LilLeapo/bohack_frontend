@@ -7,6 +7,12 @@
   background-color: theme("colors.bg-primary");
   font-family: theme("fontFamily.sans");
   line-height: 1.6;
+
+  /* Ocean Theme 变量 */
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --bg-card: rgba(15, 23, 42, 0.4);
+  --border-subtle: rgba(148, 163, 184, 0.1);
 }
 
 body {
@@ -38,10 +44,8 @@ html.has-scroll-smooth body {
 [data-scroll-container] {
   min-height: 100vh;
   height: auto;
-  /* 硬件加速优化 */
   transform: translateZ(0);
   will-change: transform;
-  /* 滚动性能优化 */
   -webkit-overflow-scrolling: touch;
   backface-visibility: hidden;
   perspective: 1000px;
@@ -50,30 +54,194 @@ html.has-scroll-smooth body {
 [data-scroll-section] {
   position: relative;
   width: 100%;
-  /* 硬件加速 */
   transform: translateZ(0);
   will-change: transform;
 }
 
-/* 确保 main 元素延伸到填充空间 */
 main {
   min-height: 100vh;
 }
 
-/* 滚动性能优化类 */
 .scroll-optimized {
   transform: translateZ(0);
   will-change: transform;
   backface-visibility: hidden;
 }
 
-/* 为动画元素添加优化 */
-[data-scroll], [data-scroll-section] {
+[data-scroll],
+[data-scroll-section] {
   transform-style: preserve-3d;
 }
 
-/* 禁用某些浏览器的滚动条样式优化 */
 ::-webkit-scrollbar {
   width: 0px;
   background: transparent;
+}
+
+/* ==================== Ocean Theme Premium Design Styles ==================== */
+
+/* 深海渐变背景区域 */
+.ocean-section {
+  background: radial-gradient(circle at 50% -20%, #1e293b 0%, #020617 60%, #000000 100%);
+}
+
+/* 渐变标题 - 带微弱蓝色光泽 */
+.gradient-title {
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-shadow: 0 20px 80px rgba(56, 189, 248, 0.2);
+}
+
+/* Section 标签 - 蓝灰色调 */
+.section-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* Build in public 徽章 - 青蓝色调 */
+.premium-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 100px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  font-size: 0.8rem;
+  color: #bae6fd;
+}
+
+.premium-badge::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: #38bdf8;
+  border-radius: 50%;
+  margin-right: 8px;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+/* 极简卡片容器 */
+.vision-cards-container {
+  display: grid;
+  gap: 1px;
+  background: var(--border-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* 极简卡片 - 深蓝黑底色 */
+.vision-card {
+  background: #0b1120;
+  padding: 2.5rem 2rem;
+  transition: all 0.3s ease;
+}
+
+.vision-card:hover {
+  background: #111a2f;
+}
+
+.vision-card h3 {
+  color: #f1f5f9;
+}
+
+.vision-card p {
+  color: var(--text-secondary);
+}
+
+/* 极简图标盒子 */
+.icon-box {
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e2e8f0;
+  font-size: 14px;
+  margin-bottom: 1.5rem;
+}
+
+/* 介绍网格布局 */
+.intro-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 2rem;
+}
+
+@media (min-width: 768px) {
+  .intro-grid {
+    grid-template-columns: 1fr 2fr;
+  }
+}
+
+/* 文字层级 - 冷蓝色调 */
+.text-lead {
+  font-size: 1.1rem;
+  color: #cbd5e1;
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+.text-muted-premium {
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+/* 底部标语背景 - 青蓝色径向渐变 */
+.manifesto-bg {
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.05) 0%, transparent 70%);
+}
+
+/* 时间线增强样式 */
+.timeline-enhanced .timeline-dot {
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  border-radius: 50%;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+}
+
+.timeline-enhanced .timeline-line {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.3) 0%, rgba(56, 189, 248, 0.05) 100%);
+}
+
+/* 特性卡片增强 */
+.feature-card-premium {
+  background: #0b1120;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 2rem;
+  transition: all 0.3s ease;
+}
+
+.feature-card-premium:hover {
+  background: #111a2f;
+  border-color: rgba(148, 163, 184, 0.2);
+  transform: translateY(-2px);
+}
+
+/* 场地预览卡片 */
+.venue-card {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.venue-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.8) 100%);
+  pointer-events: none;
 }

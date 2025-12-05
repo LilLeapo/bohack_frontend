@@ -23,7 +23,7 @@ const AppRoutes = () => {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
-      
+
       <Route path="/register" element={<ProtectedRoute><RegisterPage /></ProtectedRoute>} />
 
       <Route element={<MainLayout />}>
@@ -40,8 +40,11 @@ const AppRoutes = () => {
         <Route path="registration" element={<DashboardRegistrationPage />} />
         <Route path="project" element={<DashboardProjectPage />} />
         <Route path="notifications" element={<DashboardNotificationsPage />} />
-        <Route path="profile" element={<DashboardProfilePage />} />
       </Route>
+
+      {/* 独立的个人中心页面 - 全屏设计，不嵌套在 DashboardLayout 中 */}
+      <Route path="/profile" element={<DashboardProfilePage />} />
+      <Route path="/dashboard/profile" element={<DashboardProfilePage />} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
