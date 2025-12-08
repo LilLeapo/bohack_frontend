@@ -112,9 +112,27 @@ const MainLayout = ({ children }: PropsWithChildren) => {
     };
     window.addEventListener("pageshow", handlePageShow);
 
+    // ★ 处理浏览器后退/前进按钮导航
+    const handlePopState = () => {
+      console.log('[MainLayout] popstate triggered');
+      setTimeout(() => {
+        try {
+          console.log('[MainLayout] popstate: resetting scroll, locomotive instance:', !!locomotive);
+          locomotive.update();
+          locomotive.scrollTo(0, { duration: 0, disableLerp: true });
+          ScrollTrigger.refresh();
+          console.log('[MainLayout] popstate: scroll reset complete');
+        } catch (e) {
+          console.error('[MainLayout] popstate: scroll reset error', e);
+        }
+      }, 50);
+    };
+    window.addEventListener("popstate", handlePopState);
+
     return () => {
       ScrollTrigger.removeEventListener("refresh", handleRefresh);
       window.removeEventListener("pageshow", handlePageShow);
+      window.removeEventListener("popstate", handlePopState);
       unsubscribeScroll?.();
 
       try {
@@ -132,37 +150,32 @@ const MainLayout = ({ children }: PropsWithChildren) => {
   }, []);
 
   useEffect(() => {
-    let topResetTimer: number | null = null;
-    requestAnimationFrame(() => {
-      locomotiveInstanceRef.current?.update();
-    });
+    console.log('[MainLayout] Route changed:', location.pathname, 'Locomotive instance:', !!locomotiveInstanceRef.current);
 
-    if (shouldHideNavFooter) {
-      requestAnimationFrame(() => {
-        try {
-          locomotiveInstanceRef.current?.update();
-          locomotiveInstanceRef.current?.scrollTo?.(0, { duration: 0, disableLerp: true });
-          ScrollTrigger.refresh();
-        } catch (e) {
-          // ignore
-        }
-      });
+    // Always reset scroll position on route change
+    const resetScroll = () => {
+      try {
+        const currentScroll = (locomotiveInstanceRef.current as any)?.scroll?.instance?.scroll?.y ?? 'unknown';
+        console.log('[MainLayout] resetScroll called, current scroll position:', currentScroll);
+        locomotiveInstanceRef.current?.update();
+        locomotiveInstanceRef.current?.scrollTo?.(0, { duration: 0, disableLerp: true });
+        ScrollTrigger.refresh();
+        console.log('[MainLayout] resetScroll complete');
+      } catch (e) {
+        console.error('[MainLayout] resetScroll error', e);
+      }
+    };
 
-      topResetTimer = window.setTimeout(() => {
-        try {
-          locomotiveInstanceRef.current?.update();
-          locomotiveInstanceRef.current?.scrollTo?.(0, { duration: 0, disableLerp: true });
-          ScrollTrigger.refresh();
-        } catch (e) {
-          // ignore
-        }
-      }, 120);
-    }
+    // Immediate reset
+    requestAnimationFrame(resetScroll);
+
+    // Delayed reset to ensure DOM is fully updated
+    const topResetTimer = window.setTimeout(resetScroll, 120);
 
     return () => {
-      if (topResetTimer !== null) clearTimeout(topResetTimer);
+      clearTimeout(topResetTimer);
     };
-  }, [location.pathname, location.search, location.hash, shouldHideNavFooter]);
+  }, [location.pathname, location.search, location.hash]);
 
   return (
     <div
