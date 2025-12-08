@@ -4,66 +4,74 @@ const defaultTheme = createTheme();
 
 const customShadows: Shadows = [...defaultTheme.shadows];
 
+// Premium Design System - Inspired by Vercel/Geist
 export const brand = {
-  50: 'hsl(210, 100%, 95%)',
-  100: 'hsl(210, 100%, 92%)',
-  200: 'hsl(210, 100%, 80%)',
-  300: 'hsl(210, 100%, 65%)',
-  400: 'hsl(210, 98%, 48%)',
-  500: 'hsl(210, 98%, 42%)',
-  600: 'hsl(210, 98%, 55%)',
-  700: 'hsl(210, 100%, 35%)',
-  800: 'hsl(210, 100%, 16%)',
-  900: 'hsl(210, 100%, 21%)',
+  50: '#e6f7ff',
+  100: '#b3e8ff',
+  200: '#80d9ff',
+  300: '#4dc9ff',
+  400: '#00f0ff', // Cyan accent
+  500: '#0070f3', // Primary blue
+  600: '#0060d1',
+  700: '#7928ca', // Purple accent
+  800: '#5a1e9e',
+  900: '#3d1570',
 };
 
 export const gray = {
-  50: 'hsl(220, 35%, 97%)',
-  100: 'hsl(220, 30%, 94%)',
-  200: 'hsl(220, 20%, 88%)',
-  300: 'hsl(220, 20%, 80%)',
-  400: 'hsl(220, 20%, 65%)',
-  500: 'hsl(220, 20%, 42%)',
-  600: 'hsl(220, 20%, 35%)',
-  700: 'hsl(220, 20%, 25%)',
-  800: 'hsl(220, 30%, 6%)',
-  900: 'hsl(220, 35%, 3%)',
+  50: '#ededed',
+  100: '#d4d4d4',
+  200: '#a3a3a3',
+  300: '#888888',
+  400: '#666666',
+  500: '#444444',
+  600: '#333333',
+  700: '#1a1a1a',
+  800: '#0a0a0a',
+  900: '#050505', // Deep black background
 };
 
 export const colorSchemes = {
   dark: {
     palette: {
       primary: {
-        contrastText: brand[50],
+        contrastText: '#050505',
         light: brand[300],
+        main: '#ffffff',
+        dark: gray[200],
+      },
+      secondary: {
         main: brand[400],
-        dark: brand[700],
+        light: brand[300],
+        dark: brand[500],
       },
       grey: { ...gray },
-      divider: alpha(gray[700], 0.6),
+      divider: 'rgba(255, 255, 255, 0.08)',
       background: {
-        default: gray[900],
-        paper: 'hsl(220, 30%, 7%)',
+        default: '#050505',
+        paper: 'rgba(20, 20, 20, 0.6)',
       },
       text: {
-        primary: 'hsl(0, 0%, 100%)',
-        secondary: gray[400],
+        primary: '#ededed',
+        secondary: '#888888',
       },
       action: {
-        hover: alpha(gray[600], 0.2),
-        selected: alpha(gray[600], 0.3),
+        hover: 'rgba(255, 255, 255, 0.05)',
+        selected: 'rgba(255, 255, 255, 0.1)',
       },
-      baseShadow: 'hsla(220, 30%, 5%, 0.7) 0px 4px 16px 0px, hsla(220, 25%, 10%, 0.8) 0px 8px 16px -5px',
+      // Premium card shadow
+      baseShadow: '0 4px 24px -1px rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.06)',
     },
   },
 };
 
 export const typography = {
-  fontFamily: 'Inter, sans-serif',
+  fontFamily: '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   h4: {
     fontSize: defaultTheme.typography.pxToRem(24),
     fontWeight: 600,
     lineHeight: 1.5,
+    letterSpacing: '-0.02em',
   },
   body1: {
     fontSize: defaultTheme.typography.pxToRem(14),
@@ -79,7 +87,7 @@ export const typography = {
 };
 
 export const shape = {
-  borderRadius: 8,
+  borderRadius: 12,
 };
 
 export const shadows = customShadows;

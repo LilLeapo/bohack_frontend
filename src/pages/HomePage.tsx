@@ -276,7 +276,7 @@ const HomePage = () => {
               className="space-y-4 text-5xl font-semibold text-text-head sm:text-7xl"
             >
               <div className="text-6xl sm:text-8xl">BoHack 2025</div>
-              <div>东曦既驾 · 破晓新程</div>
+              <div>SYNAPSE · 神经突触</div>
             </h1>
             <p className="mx-auto max-w-2xl text-lg text-text-body sm:text-xl">
               <span className="block sm:inline">BoHack 2025 天津黑客松</span>
@@ -456,15 +456,17 @@ const HomePage = () => {
       <section data-scroll-section className="relative overflow-hidden">
         <FloatingQuotes />
         <PageSection
-          title="准备好直面穿透这面高墙了吗？"
-          description="撞了再说  撞了再说  撞了再说"
+          title="准备好直面挑战了吗？"
+          description="你的每一次连接，都在书写未来。"
           align="center"
           className="relative z-10"
         >
           <div className="flex flex-col items-center gap-4">
-            <Button size="lg" asChild>
-              <Link to="/register">立即报名</Link>
-            </Button>
+            <Link to="/register">
+              <button className="rounded-lg bg-white px-8 py-3 text-lg font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-xl">
+                立即报名
+              </button>
+            </Link>
           </div>
         </PageSection>
       </section>

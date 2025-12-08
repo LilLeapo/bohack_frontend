@@ -1,7 +1,111 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { authService } from '../../lib/api/authService';
+import { registrationService } from '../../lib/api/registrationService';
+import type { User } from '../../types/api';
 
 const DashboardProfilePage = () => {
   const [qrHovered, setQrHovered] = useState(false);
+  const [profile, setProfile] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  // Registration status: 'none' | 'pending' | 'approved' | null (loading)
+  const [registrationStatus, setRegistrationStatus] = useState<string | null>(null);
+  const [qrTimestamp, setQrTimestamp] = useState<number>(Date.now());
+
+  // Toast helper for placeholder actions
+  const showWaitingToast = () => {
+    alert('请等待活动开始');
+  };
+
+  // Generate QR code content with uid and 10-minute interval timestamp
+  const qrCodeContent = useMemo(() => {
+    if (!profile?.uid) return 'BoHack_Guest';
+    // Round to 10-minute intervals
+    const interval = 10 * 60 * 1000; // 10 minutes in ms
+    const roundedTime = Math.floor(qrTimestamp / interval) * interval;
+    return `BoHack_${profile.uid}_${roundedTime}`;
+  }, [profile?.uid, qrTimestamp]);
+
+  // Update QR timestamp every 10 minutes
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setQrTimestamp(Date.now());
+    }, 10 * 60 * 1000); // 10 minutes
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+
+        // Fetch profile
+        const profileResponse = await authService.getProfile();
+        if (profileResponse.code === 0 && profileResponse.data) {
+          setProfile(profileResponse.data);
+        } else {
+          setError(profileResponse.message || '获取用户信息失败');
+        }
+
+        // Fetch registration status
+        try {
+          const regResponse = await registrationService.getRegistrationStatus();
+          if (regResponse.code === 0 || regResponse.code === 200) {
+            // Map status from API: pending -> 已报名待审核, approved -> 报名成功, rejected -> 审核未通过
+            const status = regResponse.data?.status;
+            if (status === 'approved') {
+              setRegistrationStatus('approved');
+            } else if (status === 'pending') {
+              setRegistrationStatus('pending');
+            } else if (status === 'rejected') {
+              setRegistrationStatus('rejected');
+            } else {
+              setRegistrationStatus('none');
+            }
+          } else {
+            setRegistrationStatus('none');
+          }
+        } catch {
+          setRegistrationStatus('none');
+        }
+      } catch (err: any) {
+        console.error('[DashboardProfilePage] 获取数据失败:', err);
+        setError(err.message || '获取用户信息失败');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#030305] text-gray-300 font-sans flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-400">加载中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-[#030305] text-gray-300 font-sans flex items-center justify-center">
+        <div className="text-center glass-premium rounded-2xl p-8 border border-red-500/30">
+          <svg className="w-12 h-12 text-red-400 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <p className="text-red-400 mb-2">获取用户信息失败</p>
+          <p className="text-gray-500 text-sm">{error}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#030305] text-gray-300 font-sans relative overflow-hidden selection:bg-white/10">
@@ -57,18 +161,21 @@ const DashboardProfilePage = () => {
                   {/* Avatar */}
                   <div className="w-28 h-28 mx-auto rounded-full p-1 border-2 border-white/10 bg-white/5 relative mb-4">
                     <img
-                      src="https://api.dicebear.com/7.x/notionists/svg?seed=Felix"
+                      src={profile?.avatarUrl || `https://api.dicebear.com/7.x/notionists/svg?seed=${profile?.username || 'User'}`}
                       className="w-full h-full rounded-full bg-[#1a1a1a]"
                       alt="Avatar"
                     />
                     <div className="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-2 border-[#030305] rounded-full"></div>
                   </div>
 
-                  <h2 className="text-2xl md:text-3xl font-medium text-white tracking-tight">Neo_Hacker</h2>
-                  <p className="text-xs text-gray-500 font-mono mt-1">ID: #8092-A</p>
+                  <h2 className="text-2xl md:text-3xl font-medium text-white tracking-tight">{profile?.username || '用户'}</h2>
+                  <p className="text-xs text-gray-500 font-mono mt-1">ID: #{profile?.uid || '----'}</p>
+                  {profile?.bio && (
+                    <p className="text-sm text-gray-400 mt-2 max-w-xs mx-auto">{profile.bio}</p>
+                  )}
                 </div>
 
-                {/* QR Code */}
+                {/* QR Code - Dynamic with uid and 10-min interval */}
                 <div
                   className="bg-white/5 rounded-2xl border border-white/5 p-6 mb-6 relative overflow-hidden cursor-pointer transition-all duration-300 hover:bg-white/10"
                   onMouseEnter={() => setQrHovered(true)}
@@ -76,7 +183,7 @@ const DashboardProfilePage = () => {
                 >
                   <div className="w-48 h-48 bg-white p-3 rounded-xl mx-auto relative">
                     <img
-                      src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=BoHack_Player_8092A"
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrCodeContent)}`}
                       className="w-full h-full mix-blend-multiply opacity-90"
                       alt="QR Code"
                     />
@@ -90,15 +197,14 @@ const DashboardProfilePage = () => {
                   </p>
                 </div>
 
-                {/* Info Section */}
                 <div className="border-t border-white/10 pt-4 space-y-3 relative z-10">
                   <div className="flex justify-between items-center">
-                    <span className="text-[10px] text-gray-500 uppercase font-mono">Affiliation</span>
-                    <span className="text-sm text-white font-medium">Team Neural Link</span>
+                    <span className="text-[10px] text-gray-500 uppercase font-mono">Email</span>
+                    <span className="text-sm text-white font-medium">{profile?.email || '-'}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[10px] text-gray-500 uppercase font-mono">Access Level</span>
-                    <span className="text-sm text-green-400 font-mono">LV.3 AUTHORIZED</span>
+                    <span className="text-[10px] text-gray-500 uppercase font-mono">Phone</span>
+                    <span className="text-sm text-gray-300 font-mono">{profile?.phone || '未设置'}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-[10px] text-gray-500 uppercase font-mono">Status</span>
@@ -107,19 +213,30 @@ const DashboardProfilePage = () => {
                       <span className="text-sm text-white font-mono">ACTIVE</span>
                     </div>
                   </div>
+                  {profile?.createdAt && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-[10px] text-gray-500 uppercase font-mono">Joined</span>
+                      <span className="text-sm text-gray-400 font-mono">
+                        {new Date(profile.createdAt).toLocaleDateString('zh-CN')}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
-                {/* Download Button */}
-                <button className="w-full mt-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm text-white transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 group">
+                {/* Payment Button */}
+                <button
+                  onClick={showWaitingToast}
+                  className="w-full mt-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm text-white transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 group"
+                >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                   </svg>
-                  <span>下载电子参赛证</span>
+                  <span>扫描二维码支付</span>
                 </button>
               </div>
             </div>
 
-            {/* Stats Cards - Mobile 2 Cols, Desktop Full */}
+            {/* Stats Cards - Hidden until event starts
             <div className="grid grid-cols-2 gap-4">
               <div className="glass-premium rounded-2xl p-5 border border-white/10 hover:border-white/20 transition-all duration-300 group">
                 <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-3">
@@ -161,6 +278,7 @@ const DashboardProfilePage = () => {
                 <div className="text-2xl font-mono text-white">#12</div>
               </div>
             </div>
+            */}
           </div>
 
           {/* Right Column - Details (Mobile Full Width, Desktop 7 cols) */}
@@ -172,7 +290,17 @@ const DashboardProfilePage = () => {
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div className="flex-1">
                   <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Current Phase</div>
-                  <div className="text-2xl md:text-3xl font-mono text-blue-400 animate-pulse">CODING_BLOCK_2</div>
+                  <div className={`text-2xl md:text-3xl font-mono ${registrationStatus === 'approved' ? 'text-green-400' :
+                      registrationStatus === 'pending' ? 'text-blue-400 animate-pulse' :
+                        registrationStatus === 'rejected' ? 'text-red-400' :
+                          'text-yellow-400'
+                    }`}>
+                    {registrationStatus === null ? 'LOADING...' :
+                      registrationStatus === 'approved' ? '报名成功' :
+                        registrationStatus === 'pending' ? '已报名待审核' :
+                          registrationStatus === 'rejected' ? '审核未通过' :
+                            '未报名'}
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
@@ -180,8 +308,8 @@ const DashboardProfilePage = () => {
                     <span className="text-xs text-gray-500">Kick-off</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_#3B82F6]"></div>
-                    <span className="text-xs text-white font-medium">Development</span>
+                    <div className="w-2 h-2 rounded-full bg-gray-600"></div>
+                    <span className="text-xs text-gray-500">Development</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-gray-600 border border-white/10"></div>
@@ -250,39 +378,28 @@ const DashboardProfilePage = () => {
             {/* Team & Resources - Mobile Stack, Desktop Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-              {/* Active Squad */}
+              {/* Active Squad - Show only self */}
               <div className="glass-premium rounded-2xl p-6 border border-white/10">
                 <h3 className="text-sm font-medium text-white mb-4">团队成员</h3>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
                     <div className="flex items-center gap-3">
                       <img
-                        src="https://api.dicebear.com/7.x/notionists/svg?seed=Felix"
+                        src={profile?.avatarUrl || `https://api.dicebear.com/7.x/notionists/svg?seed=${profile?.username || 'User'}`}
                         className="w-10 h-10 rounded-full bg-black"
                         alt=""
                       />
                       <div>
-                        <div className="text-sm text-gray-200">Neo_Hacker <span className="text-xs text-gray-600">(You)</span></div>
+                        <div className="text-sm text-gray-200">{profile?.username || '用户'} <span className="text-xs text-gray-600">(You)</span></div>
                       </div>
                     </div>
-                    <span className="text-[10px] text-green-400 font-mono">LEADER</span>
+                    <span className="text-[10px] text-green-400 font-mono">MEMBER</span>
                   </div>
 
-                  <div className="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/5 transition cursor-pointer">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src="https://api.dicebear.com/7.x/notionists/svg?seed=Alex"
-                        className="w-10 h-10 rounded-full bg-black"
-                        alt=""
-                      />
-                      <div>
-                        <div className="text-sm text-gray-200">Alex_Code</div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] text-blue-400 font-mono">DEV</span>
-                  </div>
-
-                  <button className="flex items-center justify-center gap-3 w-full p-3 rounded-xl hover:bg-white/5 border border-white/10 hover:border-white/20 transition group">
+                  <button
+                    onClick={showWaitingToast}
+                    className="flex items-center justify-center gap-3 w-full p-3 rounded-xl hover:bg-white/5 border border-white/10 hover:border-white/20 transition group"
+                  >
                     <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-gray-400 border border-white/10 group-hover:border-white/20">
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -301,14 +418,26 @@ const DashboardProfilePage = () => {
                     <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Wi-Fi SSID</div>
                     <div className="text-sm text-white font-mono">BoHack_Secure</div>
                   </div>
-                  <div className="bg-black/30 p-4 rounded-xl border border-white/5">
+                  <div
+                    className="bg-black/30 p-4 rounded-xl border border-white/5 cursor-pointer hover:bg-white/5 transition"
+                    onClick={showWaitingToast}
+                  >
                     <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Password</div>
-                    <div className="text-sm text-blue-400 font-mono cursor-pointer hover:underline">Click2Reveal</div>
+                    <div className="text-sm text-blue-400 font-mono hover:underline">Click2Reveal</div>
                   </div>
                   <div className="bg-black/30 p-4 rounded-xl border border-white/5">
                     <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Support Desk</div>
                     <div className="text-sm text-white font-mono">Booth #3 - Main Hall</div>
                   </div>
+                  <button
+                    onClick={showWaitingToast}
+                    className="w-full bg-white/5 p-4 rounded-xl border border-white/10 hover:bg-white/10 hover:border-white/20 transition flex items-center justify-center gap-2"
+                  >
+                    <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    </svg>
+                    <span className="text-sm text-gray-400">查看导视图</span>
+                  </button>
                 </div>
               </div>
             </div>

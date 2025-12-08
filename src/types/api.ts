@@ -66,6 +66,8 @@ export interface User {
   avatarUrl: string | null;
   bio: string | null;
   phone: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface UpdateProfileRequest {

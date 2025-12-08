@@ -48,18 +48,37 @@ const Card = styled(MuiCard)(({ theme }) => ({
   flexDirection: 'column',
   alignSelf: 'center',
   width: '100%',
-  padding: theme.spacing(4),
-  gap: theme.spacing(2),
+  padding: theme.spacing(5),
+  gap: theme.spacing(2.5),
   margin: 'auto',
   maxWidth: '800px',
-  boxShadow: 'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
+  // Premium card styling with glassmorphism
+  background: 'linear-gradient(180deg, rgba(20, 20, 20, 0.6) 0%, rgba(0, 0, 0, 0.8) 100%)',
+  border: '1px solid rgba(255, 255, 255, 0.08)',
+  borderRadius: 16,
+  backdropFilter: 'blur(10px)',
+  // Bevel effect with inner highlight
+  boxShadow: '0 4px 24px -1px rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.06)',
+  transition: 'border-color 0.3s ease',
+  '&:hover': {
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+  },
 }));
 
 const Container = styled(Stack)(() => ({
   minHeight: '100vh',
   padding: '2rem',
-  backgroundImage: 'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
-  backgroundRepeat: 'no-repeat',
+  // Deep black background with subtle grid
+  backgroundColor: '#050505',
+  backgroundImage: `
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px)
+  `,
+  backgroundSize: '50px 50px',
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'flex-start',
+  paddingTop: '4rem',
 }));
 
 const RegisterPage = () => {
@@ -202,7 +221,7 @@ const RegisterPage = () => {
 
     try {
       let attachmentIds: number[] = [];
-      
+
       // 如果有选中的简历文件，先上传简历
       if (selectedFile) {
         const uploadResponse = await uploadService.uploadFile(selectedFile, "registration");
@@ -237,7 +256,7 @@ const RegisterPage = () => {
         },
       };
 
-      const requestData = { 
+      const requestData = {
         // description: JSON.stringify(note),
         note: JSON.stringify(note),
         attachment_id: attachmentIds.length > 0 ? attachmentIds : undefined
@@ -288,7 +307,19 @@ const RegisterPage = () => {
     <AppTheme>
       <Container>
         <Card>
-          <Typography variant="h4" textAlign="center">报名参加 BoHack 2025</Typography>
+          <Typography
+            variant="h4"
+            textAlign="center"
+            sx={{
+              background: 'linear-gradient(to bottom, #fff 0%, #888 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              fontWeight: 700,
+              letterSpacing: '-0.02em',
+            }}
+          >
+            报名参加 BoHack 2025
+          </Typography>
           <Typography variant="body2" textAlign="center" color="text.secondary">
             感谢您对Bohack 2025的关注，请填写以下报名信息，我们会通过邮箱通知结果和下一步指引。
           </Typography>
@@ -332,16 +363,16 @@ const RegisterPage = () => {
                   <FormControl fullWidth>
                     <FormLabel>联系方式 *</FormLabel>
                     <Box display="grid" gridTemplateColumns={{ xs: '1fr', sm: '1fr 1fr' }} gap={2}>
-                      <TextField 
+                      <TextField
                         fullWidth
-                        {...register("phone")} 
-                        error={!!errors.phone} 
+                        {...register("phone")}
+                        error={!!errors.phone}
                         helperText={errors.phone?.message}
                         placeholder="请输入手机号"
                       />
-                      <TextField 
+                      <TextField
                         fullWidth
-                        {...register("wechat")} 
+                        {...register("wechat")}
                         error={!!errors.wechat}
                         helperText={errors.wechat?.message}
                         placeholder="请输入微信号"
@@ -365,7 +396,7 @@ const RegisterPage = () => {
                   </Select>
                   {errors.hearAbout && <FormHelperText error>{errors.hearAbout.message}</FormHelperText>}
                 </FormControl>
-                
+
                 {/* 简历上传功能 */}
                 <FormControl fullWidth>
                   <FormLabel>上传简历 (可选)</FormLabel>
@@ -378,10 +409,10 @@ const RegisterPage = () => {
                     error={apiError}
                   />
                   <FormHelperText>
-                  如有简历欢迎上传，以便我们更好的了解你；仅支持单个 PDF 文件，最大 10MB
+                    如有简历欢迎上传，以便我们更好的了解你；仅支持单个 PDF 文件，最大 10MB
                   </FormHelperText>
                 </FormControl>
-                
+
                 <Box display="flex" justifyContent="flex-end">
                   <Button variant="contained" onClick={handleNextStep}>下一步</Button>
                 </Box>
@@ -450,7 +481,7 @@ const RegisterPage = () => {
                   <FormLabel>你会推荐身边的哪位朋友参加BoHack黑客松，为什么?(可选)</FormLabel>
                   <TextField multiline rows={3} {...register("question3")} />
                 </FormControl>
-                
+
                 {/* 用户协议和隐私政策 */}
                 <FormControl fullWidth error={!!errors.agreementAccepted}>
                   <FormControlLabel
@@ -462,9 +493,9 @@ const RegisterPage = () => {
                     }
                     label={
                       <Typography variant="body2">
-                        我已阅读并同意 
-                        <Link 
-                          component="button" 
+                        我已阅读并同意
+                        <Link
+                          component="button"
                           type="button"
                           onClick={() => handleOpenDialog("terms")}
                           sx={{ mx: 0.5 }}
@@ -472,8 +503,8 @@ const RegisterPage = () => {
                           用户协议
                         </Link>
                         和
-                        <Link 
-                          component="button" 
+                        <Link
+                          component="button"
                           type="button"
                           onClick={() => handleOpenDialog("privacy")}
                           sx={{ mx: 0.5 }}
@@ -487,7 +518,7 @@ const RegisterPage = () => {
                     <FormHelperText error>{errors.agreementAccepted.message}</FormHelperText>
                   )}
                 </FormControl>
-                
+
                 <Box display="flex" justifyContent="space-between">
                   <Button variant="outlined" onClick={() => setCurrentStep(1)}>上一步</Button>
                   <Button variant="contained" type="submit" disabled={isFormSubmitting}>
@@ -497,50 +528,50 @@ const RegisterPage = () => {
               </Stack>
             )}
           </Box>
-      </Card>
+        </Card>
 
-      {/* 用户协议和隐私政策弹窗 */}
-      <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="md" fullWidth>
-        <DialogTitle>
-          <Box display="flex" justifyContent="space-between" alignItems="center">
-            <Typography variant="h6">
-              {dialogType === "terms" ? 
-                (currentLanguage === "zh" ? "用户协议" : "User Agreement") : 
-                (currentLanguage === "zh" ? "隐私政策" : "Privacy Policy")
-              }
-            </Typography>
-            <Box display="flex" gap={1}>
-              <Button 
-                variant={currentLanguage === "zh" ? "contained" : "outlined"}
-                size="small"
-                onClick={() => setCurrentLanguage("zh")}
-              >
-                中文
-              </Button>
-              <Button 
-                variant={currentLanguage === "en" ? "contained" : "outlined"}
-                size="small"
-                onClick={() => setCurrentLanguage("en")}
-              >
-                English
-              </Button>
+        {/* 用户协议和隐私政策弹窗 */}
+        <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="md" fullWidth>
+          <DialogTitle>
+            <Box display="flex" justifyContent="space-between" alignItems="center">
+              <Typography variant="h6">
+                {dialogType === "terms" ?
+                  (currentLanguage === "zh" ? "用户协议" : "User Agreement") :
+                  (currentLanguage === "zh" ? "隐私政策" : "Privacy Policy")
+                }
+              </Typography>
+              <Box display="flex" gap={1}>
+                <Button
+                  variant={currentLanguage === "zh" ? "contained" : "outlined"}
+                  size="small"
+                  onClick={() => setCurrentLanguage("zh")}
+                >
+                  中文
+                </Button>
+                <Button
+                  variant={currentLanguage === "en" ? "contained" : "outlined"}
+                  size="small"
+                  onClick={() => setCurrentLanguage("en")}
+                >
+                  English
+                </Button>
+              </Box>
             </Box>
-          </Box>
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant="body1" sx={{ mt: 2, whiteSpace: 'pre-line', maxHeight: '400px', overflowY: 'auto' }}>
-            {agreementContent[dialogType][currentLanguage]}
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCloseDialog}>
-            {currentLanguage === "zh" ? "关闭" : "Close"}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Container>
-  </AppTheme>
-);
+          </DialogTitle>
+          <DialogContent>
+            <Typography variant="body1" sx={{ mt: 2, whiteSpace: 'pre-line', maxHeight: '400px', overflowY: 'auto' }}>
+              {agreementContent[dialogType][currentLanguage]}
+            </Typography>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleCloseDialog}>
+              {currentLanguage === "zh" ? "关闭" : "Close"}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </Container>
+    </AppTheme>
+  );
 
 };
 
