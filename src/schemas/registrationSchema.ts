@@ -28,7 +28,7 @@ export const basicInfoSchema = z.object({
       return wechatRegex.test(value);
     }, "请输入有效的微信号"),
   email: z.string().min(1, "请输入邮箱").email("请输入有效的邮箱地址"),
-  resumeUrl: z.string().optional(),
+  resumeUrl: z.string().min(1, "请上传简历"),
   hearAbout: z.string().min(1, "请告诉我们您是如何了解到本次活动的"),
 });
 

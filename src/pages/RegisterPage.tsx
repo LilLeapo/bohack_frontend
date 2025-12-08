@@ -156,18 +156,21 @@ const RegisterPage = () => {
   const handleFileSelect = (file: File) => {
     setSelectedFile(file);
     setUploadedFileName(file.name);
+    setValue("resumeUrl", file.name); // Set resumeUrl for validation
+    clearErrors("resumeUrl");
     setApiError("");
   };
 
   const handleFileRemove = () => {
     setSelectedFile(null);
     setUploadedFileName("");
+    setValue("resumeUrl", ""); // Clear resumeUrl
   };
 
   const handleNextStep = async () => {
     let fieldsToValidate: any[] = [];
     if (currentStep === 0) {
-      fieldsToValidate = ["nickname", "fullName", "gender", "birthDate", "school", "phone", "wechat", "email", "hearAbout"];
+      fieldsToValidate = ["nickname", "fullName", "gender", "birthDate", "school", "phone", "wechat", "email", "hearAbout", "resumeUrl"];
     } else if (currentStep === 1) {
       fieldsToValidate = ["technicalSkills"];
     }
@@ -398,8 +401,8 @@ const RegisterPage = () => {
                 </FormControl>
 
                 {/* 简历上传功能 */}
-                <FormControl fullWidth>
-                  <FormLabel>上传简历 (可选)</FormLabel>
+                <FormControl fullWidth error={!!errors.resumeUrl}>
+                  <FormLabel>上传简历 *</FormLabel>
                   <FileUpload
                     onFileSelect={handleFileSelect}
                     onFileRemove={handleFileRemove}
@@ -408,9 +411,13 @@ const RegisterPage = () => {
                     uploadedFileName={uploadedFileName}
                     error={apiError}
                   />
-                  <FormHelperText>
-                    如有简历欢迎上传，以便我们更好的了解你；仅支持单个 PDF 文件，最大 10MB
-                  </FormHelperText>
+                  {errors.resumeUrl ? (
+                    <FormHelperText error>{errors.resumeUrl.message}</FormHelperText>
+                  ) : (
+                    <FormHelperText>
+                      请上传简历，以便我们更好的了解你；仅支持单个 PDF 文件，最大 10MB
+                    </FormHelperText>
+                  )}
                 </FormControl>
 
                 <Box display="flex" justifyContent="flex-end">

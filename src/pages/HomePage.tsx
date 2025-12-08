@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,6 +15,7 @@ import Timeline from "../components/ui/Timeline";
 import FaqAccordion from "../components/ui/FaqAccordion";
 import FloatingQuotes from "../components/ui/FloatingQuotes";
 import ImageCarousel from "../components/ui/ImageCarousel";
+import { registrationService } from "../lib/api/registrationService";
 
 const aboutHighlights = [
   {
@@ -171,10 +172,38 @@ const faqItems = [
 
 const HomePage = () => {
   const prefersReducedMotion = useReducedMotion();
+  const navigate = useNavigate();
   const pageRef = useRef<HTMLDivElement | null>(null);
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroTitleRef = useRef<HTMLHeadingElement | null>(null);
   const parallaxImageRef = useRef<HTMLImageElement | null>(null);
+  const [isCheckingRegistration, setIsCheckingRegistration] = useState(false);
+
+  // Check registration status and navigate accordingly
+  const handleRegisterClick = async () => {
+    setIsCheckingRegistration(true);
+    try {
+      const response = await registrationService.getRegistrationStatus();
+      if (response.code === 0 || response.code === 200) {
+        const status = response.data?.status;
+        // If already registered (pending/approved/rejected), go to profile
+        if (status === 'pending' || status === 'approved' || status === 'rejected') {
+          navigate('/dashboard/profile');
+        } else {
+          // Not registered, go to registration form
+          navigate('/register');
+        }
+      } else {
+        // API error or not registered, go to registration form
+        navigate('/register');
+      }
+    } catch (error) {
+      // Error checking status (likely not logged in or no registration), go to registration form
+      navigate('/register');
+    } finally {
+      setIsCheckingRegistration(false);
+    }
+  };
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -276,18 +305,19 @@ const HomePage = () => {
               className="space-y-4 text-5xl font-semibold text-text-head sm:text-7xl"
             >
               <div className="text-6xl sm:text-8xl">BoHack 2025</div>
-              <div>SYNAPSE · 神经突触</div>
+              <div>Connect  to Create｜链动创新</div>
             </h1>
             <p className="mx-auto max-w-2xl text-lg text-text-body sm:text-xl">
               <span className="block sm:inline">BoHack 2025 天津黑客松</span>
               <span className="hidden sm:inline"> · </span>
               <span className="block sm:inline">2025 年 12 月 26-28 日 · 天津南开</span>
             </p>
-            <Link to="/register">
-              <button className="mt-8 rounded-lg bg-white px-8 py-3 text-lg font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-xl">
-                立即报名
-              </button>
-            </Link>
+            <button
+              onClick={handleRegisterClick}
+              className="mt-8 rounded-lg bg-white px-8 py-3 text-lg font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-xl"
+            >
+              立即报名
+            </button>
           </div>
         </Container>
       </section>
@@ -462,11 +492,12 @@ const HomePage = () => {
           className="relative z-10"
         >
           <div className="flex flex-col items-center gap-4">
-            <Link to="/register">
-              <button className="rounded-lg bg-white px-8 py-3 text-lg font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-xl">
-                立即报名
-              </button>
-            </Link>
+            <button
+              onClick={handleRegisterClick}
+              className="rounded-lg bg-white px-8 py-3 text-lg font-semibold text-black transition-all hover:bg-gray-100 sm:px-10 sm:py-4 sm:text-xl"
+            >
+              立即报名
+            </button>
           </div>
         </PageSection>
       </section>
