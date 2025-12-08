@@ -155,8 +155,13 @@ const MainLayout = ({ children }: PropsWithChildren) => {
     // Always reset scroll position on route change
     const resetScroll = () => {
       try {
+        // ★ 重置浏览器原生滚动位置（针对从非 Locomotive 页面返回的情况）
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+
         const currentScroll = (locomotiveInstanceRef.current as any)?.scroll?.instance?.scroll?.y ?? 'unknown';
-        console.log('[MainLayout] resetScroll called, current scroll position:', currentScroll);
+        console.log('[MainLayout] resetScroll called, current scroll position:', currentScroll, 'window.scrollY:', window.scrollY);
         locomotiveInstanceRef.current?.update();
         locomotiveInstanceRef.current?.scrollTo?.(0, { duration: 0, disableLerp: true });
         ScrollTrigger.refresh();
