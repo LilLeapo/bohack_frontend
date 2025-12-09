@@ -341,11 +341,11 @@ const RegisterPage = () => {
                 <Box display="grid" gridTemplateColumns={{ xs: '1fr', sm: '1fr 1fr' }} gap={2}>
                   <FormControl fullWidth>
                     <FormLabel>昵称 *</FormLabel>
-                    <TextField {...register("nickname")} error={!!errors.nickname} helperText={errors.nickname?.message} />
+                    <TextField {...register("nickname")} autoComplete="nickname" error={!!errors.nickname} helperText={errors.nickname?.message} />
                   </FormControl>
                   <FormControl fullWidth>
                     <FormLabel>真实姓名 *</FormLabel>
-                    <TextField {...register("fullName")} error={!!errors.fullName} helperText={errors.fullName?.message} />
+                    <TextField {...register("fullName")} autoComplete="name" error={!!errors.fullName} helperText={errors.fullName?.message} />
                   </FormControl>
                   <FormControl fullWidth>
                     <FormLabel>性别 *</FormLabel>
@@ -357,11 +357,11 @@ const RegisterPage = () => {
                   </FormControl>
                   <FormControl fullWidth>
                     <FormLabel>出生日期 *</FormLabel>
-                    <TextField type="date" {...register("birthDate")} error={!!errors.birthDate} helperText={errors.birthDate?.message} />
+                    <TextField type="date" {...register("birthDate")} autoComplete="bday" error={!!errors.birthDate} helperText={errors.birthDate?.message} />
                   </FormControl>
                   <FormControl fullWidth>
                     <FormLabel>学校/机构 *</FormLabel>
-                    <TextField {...register("school")} error={!!errors.school} helperText={errors.school?.message} />
+                    <TextField {...register("school")} autoComplete="organization" error={!!errors.school} helperText={errors.school?.message} />
                   </FormControl>
                   <FormControl fullWidth>
                     <FormLabel>联系方式 *</FormLabel>
@@ -369,6 +369,7 @@ const RegisterPage = () => {
                       <TextField
                         fullWidth
                         {...register("phone")}
+                        autoComplete="tel"
                         error={!!errors.phone}
                         helperText={errors.phone?.message}
                         placeholder="请输入手机号"
@@ -376,6 +377,7 @@ const RegisterPage = () => {
                       <TextField
                         fullWidth
                         {...register("wechat")}
+                        autoComplete="off"
                         error={!!errors.wechat}
                         helperText={errors.wechat?.message}
                         placeholder="请输入微信号"
@@ -384,7 +386,19 @@ const RegisterPage = () => {
                   </FormControl>
                   <FormControl fullWidth sx={{ gridColumn: { sm: 'span 2' } }}>
                     <FormLabel>邮箱 *（请确保您的邮箱能收到消息，未来重要通知将通过邮箱发送）</FormLabel>
-                    <TextField {...register("email")} error={!!errors.email} helperText={errors.email?.message} />
+                    <TextField
+                      {...register("email")}
+                      autoComplete="email"
+                      error={!!errors.email}
+                      helperText={errors.email?.message}
+                      onChange={(e) => {
+                        register("email").onChange(e);
+                        // Clear email error when user types a valid email
+                        if (e.target.value && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.target.value)) {
+                          clearErrors("email");
+                        }
+                      }}
+                    />
                   </FormControl>
                 </Box>
                 <FormControl fullWidth>

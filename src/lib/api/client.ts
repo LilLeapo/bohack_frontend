@@ -45,16 +45,14 @@ apiClient.interceptors.response.use(
     return response.data;
   },
   (error: AxiosError<ApiResponse<unknown>>) => {
-    console.error("[API Client] 请求失败:", error);
-
     // 处理不同的错误状态
     if (error.response) {
       const { status, data } = error.response;
-      console.error("[API Client] 响应错误:", { status, data, headers: error.response.headers });
 
       switch (status) {
         case 401:
-          // 未授权，清除 token
+          // 未授权（预期行为：用户未登录）- 使用 warn 而非 error
+          console.warn("[API Client] 401 未授权:", { url: error.config?.url });
           localStorage.removeItem("access_token");
           localStorage.removeItem("refresh_token");
           localStorage.removeItem("user");
@@ -65,24 +63,22 @@ apiClient.interceptors.response.use(
           const currentPath = window.location.pathname;
 
           if (protectedPaths.some(path => currentPath.startsWith(path)) &&
-              currentPath !== "/login") {
+            currentPath !== "/login") {
             console.log("[API Client] 访问受保护页面但未授权，跳转到登录页");
             window.location.href = "/login";
-          } else {
-            console.log("[API Client] 401 错误，已清除 token，但不跳转（公开页面）");
           }
           break;
         case 403:
-          console.error("403 Forbidden:", data?.message);
+          console.error("[API Client] 403 Forbidden:", data?.message);
           break;
         case 404:
-          console.error("404 Not Found:", data?.message);
+          console.warn("[API Client] 404 Not Found:", error.config?.url);
           break;
         case 500:
-          console.error("500 Server Error:", data?.message);
+          console.error("[API Client] 500 Server Error:", data?.message);
           break;
         default:
-          console.error(`Error ${status}:`, data?.message);
+          console.error(`[API Client] Error ${status}:`, data?.message);
       }
 
       // 返回 API 错误消息
