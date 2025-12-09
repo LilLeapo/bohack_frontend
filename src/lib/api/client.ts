@@ -45,9 +45,15 @@ apiClient.interceptors.response.use(
     return response.data;
   },
   (error: AxiosError<ApiResponse<unknown>>) => {
+    const status = error.response?.status;
+    // 401 是未登录用户的预期行为，使用 warn 而非 error
+    const logFn = status === 401 ? console.warn : console.error;
+    logFn("[API Client] 请求失败:", error);
+
     // 处理不同的错误状态
     if (error.response) {
-      const { status, data } = error.response;
+      const { data } = error.response;
+      logFn("[API Client] 响应错误:", { status, data, headers: error.response.headers });
 
       switch (status) {
         case 401:

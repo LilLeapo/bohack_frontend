@@ -245,6 +245,12 @@ export default function SignupPage() {
                 error={nameError}
                 helperText={nameErrorMessage}
                 color={nameError ? 'error' : 'primary'}
+                onChange={() => {
+                  if (nameError) {
+                    setNameError(false);
+                    setNameErrorMessage('');
+                  }
+                }}
               />
             </FormControl>
             <FormControl>
@@ -260,6 +266,12 @@ export default function SignupPage() {
                 error={emailError}
                 helperText={emailErrorMessage}
                 color={emailError ? 'error' : 'primary'}
+                onChange={() => {
+                  if (emailError) {
+                    setEmailError(false);
+                    setEmailErrorMessage('');
+                  }
+                }}
               />
             </FormControl>
             <FormControl>
@@ -270,11 +282,18 @@ export default function SignupPage() {
                   id="code"
                   name="code"
                   placeholder="请输入验证码"
+                  autoComplete="one-time-code"
                   variant="outlined"
                   error={codeError}
                   helperText={codeErrorMessage}
                   color={codeError ? 'error' : 'primary'}
                   sx={{ flex: 1 }}
+                  onChange={() => {
+                    if (codeError) {
+                      setCodeError(false);
+                      setCodeErrorMessage('');
+                    }
+                  }}
                 />
                 <Button variant="outlined" onClick={handleSendCode} disabled={countdown > 0 || sendingCode} sx={{ minWidth: '120px' }}>
                   {sendingCode ? '发送中...' : countdown > 0 ? `已发送 (${Math.floor(countdown / 60)}:${String(countdown % 60).padStart(2, '0')})` : '发送验证码'}
@@ -295,6 +314,12 @@ export default function SignupPage() {
                 error={passwordError}
                 helperText={passwordErrorMessage}
                 color={passwordError ? 'error' : 'primary'}
+                onChange={() => {
+                  if (passwordError) {
+                    setPasswordError(false);
+                    setPasswordErrorMessage('');
+                  }
+                }}
               />
             </FormControl>
             <FormControl>
@@ -311,6 +336,12 @@ export default function SignupPage() {
                 error={confirmPasswordError}
                 helperText={confirmPasswordErrorMessage}
                 color={confirmPasswordError ? 'error' : 'primary'}
+                onChange={() => {
+                  if (confirmPasswordError) {
+                    setConfirmPasswordError(false);
+                    setConfirmPasswordErrorMessage('');
+                  }
+                }}
               />
             </FormControl>
             <Button type="submit" fullWidth variant="contained" disabled={isSubmitting}>
