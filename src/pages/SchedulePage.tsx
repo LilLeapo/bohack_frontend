@@ -1,4 +1,3 @@
-import PageSection from "../components/sections/PageSection";
 import Container from "../components/ui/Container";
 
 const scheduleItems = [
@@ -49,7 +48,7 @@ const scheduleItems = [
   },
   {
     time: "2025.12.28 15:30-18:00",
-    title: "闭幕式&After party",
+    title: "闭幕式 & After Party",
     description: "赛程总结及颁奖，赛后放松交流"
   },
   {
@@ -61,62 +60,61 @@ const scheduleItems = [
 
 const SchedulePage = () => {
   return (
-    <div data-scroll-section className="bg-bg-secondary pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 lg:pb-24">
-      <Container
-        size="narrow"
-        className="rounded-md border border-border-main bg-bg-surface p-10 shadow-subtle"
-      >
-        <header className="mb-10 space-y-4 text-center">
-          <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">
+    <section data-scroll-section className="noise-texture min-h-screen pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 lg:pb-24">
+      <Container>
+        {/* Header */}
+        <div className="text-center mb-16">
+          <span className="section-label inline-block mb-4">Schedule</span>
+          <h1 className="gradient-title text-3xl font-extrabold sm:text-4xl mb-4">
             活动日程
           </h1>
-          <p className="text-base text-text-body">
+          <p className="text-lead max-w-2xl mx-auto">
             三天两夜42H沉浸式黑客松，纯粹的技术与创造，等待你来体验
           </p>
-        </header>
-        <div className="relative border-l border-border-main">
-          {scheduleItems.map((item, index) => (
-            <div key={item.time} className="relative pl-8 pb-10 last:pb-0">
-              <span className="absolute -left-[9px] top-2 flex h-4 w-4 items-center justify-center rounded-full border border-accent-purple bg-accent-purple/20"></span>
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-text-muted">
-                {item.time}
-              </p>
-              <h2 className="mt-2 text-xl font-semibold text-text-head">
-                {item.title}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-text-body">
-                {item.description}
-              </p>
-              {index !== scheduleItems.length - 1 && (
-                <div className="absolute -left-0.5 top-8 h-full w-px bg-border-main" />
-              )}
+        </div>
+
+        {/* Centered Timeline */}
+        <div className="max-w-2xl mx-auto">
+          <div className="glass-premium rounded-2xl p-8 border border-white/10">
+            <div className="relative">
+              {/* Vertical Line - Centered */}
+              <div className="absolute left-1/2 -translate-x-1/2 top-2 bottom-2 w-px bg-gradient-to-b from-blue-500/50 via-purple-500/30 to-transparent"></div>
+
+              {scheduleItems.map((item, index) => (
+                <div
+                  key={item.time}
+                  className={`relative flex items-start gap-6 pb-8 last:pb-0 ${index % 2 === 0 ? 'flex-row' : 'flex-row-reverse'
+                    }`}
+                >
+                  {/* Content - Left or Right */}
+                  <div className={`flex-1 ${index % 2 === 0 ? 'text-right pr-8' : 'text-left pl-8'}`}>
+                    <p className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-1">
+                      {item.time}
+                    </p>
+                    <h2 className="text-lg font-semibold text-white mb-1">
+                      {item.title}
+                    </h2>
+                    {item.description && (
+                      <p className="text-sm text-neutral-400 leading-relaxed">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Timeline Dot - Center */}
+                  <div className="absolute left-1/2 -translate-x-1/2 top-1 flex items-center justify-center z-10">
+                    <span className="h-4 w-4 rounded-full bg-neutral-900 border-2 border-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></span>
+                  </div>
+
+                  {/* Empty space for the other side */}
+                  <div className="flex-1"></div>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       </Container>
-      {/* 
-      <PageSection
-        title="更多活动 Tips"
-        description="提前熟悉现场资源、提交规范与导师预约方式，会让你在黑客松期间轻松很多。"
-        align="center"
-      >
-        <div className="mx-auto max-w-3xl rounded-md border border-border-main bg-bg-surface p-8 text-left shadow-subtle">
-          <ul className="list-disc space-y-3 pl-6 text-sm text-text-body">
-            <li>参赛者需携带有效证件签到，现场提供 24 小时咖啡、茶点与休息区。</li>
-            <li>
-              技术验收要求提交：Demo
-              地址、代码仓库、项目介绍文档（PDF），建议使用模板。
-            </li>
-            <li>
-              导师 Office Hour 需提前在控制台预约，每个团队最多预约 3
-              次，每次 20 分钟。
-            </li>
-            <li>若需租借硬件设备请提前联系工作人员，现场提供常用开发板。</li>
-          </ul>
-        </div>
-      </PageSection>
-       */}
-    </div>
+    </section>
   );
 };
 

@@ -20,30 +20,44 @@ const faqItems = [
 
 const FaqPage = () => {
   return (
-    <div data-scroll-section className="min-h-screen bg-bg-secondary pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 lg:pb-24">
-      <Container size="narrow" className="space-y-10">
-        <header className="space-y-4 text-center">
-          <h1 className="text-3xl font-semibold text-text-head sm:text-4xl">
+    <section data-scroll-section className="noise-texture min-h-screen pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 lg:pb-24">
+      <Container>
+        {/* Header */}
+        <div className="text-center mb-16">
+          <span className="section-label inline-block mb-4">FAQ</span>
+          <h1 className="gradient-title text-3xl font-extrabold sm:text-4xl mb-4">
             常见问题
           </h1>
-          <p className="text-base text-text-body">
+          <p className="text-lead max-w-2xl mx-auto">
             找不到答案？发送邮件至 contact@bohack.top，我们会及时答复。
           </p>
-        </header>
-        <div className="space-y-6 rounded-md border border-border-main bg-bg-surface p-8">
-          {faqItems.map((item) => (
-            <div key={item.question} className="border-b border-border-main pb-6 last:border-b-0 last:pb-0">
-              <h2 className="text-lg font-semibold text-text-head">
-                {item.question}
-              </h2>
-              <p className="mt-3 text-sm text-text-body leading-relaxed">
-                {item.answer}
-              </p>
+        </div>
+
+        {/* FAQ Cards */}
+        <div className="max-w-3xl mx-auto space-y-4">
+          {faqItems.map((item, index) => (
+            <div
+              key={item.question}
+              className="glass-premium rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all duration-300"
+            >
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+                  <span className="text-sm font-mono text-blue-400">{String(index + 1).padStart(2, '0')}</span>
+                </div>
+                <div className="flex-1">
+                  <h2 className="text-lg font-semibold text-white mb-3">
+                    {item.question}
+                  </h2>
+                  <p className="text-sm text-neutral-400 leading-relaxed">
+                    {item.answer}
+                  </p>
+                </div>
+              </div>
             </div>
           ))}
         </div>
       </Container>
-    </div>
+    </section>
   );
 };
 
