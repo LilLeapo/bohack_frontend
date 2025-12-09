@@ -32,7 +32,7 @@ const NewsPage = () => {
           </div>
           <div>
             <p className="text-lead">
-              获取 BoHack 最新动态、流程更新与重要通知。所有正式公告也会同步发送到注册邮箱。
+              获取 BoHack 最新动态、流程更新与重要通知。
             </p>
           </div>
         </div>
