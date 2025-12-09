@@ -3,10 +3,16 @@ import Container from "../components/ui/Container";
 
 const newsList = [
   {
+    id: "registration-launch",
+    title: "BoHack \u9ed1\u5ba2\u677e\u62a5\u540d\u542f\u52a8\uff01",
+    summary: "\u884c\u52a8\u5373\u5c06\u5f00\u59cb\uff0c\u795e\u79d8\u673a\u5236&\u7ec8\u6781\u5f69\u86cb\uff0c\u7b49\u4f60\u89e3\u9501",
+    publishDate: "2025-11-20",
+    externalUrl: "https://mp.weixin.qq.com/s/WaxF1u8AB4FtayyFBJgSow"
+  },
+  {
     id: "kickoff",
-    title: "BoHack报名开启",
-    summary:
-      "天津首场黑客松, 让创造驱散初冬的寒意。",
+    title: "BoHack\u62a5\u540d\u5f00\u542f",
+    summary: "\u5929\u6d25\u9996\u573a\u9ed1\u5ba2\u677e, \u8ba9\u521b\u9020\u9a71\u6563\u521d\u51ac\u7684\u5bd2\u610f\u3002",
     publishDate: "2025-10-14",
     externalUrl: "https://mp.weixin.qq.com/s/kA51VeMkMDGeaOn3_E868w"
   },
