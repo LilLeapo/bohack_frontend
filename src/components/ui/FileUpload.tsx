@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { Upload, X, File, CheckCircle } from "lucide-react";
+import { Upload, X, File, CheckCircle, AlertCircle } from "lucide-react";
 
 interface FileUploadProps {
   onFileSelect: (file: File) => void;
@@ -14,17 +14,18 @@ const FileUpload: React.FC<FileUploadProps> = ({
   onFileSelect,
   onFileRemove,
   accept = ".pdf",
-  maxSize = 10,
+  maxSize = 20,
   uploadedFileName,
   error,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const validateFile = (file: File): string | null => {
     // Check file size
     const fileSizeMB = file.size / (1024 * 1024);
     if (fileSizeMB > maxSize) {
-      return `文件大小不能超过 ${maxSize}MB`;
+      return `附件过大无法上传，文件大小不能超过 ${maxSize}MB（当前文件: ${fileSizeMB.toFixed(1)}MB）`;
     }
 
     // Check file type
@@ -38,11 +39,12 @@ const FileUpload: React.FC<FileUploadProps> = ({
   };
 
   const handleFile = (file: File) => {
-    const validationError = validateFile(file);
-    if (validationError) {
-      alert(validationError);
+    const error = validateFile(file);
+    if (error) {
+      setValidationError(error);
       return;
     }
+    setValidationError(null);
     onFileSelect(file);
   };
 
@@ -92,11 +94,10 @@ const FileUpload: React.FC<FileUploadProps> = ({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-10 transition-colors ${
-            isDragging
-              ? "border-accent-purple bg-accent-purple/10"
-              : "border-border-primary bg-bg-surface hover:border-accent-purple/50"
-          }`}
+          className={`relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-10 transition-colors ${isDragging
+            ? "border-accent-purple bg-accent-purple/10"
+            : "border-border-primary bg-bg-surface hover:border-accent-purple/50"
+            }`}
         >
           <input
             type="file"
@@ -105,9 +106,8 @@ const FileUpload: React.FC<FileUploadProps> = ({
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           />
           <Upload
-            className={`mb-3 h-10 w-10 ${
-              isDragging ? "text-accent-purple" : "text-text-muted"
-            }`}
+            className={`mb-3 h-10 w-10 ${isDragging ? "text-accent-purple" : "text-text-muted"
+              }`}
           />
           <p className="mb-1 text-sm font-medium text-text-body">
             点击上传或拖拽文件到此处
@@ -138,7 +138,13 @@ const FileUpload: React.FC<FileUploadProps> = ({
           </button>
         </div>
       )}
-      {error && <p className="mt-2 text-sm text-error-red">{error}</p>}
+      {validationError && (
+        <div className="mt-2 flex items-center gap-2 text-sm text-error-red">
+          <AlertCircle className="h-4 w-4 flex-shrink-0" />
+          <span>{validationError}</span>
+        </div>
+      )}
+      {error && !validationError && <p className="mt-2 text-sm text-error-red">{error}</p>}
     </div>
   );
 };

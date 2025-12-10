@@ -421,7 +421,7 @@ const RegisterPage = () => {
                     onFileSelect={handleFileSelect}
                     onFileRemove={handleFileRemove}
                     accept=".pdf"
-                    maxSize={10}
+                    maxSize={20}
                     uploadedFileName={uploadedFileName}
                     error={apiError}
                   />
@@ -429,7 +429,7 @@ const RegisterPage = () => {
                     <FormHelperText error>{errors.resumeUrl.message}</FormHelperText>
                   ) : (
                     <FormHelperText>
-                      请上传简历，以便我们更好的了解你；仅支持单个 PDF 文件，最大 10MB
+                      请上传简历，以便我们更好的了解你；仅支持单个 PDF 文件，最大 20MB
                     </FormHelperText>
                   )}
                 </FormControl>
