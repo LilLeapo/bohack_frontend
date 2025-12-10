@@ -15,6 +15,7 @@ import DashboardRegistrationPage from "../pages/dashboard/DashboardRegistrationP
 import DashboardProjectPage from "../pages/dashboard/DashboardProjectPage";
 import DashboardNotificationsPage from "../pages/dashboard/DashboardNotificationsPage";
 import DashboardProfilePage from "../pages/dashboard/DashboardProfilePage";
+import DashboardLivePage from "../pages/DashboardLivePage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 
@@ -45,6 +46,9 @@ const AppRoutes = () => {
       {/* 独立的个人中心页面 - 全屏设计，不嵌套在 DashboardLayout 中 */}
       <Route path="/profile" element={<DashboardProfilePage />} />
       <Route path="/dashboard/profile" element={<DashboardProfilePage />} />
+
+      {/* 活动现场看板页面 - 独立全屏展示 */}
+      <Route path="/live" element={<DashboardLivePage />} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
