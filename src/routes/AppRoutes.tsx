@@ -16,6 +16,7 @@ import DashboardProjectPage from "../pages/dashboard/DashboardProjectPage";
 import DashboardNotificationsPage from "../pages/dashboard/DashboardNotificationsPage";
 import DashboardProfilePage from "../pages/dashboard/DashboardProfilePage";
 import DashboardLivePage from "../pages/DashboardLivePage";
+import TarotPage from "../pages/TarotPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 
@@ -49,6 +50,9 @@ const AppRoutes = () => {
 
       {/* 活动现场看板页面 - 独立全屏展示 */}
       <Route path="/live" element={<DashboardLivePage />} />
+
+      {/* 塔罗牌游戏页面 - 独立全屏展示 */}
+      <Route path="/tarot" element={<TarotPage />} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
