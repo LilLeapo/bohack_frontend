@@ -103,7 +103,12 @@ export default function LoginPage() {
         localStorage.setItem("access_token", response.data.access_token);
         localStorage.setItem("refresh_token", response.data.refresh_token);
         const userResponse = await authService.getProfile();
+        console.log("登录成功，获取用户信息:", userResponse.data);
         if (userResponse.code === 200 || userResponse.code === 0) {
+          console.log("设置用户认证信息:", {
+            tokens: response.data,
+            user: userResponse.data
+          });
           setAuth(response.data, userResponse.data);
           navigate("/");
         } else {

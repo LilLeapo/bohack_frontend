@@ -20,7 +20,8 @@ const navItems = [
   { label: "新闻公告", path: "/news" },
   { label: "活动日程", path: "/schedule" },
   { label: "常见问题", path: "/faq" },
-  { label: "联系我们", path: "/contact" }
+  { label: "联系我们", path: "/contact" },
+  { label: "展板", path: "/dashboard" }
 ];
 
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({

@@ -1,9 +1,13 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { authService } from '../../lib/api/authService';
 import { registrationService } from '../../lib/api/registrationService';
+import { useAuthStore } from '../../stores/authStore';
 import type { User } from '../../types/api';
 
 const DashboardProfilePage = () => {
+  const navigate = useNavigate();
+  const { user } = useAuthStore();
   const [qrHovered, setQrHovered] = useState(false);
   const [profile, setProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -233,6 +237,40 @@ const DashboardProfilePage = () => {
                   </svg>
                   <span>扫描二维码支付</span>
                 </button>
+
+                {/* Admin Buttons - Visible to all users, but access controlled by AdminRoute */}
+                <div className="mt-4 space-y-3">
+                  <div className="w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+                  <div className="text-center">
+                    <span className={`text-[10px] font-mono uppercase tracking-widest px-2 py-1 rounded border ${
+                      user?.role === 'admin' 
+                        ? 'text-amber-400 bg-amber-500/10 border-amber-500/20' 
+                        : 'text-gray-500 bg-gray-500/10 border-gray-500/20'
+                    }`}>
+                      {user?.role === 'admin' ? '管理员权限' : '需要管理员权限'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      onClick={() => navigate('/dashboard')}
+                      className="py-3 px-4 bg-gradient-to-r from-blue-500/10 to-purple-500/10 hover:from-blue-500/20 hover:to-purple-500/20 border border-blue-500/30 hover:border-blue-500/50 rounded-xl text-sm text-blue-400 transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 group"
+                    >
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2z" />
+                      </svg>
+                      <span>展板</span>
+                    </button>
+                    <button
+                      onClick={() => navigate('/tarot')}
+                      className="py-3 px-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 hover:from-purple-500/20 hover:to-pink-500/20 border border-purple-500/30 hover:border-purple-500/50 rounded-xl text-sm text-purple-400 transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 group"
+                    >
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <span>塔罗牌</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
