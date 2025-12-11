@@ -19,6 +19,7 @@ import DashboardLivePage from "../pages/DashboardLivePage";
 import TarotPage from "../pages/TarotPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
+import AdminRoute from "../components/auth/AdminRoute";
 
 const AppRoutes = () => {
   return (
@@ -37,7 +38,7 @@ const AppRoutes = () => {
         <Route path="/contact" element={<ContactPage />} />
       </Route>
 
-      <Route path="/dashboard" element={<DashboardLayout />}>
+      <Route path="/dashboard" element={<AdminRoute><DashboardLayout /></AdminRoute>}>
         <Route index element={<DashboardOverviewPage />} />
         <Route path="registration" element={<DashboardRegistrationPage />} />
         <Route path="project" element={<DashboardProjectPage />} />
@@ -48,11 +49,11 @@ const AppRoutes = () => {
       <Route path="/profile" element={<DashboardProfilePage />} />
       <Route path="/dashboard/profile" element={<DashboardProfilePage />} />
 
-      {/* 活动现场看板页面 - 独立全屏展示 */}
-      <Route path="/live" element={<DashboardLivePage />} />
+      {/* 活动现场看板页面 - 独立全屏展示，仅管理员可访问 */}
+      <Route path="/live" element={<AdminRoute><DashboardLivePage /></AdminRoute>} />
 
-      {/* 塔罗牌游戏页面 - 独立全屏展示 */}
-      <Route path="/tarot" element={<TarotPage />} />
+      {/* 塔罗牌游戏页面 - 独立全屏展示，仅管理员可访问 */}
+      <Route path="/tarot" element={<AdminRoute><TarotPage /></AdminRoute>} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
