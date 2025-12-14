@@ -21,7 +21,7 @@ const navItems = [
   { label: "活动日程", path: "/schedule" },
   { label: "常见问题", path: "/faq" },
   { label: "联系我们", path: "/contact" },
-  { label: "展板", path: "/dashboard" }
+  { label: "展板", path: "/live" }
 ];
 
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({

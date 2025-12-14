@@ -252,7 +252,7 @@ const DashboardProfilePage = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <button
-                      onClick={() => navigate('/dashboard')}
+                      onClick={() => navigate('/live')}
                       className="py-3 px-4 bg-gradient-to-r from-blue-500/10 to-purple-500/10 hover:from-blue-500/20 hover:to-purple-500/20 border border-blue-500/30 hover:border-blue-500/50 rounded-xl text-sm text-blue-400 transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 group"
                     >
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

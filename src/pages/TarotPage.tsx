@@ -363,7 +363,7 @@ const TarotPage = () => {
           </button>
           <div className="draw-cost">消耗 {spinCost} BK 开启神谕</div>
 
-          <Link to="/dashboard" className="back-link">
+          <Link to="/live" className="back-link">
             返回控制台
           </Link>
         </main>
