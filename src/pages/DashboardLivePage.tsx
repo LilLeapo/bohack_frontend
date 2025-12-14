@@ -78,12 +78,16 @@ const MOCK_SPONSORS: Sponsor[] = [
 
 const DashboardLivePage = () => {
   const [serverTimeOffset, setServerTimeOffset] = useState(0);
-  const [timeline, setTimeline] = useState<Timeline>(MOCK_TIMELINE);
-  const [wealthRanking, setWealthRanking] = useState<RankItem[]>(MOCK_WEALTH_RANKING);
-  const [investmentRanking, setInvestmentRanking] = useState<RankItem[]>(MOCK_INVESTMENT_RANKING);
-  const [sponsors, setSponsors] = useState<Sponsor[]>(MOCK_SPONSORS);
+  const [timeline, setTimeline] = useState<Timeline>({
+    current_server_time: Date.now(),
+    current_phase: null,
+    next_phase: null
+  });
+  const [wealthRanking, setWealthRanking] = useState<RankItem[]>([]);
+  const [investmentRanking, setInvestmentRanking] = useState<RankItem[]>([]);
+  const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [currentSponsorIndex, setCurrentSponsorIndex] = useState(0);
-  const [isOffline, setIsOffline] = useState(true);
+  const [isOffline, setIsOffline] = useState(false);
   const [countdown, setCountdown] = useState({ hours: "00", minutes: "00", seconds: "00" });
   const [progress, setProgress] = useState(0);
   const [isCritical, setIsCritical] = useState(false);
@@ -103,8 +107,11 @@ const DashboardLivePage = () => {
         setServerTimeOffset(Date.now() - (response.data.current_server_time + networkLatency));
         setTimeline(response.data);
         setIsOffline(false);
+      } else {
+        console.warn("[DashboardLivePage] 时间轴接口返回非0状态码:", response.code);
       }
-    } catch {
+    } catch (error) {
+      console.error("[DashboardLivePage] 获取时间轴失败:", error);
       setIsOffline(true);
     }
   }, []);
@@ -115,21 +122,30 @@ const DashboardLivePage = () => {
         apiClient.get<unknown, { code: number; data: { list: RankItem[] } }>("/public/rankings?type=wealth&limit=20"),
         apiClient.get<unknown, { code: number; data: { list: RankItem[] } }>("/public/rankings?type=investment&limit=20")
       ]);
-      if (wealthRes.code === 0) setWealthRanking(wealthRes.data.list);
-      if (investmentRes.code === 0) setInvestmentRanking(investmentRes.data.list);
-    } catch {
-      // Use mock data on error
+      if (wealthRes.code === 0) {
+        setWealthRanking(wealthRes.data.list || []);
+        setIsOffline(false);
+      }
+      if (investmentRes.code === 0) {
+        setInvestmentRanking(investmentRes.data.list || []);
+        setIsOffline(false);
+      }
+    } catch (error) {
+      console.error("[DashboardLivePage] 获取排行榜失败:", error);
+      // 保持现有数据，不重置为mock数据
     }
   }, []);
 
   const fetchDashboardConfig = useCallback(async () => {
     try {
       const response = await apiClient.get<unknown, { code: number; data: { sponsors?: Sponsor[] } }>("/public/dashboard/config");
-      if (response.code === 0 && response.data.sponsors) {
-        setSponsors(response.data.sponsors);
+      if (response.code === 0) {
+        setSponsors(response.data.sponsors || []);
+        setIsOffline(false);
       }
-    } catch {
-      // Use mock data on error
+    } catch (error) {
+      console.error("[DashboardLivePage] 获取看板配置失败:", error);
+      // 保持现有数据，不重置为mock数据
     }
   }, []);
 
@@ -150,6 +166,7 @@ const DashboardLivePage = () => {
   }, [fetchTimeline, fetchRankings, fetchDashboardConfig]);
 
   useEffect(() => {
+    if (sponsors.length === 0) return;
     const sponsorInterval = setInterval(() => {
       setCurrentSponsorIndex((prev) => (prev + 1) % sponsors.length);
     }, SPONSOR_ROTATE_INTERVAL);
@@ -225,30 +242,34 @@ const DashboardLivePage = () => {
             <p className="text-sm text-gray-500">BK 总资产</p>
           </div>
           <div className="flex-1 space-y-2 overflow-auto">
-            {wealthRanking.map((item, idx) => (
-              <div
-                key={item.name}
-                className={`flex items-center gap-3 rounded-lg p-3 ${
-                  idx === 0 ? "border border-yellow-500/30 bg-yellow-500/10" : idx < 3 ? "border border-cyan-500/20 bg-cyan-500/5" : "bg-gray-900/50"
-                }`}
-              >
+            {wealthRanking.length === 0 ? (
+              <div className="text-center text-gray-500 py-8">暂无数据</div>
+            ) : (
+              wealthRanking.map((item, idx) => (
                 <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
-                    idx === 0 ? "bg-yellow-500 text-black" : idx < 3 ? "bg-cyan-500/20 text-cyan-400" : "bg-gray-800 text-gray-400"
+                  key={item.name}
+                  className={`flex items-center gap-3 rounded-lg p-3 ${
+                    idx === 0 ? "border border-yellow-500/30 bg-yellow-500/10" : idx < 3 ? "border border-cyan-500/20 bg-cyan-500/5" : "bg-gray-900/50"
                   }`}
                 >
-                  {idx + 1}
+                  <div
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
+                      idx === 0 ? "bg-yellow-500 text-black" : idx < 3 ? "bg-cyan-500/20 text-cyan-400" : "bg-gray-800 text-gray-400"
+                    }`}
+                  >
+                    {idx + 1}
+                  </div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base">
+                    {item.name.charAt(0)}
+                  </div>
+                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.name}</div>
+                  <div className={`font-mono font-bold ${idx === 0 ? "text-yellow-500" : "text-cyan-400"}`}>
+                    {item.value.toLocaleString()}
+                  </div>
+                  <span className={`text-xs ${getTrendClass(item.trend)}`}>{getTrendIcon(item.trend)}</span>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base">
-                  {item.name.charAt(0)}
-                </div>
-                <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.name}</div>
-                <div className={`font-mono font-bold ${idx === 0 ? "text-yellow-500" : "text-cyan-400"}`}>
-                  {item.value.toLocaleString()}
-                </div>
-                <span className={`text-xs ${getTrendClass(item.trend)}`}>{getTrendIcon(item.trend)}</span>
-              </div>
-            ))}
+              ))
+            )}
           </div>
 
           <div className="my-3 h-px bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-30" />
@@ -258,30 +279,34 @@ const DashboardLivePage = () => {
             <p className="text-sm text-gray-500">投资回报率</p>
           </div>
           <div className="flex-1 space-y-2 overflow-auto">
-            {investmentRanking.map((item, idx) => (
-              <div
-                key={item.name}
-                className={`flex items-center gap-3 rounded-lg p-3 ${
-                  idx === 0 ? "border border-yellow-500/30 bg-yellow-500/10" : idx < 3 ? "border border-cyan-500/20 bg-cyan-500/5" : "bg-gray-900/50"
-                }`}
-              >
+            {investmentRanking.length === 0 ? (
+              <div className="text-center text-gray-500 py-8">暂无数据</div>
+            ) : (
+              investmentRanking.map((item, idx) => (
                 <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
-                    idx === 0 ? "bg-yellow-500 text-black" : idx < 3 ? "bg-cyan-500/20 text-cyan-400" : "bg-gray-800 text-gray-400"
+                  key={item.name}
+                  className={`flex items-center gap-3 rounded-lg p-3 ${
+                    idx === 0 ? "border border-yellow-500/30 bg-yellow-500/10" : idx < 3 ? "border border-cyan-500/20 bg-cyan-500/5" : "bg-gray-900/50"
                   }`}
                 >
-                  {idx + 1}
+                  <div
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
+                      idx === 0 ? "bg-yellow-500 text-black" : idx < 3 ? "bg-cyan-500/20 text-cyan-400" : "bg-gray-800 text-gray-400"
+                    }`}
+                  >
+                    {idx + 1}
+                  </div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base">
+                    {item.name.charAt(0)}
+                  </div>
+                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.name}</div>
+                  <div className={`font-mono font-bold ${idx === 0 ? "text-yellow-500" : "text-cyan-400"}`}>
+                    +{item.value}%
+                  </div>
+                  <span className={`text-xs ${getTrendClass(item.trend)}`}>{getTrendIcon(item.trend)}</span>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base">
-                  {item.name.charAt(0)}
-                </div>
-                <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.name}</div>
-                <div className={`font-mono font-bold ${idx === 0 ? "text-yellow-500" : "text-cyan-400"}`}>
-                  +{item.value}%
-                </div>
-                <span className={`text-xs ${getTrendClass(item.trend)}`}>{getTrendIcon(item.trend)}</span>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -379,23 +404,31 @@ const DashboardLivePage = () => {
           </div>
 
           <div className="flex flex-1 flex-col items-center justify-center">
-            <div className="flex min-h-[400px] w-full max-w-[280px] items-center justify-center rounded-xl border border-cyan-500/20 bg-gray-900/50 p-6 shadow-[0_0_15px_rgba(0,240,255,0.3),inset_0_0_15px_rgba(0,240,255,0.1)]">
-              {currentSponsor?.logo ? (
-                <img src={currentSponsor.logo} alt={currentSponsor.name} className="max-h-full max-w-full object-contain" />
-              ) : (
-                <span className="text-6xl text-cyan-400">{currentSponsor?.name.charAt(0) || "?"}</span>
-              )}
-            </div>
-            <p className="mt-4 text-center font-semibold text-cyan-400">{currentSponsor?.name}</p>
-            <div className="mt-4 flex gap-2">
-              {sponsors.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setCurrentSponsorIndex(idx)}
-                  className={`h-2 rounded-full transition-all ${idx === currentSponsorIndex ? "w-6 bg-cyan-400" : "w-2 bg-gray-600"}`}
-                />
-              ))}
-            </div>
+            {sponsors.length === 0 ? (
+              <div className="flex min-h-[400px] w-full max-w-[280px] items-center justify-center rounded-xl border border-cyan-500/20 bg-gray-900/50 p-6">
+                <p className="text-gray-500">暂无赞助商信息</p>
+              </div>
+            ) : (
+              <>
+                <div className="flex min-h-[400px] w-full max-w-[280px] items-center justify-center rounded-xl border border-cyan-500/20 bg-gray-900/50 p-6 shadow-[0_0_15px_rgba(0,240,255,0.3),inset_0_0_15px_rgba(0,240,255,0.1)]">
+                  {currentSponsor?.logo ? (
+                    <img src={currentSponsor.logo} alt={currentSponsor.name} className="max-h-full max-w-full object-contain" />
+                  ) : (
+                    <span className="text-6xl text-cyan-400">{currentSponsor?.name.charAt(0) || "?"}</span>
+                  )}
+                </div>
+                <p className="mt-4 text-center font-semibold text-cyan-400">{currentSponsor?.name}</p>
+                <div className="mt-4 flex gap-2">
+                  {sponsors.map((_, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setCurrentSponsorIndex(idx)}
+                      className={`h-2 rounded-full transition-all ${idx === currentSponsorIndex ? "w-6 bg-cyan-400" : "w-2 bg-gray-600"}`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           <div className="mt-auto border-t border-cyan-500/20 pt-4">
