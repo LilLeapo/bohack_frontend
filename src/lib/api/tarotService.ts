@@ -10,7 +10,7 @@ import type { ApiResponse } from "../../types/api";
 /**
  * 塔罗牌游戏 API 服务
  * 
- * 后端需要实现以下接口：
+ * 后端接口：
  * 1. GET /tarot/config - 获取游戏配置（卡牌权重、抽卡费用等）
  * 2. POST /tarot/draw - 抽卡
  * 3. GET /tarot/history - 获取抽卡历史
@@ -18,25 +18,22 @@ import type { ApiResponse } from "../../types/api";
 
 // 获取游戏配置（卡牌权重、用户余额、已解锁卡牌等）
 export const getTarotConfig = async (): Promise<TarotConfigResponse> => {
-  const response = await apiClient.get<ApiResponse<TarotConfigResponse>>("/tarot/config");
-  return (response as unknown as ApiResponse<TarotConfigResponse>).data;
+  const response = await apiClient.get("/tarot/config") as ApiResponse<TarotConfigResponse>;
+  return response.data;
 };
 
 // 抽卡
 export const drawTarotCard = async (
   request?: TarotDrawRequest
 ): Promise<TarotDrawResponse> => {
-  const response = await apiClient.post<ApiResponse<TarotDrawResponse>>(
-    "/tarot/draw",
-    request || {}
-  );
-  return (response as unknown as ApiResponse<TarotDrawResponse>).data;
+  const response = await apiClient.post("/tarot/draw", request || {}) as ApiResponse<TarotDrawResponse>;
+  return response.data;
 };
 
 // 获取抽卡历史
 export const getTarotHistory = async (): Promise<TarotHistoryResponse> => {
-  const response = await apiClient.get<ApiResponse<TarotHistoryResponse>>("/tarot/history");
-  return (response as unknown as ApiResponse<TarotHistoryResponse>).data;
+  const response = await apiClient.get("/tarot/history") as ApiResponse<TarotHistoryResponse>;
+  return response.data;
 };
 
 // 默认卡牌数据（当后端未返回时使用）
