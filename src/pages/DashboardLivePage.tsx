@@ -109,36 +109,47 @@ const DashboardLivePage = () => {
     }
   }, []);
 
+  const [ads, setAds] = useState<Advertisement[]>([]);
+  const [currentAdIndex, setCurrentAdIndex] = useState(0);
+
   const fetchAds = useCallback(async () => {
-    // 广告数据现在通过timelineEvents合并展示，或者保留此接口仅作备用
-    // 但根据需求，右侧现在展示timelineEvents。
-    // 为了兼容性，如果timelineEvents里没有广告图片，可能还是需要这个接口？
-    // 用户说“把轮询获得的数据放在右边...用轮播来播”
-    // 所以主要依赖 timelineEvents。
-    // 这里暂时保留空实现或移除，避免报错
+    try {
+      const response = await adService.getCurrentAds();
+      if (response.code === 0) {
+        setAds(response.data || []);
+      }
+    } catch (error) {
+      console.error("[DashboardLivePage] 获取广告失败:", error);
+    }
   }, []);
 
   useEffect(() => {
     fetchTimelineEvents();
     fetchRankings();
+    fetchAds();
 
     const timelineInterval = setInterval(fetchTimelineEvents, POLL_INTERVAL_TIMELINE);
     const rankingsInterval = setInterval(fetchRankings, POLL_INTERVAL_RANKINGS);
+    const adsInterval = setInterval(fetchAds, 5000); // Poll ads every 5 seconds
 
     return () => {
       clearInterval(timelineInterval);
       clearInterval(rankingsInterval);
+      clearInterval(adsInterval);
     };
-  }, [fetchTimelineEvents, fetchRankings]);
+  }, [fetchTimelineEvents, fetchRankings, fetchAds]);
 
-  // Event Rotation Logic for Right Panel
+  // Ad Rotation Logic
   useEffect(() => {
-    if (timelineEvents.length === 0) return;
+    if (ads.length === 0) return;
     const rotateInterval = setInterval(() => {
-      setCurrentEventIndex((prev) => (prev + 1) % timelineEvents.length);
+      setCurrentAdIndex((prev) => (prev + 1) % ads.length);
     }, EVENT_ROTATE_INTERVAL);
     return () => clearInterval(rotateInterval);
-  }, [timelineEvents.length]);
+  }, [ads.length]);
+
+  const currentAd = ads[currentAdIndex];
+
 
   // Countdown Logic (Restored)
   useEffect(() => {
@@ -356,7 +367,7 @@ const DashboardLivePage = () => {
         </div>
       </div>
 
-      {/* Right Panel - Live Events (Rotating) */}
+      {/* Right Panel - Active Sponsors (Rotating) */}
       <div
         className={`relative flex flex-col border-l border-cyan-500/20 transition-all duration-500 ${
           isRightCollapsed ? "w-[60px] px-2" : "w-1/4 px-6"
@@ -370,53 +381,54 @@ const DashboardLivePage = () => {
         </button>
         <div className={`flex flex-1 flex-col transition-opacity ${isRightCollapsed ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
           <div className="mb-4">
-            <p className="text-xl font-bold">📢 实时动态</p>
-            <p className="text-sm text-gray-500">最新项目与广告发布</p>
+            <p className="text-xl font-bold">🤝 合作伙伴</p>
+            <p className="text-sm text-gray-500">感谢以下赞助商的大力支持</p>
           </div>
 
           <div className="flex flex-1 flex-col items-center justify-center">
-            {timelineEvents.length === 0 ? (
+            {ads.length === 0 ? (
               <div className="flex min-h-[400px] w-full max-w-[280px] items-center justify-center rounded-xl border border-cyan-500/20 bg-gray-900/50 p-6">
-                <p className="text-gray-500">暂无动态信息</p>
+                <p className="text-gray-500">暂无广告信息</p>
               </div>
             ) : (
               <>
                 <div className="flex min-h-[400px] w-full max-w-[280px] items-center justify-center rounded-xl border border-cyan-500/20 bg-gray-900/50 p-6 shadow-[0_0_15px_rgba(0,240,255,0.3),inset_0_0_15px_rgba(0,240,255,0.1)] relative overflow-hidden">
-                   {/* Event Display */}
+                   {/* Ad Display */}
                    <div className="absolute top-4 right-4">
-                      <span className={`text-xs px-2 py-1 rounded-full border ${
-                        currentEvent?.type === 'advertisement' 
-                        ? 'border-yellow-500/50 text-yellow-500 bg-yellow-500/10' 
-                        : 'border-cyan-500/50 text-cyan-400 bg-cyan-500/10'
-                      }`}>
-                        {currentEvent?.type === 'advertisement' ? 'AD' : 'PROJECT'}
+                      <span className="text-xs px-2 py-1 rounded-full border border-yellow-500/50 text-yellow-500 bg-yellow-500/10">
+                        AD
                       </span>
                    </div>
                    
                    <div className="flex flex-col items-center text-center">
-                      <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-6 text-4xl border-2 ${
-                          currentEvent?.type === 'advertisement' ? 'border-yellow-500 text-yellow-500' : 'border-cyan-400 text-cyan-400'
-                      }`}>
-                        {currentEvent?.type === 'advertisement' ? '📢' : '🚀'}
-                      </div>
+                      {currentAd?.imageUrl ? (
+                         <div className="w-full h-48 mb-4 rounded overflow-hidden">
+                            <img src={cleanUrl(currentAd.imageUrl)} alt={currentAd.title} className="w-full h-full object-contain" />
+                         </div>
+                      ) : (
+                        <div className="w-24 h-24 rounded-full flex items-center justify-center mb-6 text-4xl border-2 border-yellow-500 text-yellow-500">
+                           📢
+                        </div>
+                      )}
+                      
                       <h3 className="text-xl font-bold text-white mb-2 break-words max-w-full">
-                        {currentEvent?.title}
+                        {currentAd?.title}
                       </h3>
-                      <p className="text-sm text-gray-400 font-mono mb-4">
-                        {currentEvent ? formatTime(currentEvent.time) : ''}
-                      </p>
-                      <div className="text-xs text-gray-500">
-                        User ID: {currentEvent?.user_id}
-                      </div>
+                      
+                      {currentAd?.weight && (
+                        <div className="text-xs text-gray-500 mt-2">
+                           Weight: {currentAd.weight}
+                        </div>
+                      )}
                    </div>
                 </div>
                 
                 <div className="mt-4 flex gap-2 overflow-x-auto max-w-full pb-2 scrollbar-hide justify-center">
-                  {timelineEvents.map((_, idx) => (
+                  {ads.map((_, idx) => (
                     <button
                       key={idx}
-                      onClick={() => setCurrentEventIndex(idx)}
-                      className={`h-2 rounded-full transition-all flex-shrink-0 ${idx === currentEventIndex ? "w-6 bg-cyan-400" : "w-2 bg-gray-600"}`}
+                      onClick={() => setCurrentAdIndex(idx)}
+                      className={`h-2 rounded-full transition-all flex-shrink-0 ${idx === currentAdIndex ? "w-6 bg-cyan-400" : "w-2 bg-gray-600"}`}
                     />
                   ))}
                 </div>
@@ -425,14 +437,13 @@ const DashboardLivePage = () => {
           </div>
 
           <div className="mt-auto border-t border-cyan-500/20 pt-4">
-            <p className="mb-3 text-center text-xs uppercase tracking-[0.1em] text-gray-500">最新动态</p>
+            <p className="mb-3 text-center text-xs uppercase tracking-[0.1em] text-gray-500">当前广告</p>
             <div className="flex items-center gap-3 rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-3">
                 <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-md border border-cyan-500/20 bg-gray-900/50 text-xl`}>
-                  {currentEvent?.type === 'advertisement' ? '📢' : '🚀'}
+                  📢
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-semibold truncate">{currentEvent?.title}</p>
-                  <p className="text-xs text-gray-500">{currentEvent ? formatTime(currentEvent.time) : ''}</p>
+                  <p className="text-sm font-semibold truncate">{currentAd?.title}</p>
                 </div>
               </div>
           </div>
