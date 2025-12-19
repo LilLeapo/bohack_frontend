@@ -69,6 +69,7 @@ export interface User {
   createdAt?: string;
   updatedAt?: string;
   role: 'contestant' | 'experiencer' | 'visitor' | 'admin';
+  bk_balance?: number; // Added for wallet balance
 }
 
 export interface UpdateProfileRequest {

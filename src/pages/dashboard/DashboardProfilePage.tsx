@@ -198,6 +198,27 @@ const DashboardProfilePage = () => {
                   )}
                 </div>
 
+                {/* Wallet Balance Card */}
+                <div className="glass-premium rounded-2xl p-6 border border-white/10 relative overflow-hidden group mb-6">
+                    <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div className="relative z-10 flex justify-between items-center">
+                        <div>
+                            <p className="text-[10px] text-gray-500 font-mono uppercase tracking-widest mb-1">Wallet Balance</p>
+                            <div className="flex items-baseline gap-1">
+                                <span className="text-3xl font-mono font-medium text-white">
+                                    {profile?.bk_balance !== undefined ? profile.bk_balance : '--'}
+                                </span>
+                                <span className="text-sm text-yellow-500 font-bold">BK</span>
+                            </div>
+                        </div>
+                        <div className="w-10 h-10 rounded-full bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-yellow-500">
+                             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                             </svg>
+                        </div>
+                    </div>
+                </div>
+
                 {/* QR Code - Dynamic with uid and 10-min interval */}
                 <div
                   className="bg-white/5 rounded-2xl border border-white/5 p-6 mb-6 relative overflow-hidden cursor-pointer transition-all duration-300 hover:bg-white/10"

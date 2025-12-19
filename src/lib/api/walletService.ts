@@ -17,15 +17,16 @@ export interface PublicUserProfile {
 export interface TransferRequest {
   to_uid: number;
   amount: number;
-  currency: string;
-  remark?: string;
+  currency?: string; // Optional now as backend might default to 'BK'
+  memo?: string;    // Renamed from 'remark' to match backend spec
   client_txn_id: string; // UUID for idempotency
 }
 
 export interface TransferResponse {
   txn_id: string;
+  current_balance: number; // Updated return field
   status: "success" | "pending" | "failed";
-  timestamp: number;
+  timestamp?: number;
 }
 
 export const walletService = {
@@ -39,13 +40,15 @@ export const walletService = {
     return apiClient.get(`/user/${uid}/basic`);
   },
 
-  // Execute a transfer
+  // Execute a p2p transfer
+  // Updated to match POST /api/transfer/p2p
   async transfer(data: TransferRequest): Promise<ApiResponse<TransferResponse>> {
-    return apiClient.post("/wallet/transfer", data);
+    return apiClient.post("/transfer/p2p", data);
   },
 
-  // Check-in (Admin only - or maybe user initiated depending on final logic)
+  // Check-in
+  // Updated to match POST /api/checkin
   async checkIn(uid: number): Promise<ApiResponse<{ status: string; reward: number }>> {
-    return apiClient.post("/admin/checkin", { uid });
+    return apiClient.post("/checkin", { uid });
   }
 };

@@ -1,34 +1,48 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { walletService, PublicUserProfile } from '../../lib/api/walletService';
+import { authService } from '../../lib/api/authService';
+import { useAuthStore } from '../../stores/authStore';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import { useToast } from '../../hooks/useToast';
 import { ArrowLeft, User, Wallet } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
+import type { User as ApiUser } from '../../types/api';
 
 const TransferPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { user: storedUser, setUser: setStoredUser } = useAuthStore();
   
   const targetUid = searchParams.get('uid');
   
   const [userInfo, setUserInfo] = useState<PublicUserProfile | null>(null);
+  const [currentUser, setCurrentUser] = useState<ApiUser | null>(storedUser);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
   const [amount, setAmount] = useState('');
   const [remark, setRemark] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Fetch current user (for balance) and target user
   useEffect(() => {
-    if (!targetUid) {
-      showToast("Invalid User ID", "error");
-      navigate('/dashboard');
-      return;
-    }
-
-    const fetchUser = async () => {
+    const initData = async () => {
       try {
+        // 1. Fetch Current User (to get fresh balance)
+        const profileRes = await authService.getProfile();
+        if (profileRes.code === 0 && profileRes.data) {
+            setCurrentUser(profileRes.data);
+            setStoredUser(profileRes.data); // Update store
+        }
+
+        // 2. Fetch Target User
+        if (!targetUid) {
+          showToast("Invalid User ID", "error");
+          navigate('/dashboard');
+          return;
+        }
+
         // Mock data for now if API fails (since backend might not be ready)
         // const res = await walletService.getUserBasicInfo(Number(targetUid));
         // setUserInfo(res.data);
@@ -50,29 +64,40 @@ const TransferPage = () => {
       }
     };
 
-    fetchUser();
-  }, [targetUid, navigate, showToast]);
+    initData();
+  }, [targetUid, navigate, showToast, setStoredUser]);
 
   const handleTransfer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || Number(amount) <= 0) return;
     if (!targetUid) return;
 
+    // Balance Check
+    const transferAmount = Number(amount);
+    if (currentUser?.bk_balance !== undefined && currentUser.bk_balance < transferAmount) {
+        showToast(`Insufficient Balance. You have ${currentUser.bk_balance} BK.`, "error");
+        return;
+    }
+
     setIsSubmitting(true);
     try {
         const txnId = uuidv4();
         
         // Call API
-        // await walletService.transfer({
-        //     to_uid: Number(targetUid),
-        //     amount: Number(amount),
-        //     currency: 'BK',
-        //     remark,
-        //     client_txn_id: txnId
-        // });
+        await walletService.transfer({
+            to_uid: Number(targetUid),
+            amount: transferAmount,
+            currency: 'BK',
+            memo: remark,
+            client_txn_id: txnId
+        });
 
-        // Simulate Success
-        await new Promise(r => setTimeout(r, 1500));
+        // Update local balance immediately for better UX
+        if (currentUser && currentUser.bk_balance !== undefined) {
+            const updatedUser = { ...currentUser, bk_balance: currentUser.bk_balance - transferAmount };
+            setCurrentUser(updatedUser);
+            setStoredUser(updatedUser);
+        }
 
         showToast(`Transfer Successful: Sent ${amount} BK to ${userInfo?.nickname}`, "success");
 
@@ -126,7 +151,12 @@ const TransferPage = () => {
         <form onSubmit={handleTransfer} className="bg-bg-surface border border-border-main rounded-xl p-6 shadow-subtle space-y-6">
             
             <div className="space-y-2">
-                <label className="text-sm font-medium text-text-body block">Amount (BK)</label>
+                <div className="flex justify-between items-center">
+                    <label className="text-sm font-medium text-text-body block">Amount (BK)</label>
+                    <span className="text-xs text-text-muted">
+                        Available: {currentUser?.bk_balance !== undefined ? currentUser.bk_balance : '--'} BK
+                    </span>
+                </div>
                 <div className="relative">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">
                         <Wallet className="w-5 h-5" />
