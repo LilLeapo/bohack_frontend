@@ -56,7 +56,7 @@ const DashboardProfilePage = () => {
         try {
           const regResponse = await registrationService.getRegistrationStatus();
           if (regResponse.code === 0 || regResponse.code === 200) {
-            // Map status from API: pending -> 已报名待审核, approved -> 报名成功, rejected -> 审核未通过
+            // Map status from API: pending -> 已报名待审核, approved -> 审核通过，恭喜您成为参赛者, rejected -> 审核未通过，欢迎您以体验者身份参加
             const status = regResponse.data?.status;
             if (status === 'approved') {
               setRegistrationStatus('approved');
@@ -374,9 +374,9 @@ const DashboardProfilePage = () => {
                           'text-yellow-400'
                     }`}>
                     {registrationStatus === null ? 'LOADING...' :
-                      registrationStatus === 'approved' ? '报名成功' :
+                      registrationStatus === 'approved' ? '审核通过，恭喜您成为参赛者' :
                         registrationStatus === 'pending' ? '已报名待审核' :
-                          registrationStatus === 'rejected' ? '审核未通过' :
+                          registrationStatus === 'rejected' ? '审核未通过，欢迎您以体验者身份参加' :
                             '未报名'}
                   </div>
                 </div>
