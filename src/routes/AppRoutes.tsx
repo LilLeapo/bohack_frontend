@@ -15,6 +15,8 @@ import DashboardRegistrationPage from "../pages/dashboard/DashboardRegistrationP
 import DashboardProjectPage from "../pages/dashboard/DashboardProjectPage";
 import DashboardNotificationsPage from "../pages/dashboard/DashboardNotificationsPage";
 import DashboardProfilePage from "../pages/dashboard/DashboardProfilePage";
+import ScanPage from "../pages/dashboard/ScanPage";
+import TransferPage from "../pages/dashboard/TransferPage";
 import DashboardLivePage from "../pages/DashboardLivePage";
 import TarotPage from "../pages/TarotPage";
 import NotFoundPage from "../pages/NotFoundPage";
@@ -43,6 +45,8 @@ const AppRoutes = () => {
         <Route path="registration" element={<DashboardRegistrationPage />} />
         <Route path="project" element={<DashboardProjectPage />} />
         <Route path="notifications" element={<DashboardNotificationsPage />} />
+        <Route path="scan" element={<ScanPage />} />
+        <Route path="transfer" element={<TransferPage />} />
       </Route>
 
       {/* 独立的个人中心页面 - 全屏设计，不嵌套在 DashboardLayout 中 */}

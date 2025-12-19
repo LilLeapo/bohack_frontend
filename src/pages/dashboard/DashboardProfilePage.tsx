@@ -123,12 +123,31 @@ const DashboardProfilePage = () => {
 
         {/* Header */}
         <header className="mb-8 md:mb-12">
-          <div className="flex items-center gap-3 mb-4 opacity-70">
-            <div className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+          <div className="flex justify-between items-start mb-4">
+            <div className="flex items-center gap-3 opacity-70">
+              <div className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+              </div>
+              <span className="text-[10px] font-mono tracking-[0.2em] uppercase">System Live</span>
             </div>
-            <span className="text-[10px] font-mono tracking-[0.2em] uppercase">System Live</span>
+            <div className="flex gap-3">
+              <button 
+                onClick={() => navigate('/dashboard/scan')}
+                className="flex items-center gap-2 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors text-xs text-gray-300"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                </svg>
+                <span>Scan</span>
+              </button>
+              <button 
+                onClick={() => navigate('/dashboard')}
+                className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors text-xs text-gray-300"
+              >
+                Back to Dashboard
+              </button>
+            </div>
           </div>
           <h1 className="text-4xl md:text-5xl font-light tracking-tight text-white mb-3">
             个人中心 <span className="font-medium bg-gradient-to-br from-white to-gray-400 bg-clip-text text-transparent">Profile</span>

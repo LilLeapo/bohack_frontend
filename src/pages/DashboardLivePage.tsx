@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import apiClient from "../lib/api/client";
-import { RedPacketWidget } from "../components/dashboard/RedPacketWidget";
+import { adService } from "../lib/api/adService";
+import { Advertisement } from "../types/ad";
 import Button from "../components/ui/Button";
 
 interface TimelinePhase {
@@ -13,33 +14,35 @@ interface TimelinePhase {
   type: string;
 }
 
-interface Timeline {
+interface PhaseData {
   current_server_time: number;
   current_phase: TimelinePhase | null;
   next_phase: { name: string; start_time: number } | null;
 }
 
-interface RankItem {
-  rank: number;
-  name: string;
-  avatar: string;
-  value: number;
-  trend: "up" | "down" | "stable";
-}
-
-interface Sponsor {
+interface TimelineEvent {
   id: number;
-  name: string;
-  logo: string;
-  tier: "gold" | "silver" | "bronze";
+  type: "advertisement" | "project";
+  title: string;
+  time: string;
+  user_id: number;
+  // Optional fields for display if backend provides them or we map them
+  imageUrl?: string; 
 }
 
-const POLL_INTERVAL_TIMELINE = 30000;
-const POLL_INTERVAL_RANKINGS = 15000;
-const POLL_INTERVAL_CONFIG = 60000;
-const SPONSOR_ROTATE_INTERVAL = 10000;
+interface RankItem {
+  user_id: number;
+  username: string;
+  score: number;
+  avatar: string;
+}
 
-const MOCK_TIMELINE: Timeline = {
+const POLL_INTERVAL_TIMELINE = 5000;
+const POLL_INTERVAL_RANKINGS = 10000;
+const POLL_INTERVAL_CONFIG = 60000;
+const EVENT_ROTATE_INTERVAL = 5000;
+
+const MOCK_PHASE_DATA: PhaseData = {
   current_server_time: Date.now(),
   current_phase: {
     id: "phase_coding",
@@ -55,64 +58,31 @@ const MOCK_TIMELINE: Timeline = {
   }
 };
 
-const MOCK_WEALTH_RANKING: RankItem[] = [
-  { rank: 1, name: "Neural Ninjas", avatar: "", value: 15400, trend: "up" },
-  { rank: 2, name: "Quantum Coders", avatar: "", value: 12800, trend: "stable" },
-  { rank: 3, name: "Cyber Phoenix", avatar: "", value: 11200, trend: "up" },
-  { rank: 4, name: "Binary Stars", avatar: "", value: 9800, trend: "down" },
-  { rank: 5, name: "Data Dragons", avatar: "", value: 8500, trend: "up" }
-];
-
-const MOCK_INVESTMENT_RANKING: RankItem[] = [
-  { rank: 1, name: "Investor Alpha", avatar: "", value: 285, trend: "up" },
-  { rank: 2, name: "Shark Tank", avatar: "", value: 210, trend: "up" },
-  { rank: 3, name: "Bull Market", avatar: "", value: 175, trend: "stable" },
-  { rank: 4, name: "Golden Eye", avatar: "", value: 142, trend: "down" },
-  { rank: 5, name: "Profit Prophet", avatar: "", value: 128, trend: "up" }
-];
-
-const MOCK_SPONSORS: Sponsor[] = [
-  { id: 1, name: "TechCorp", logo: "", tier: "gold" },
-  { id: 2, name: "InnovateLab", logo: "", tier: "gold" },
-  { id: 3, name: "FutureFund", logo: "", tier: "silver" }
-];
-
 const DashboardLivePage = () => {
-  const [serverTimeOffset, setServerTimeOffset] = useState(0);
-  const [timeline, setTimeline] = useState<Timeline>({
-    current_server_time: Date.now(),
-    current_phase: null,
-    next_phase: null
-  });
+  const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
+  const [currentEventIndex, setCurrentEventIndex] = useState(0);
   const [wealthRanking, setWealthRanking] = useState<RankItem[]>([]);
   const [investmentRanking, setInvestmentRanking] = useState<RankItem[]>([]);
-  const [sponsors, setSponsors] = useState<Sponsor[]>([]);
-  const [currentSponsorIndex, setCurrentSponsorIndex] = useState(0);
-  const [isOffline, setIsOffline] = useState(false);
+  
+  // Phase & Countdown State
+  const [phaseData] = useState<PhaseData>(MOCK_PHASE_DATA);
   const [countdown, setCountdown] = useState({ hours: "00", minutes: "00", seconds: "00" });
   const [progress, setProgress] = useState(0);
   const [isCritical, setIsCritical] = useState(false);
+  
+  const [isOffline, setIsOffline] = useState(false);
   const [isLeftCollapsed, setIsLeftCollapsed] = useState(false);
   const [isRightCollapsed, setIsRightCollapsed] = useState(false);
 
-  const serverTimeOffsetRef = useRef(serverTimeOffset);
-  serverTimeOffsetRef.current = serverTimeOffset;
-
-  const fetchTimeline = useCallback(async () => {
+  const fetchTimelineEvents = useCallback(async () => {
     try {
-      const requestTime = Date.now();
-      const response = await apiClient.get<unknown, { code: number; data: Timeline }>("/public/timeline/current");
+      const response = await apiClient.get<unknown, { code: number; data: TimelineEvent[] }>("/public/timeline/current");
       if (response.code === 0) {
-        const responseTime = Date.now();
-        const networkLatency = (responseTime - requestTime) / 2;
-        setServerTimeOffset(Date.now() - (response.data.current_server_time + networkLatency));
-        setTimeline(response.data);
+        setTimelineEvents(response.data || []);
         setIsOffline(false);
-      } else {
-        console.warn("[DashboardLivePage] 时间轴接口返回非0状态码:", response.code);
       }
     } catch (error) {
-      console.error("[DashboardLivePage] 获取时间轴失败:", error);
+      console.error("[DashboardLivePage] 获取时间轴动态失败:", error);
       setIsOffline(true);
     }
   }, []);
@@ -120,66 +90,63 @@ const DashboardLivePage = () => {
   const fetchRankings = useCallback(async () => {
     try {
       const [wealthRes, investmentRes] = await Promise.all([
-        apiClient.get<unknown, { code: number; data: { list: RankItem[] } }>("/api/public/rankings?type=wealth&limit=20"),
-        apiClient.get<unknown, { code: number; data: { list: RankItem[] } }>("/api/public/rankings?type=investment&limit=20")
+        apiClient.get<unknown, { code: number; data: RankItem[] }>("/public/rankings?type=wealth"),
+        apiClient.get<unknown, { code: number; data: RankItem[] }>("/public/rankings?type=investment")
       ]);
       if (wealthRes.code === 0) {
-        setWealthRanking(wealthRes.data.list || []);
+        setWealthRanking(wealthRes.data || []);
         setIsOffline(false);
       }
       if (investmentRes.code === 0) {
-        setInvestmentRanking(investmentRes.data.list || []);
+        setInvestmentRanking(investmentRes.data || []);
         setIsOffline(false);
       }
     } catch (error) {
       console.error("[DashboardLivePage] 获取排行榜失败:", error);
-      // 保持现有数据，不重置为mock数据
+       if (error && typeof error === 'object' && 'response' in error) {
+         console.error("详细错误:", (error as any).response);
+      }
     }
   }, []);
 
-  const fetchDashboardConfig = useCallback(async () => {
-    try {
-      const response = await apiClient.get<unknown, { code: number; data: { sponsors?: Sponsor[] } }>("/public/dashboard/config");
-      if (response.code === 0) {
-        setSponsors(response.data.sponsors || []);
-        setIsOffline(false);
-      }
-    } catch (error) {
-      console.error("[DashboardLivePage] 获取看板配置失败:", error);
-      // 保持现有数据，不重置为mock数据
-    }
+  const fetchAds = useCallback(async () => {
+    // 广告数据现在通过timelineEvents合并展示，或者保留此接口仅作备用
+    // 但根据需求，右侧现在展示timelineEvents。
+    // 为了兼容性，如果timelineEvents里没有广告图片，可能还是需要这个接口？
+    // 用户说“把轮询获得的数据放在右边...用轮播来播”
+    // 所以主要依赖 timelineEvents。
+    // 这里暂时保留空实现或移除，避免报错
   }, []);
 
   useEffect(() => {
-    fetchTimeline();
+    fetchTimelineEvents();
     fetchRankings();
-    fetchDashboardConfig();
 
-    const timelineInterval = setInterval(fetchTimeline, POLL_INTERVAL_TIMELINE);
+    const timelineInterval = setInterval(fetchTimelineEvents, POLL_INTERVAL_TIMELINE);
     const rankingsInterval = setInterval(fetchRankings, POLL_INTERVAL_RANKINGS);
-    const configInterval = setInterval(fetchDashboardConfig, POLL_INTERVAL_CONFIG);
 
     return () => {
       clearInterval(timelineInterval);
       clearInterval(rankingsInterval);
-      clearInterval(configInterval);
     };
-  }, [fetchTimeline, fetchRankings, fetchDashboardConfig]);
+  }, [fetchTimelineEvents, fetchRankings]);
 
+  // Event Rotation Logic for Right Panel
   useEffect(() => {
-    if (sponsors.length === 0) return;
-    const sponsorInterval = setInterval(() => {
-      setCurrentSponsorIndex((prev) => (prev + 1) % sponsors.length);
-    }, SPONSOR_ROTATE_INTERVAL);
-    return () => clearInterval(sponsorInterval);
-  }, [sponsors.length]);
+    if (timelineEvents.length === 0) return;
+    const rotateInterval = setInterval(() => {
+      setCurrentEventIndex((prev) => (prev + 1) % timelineEvents.length);
+    }, EVENT_ROTATE_INTERVAL);
+    return () => clearInterval(rotateInterval);
+  }, [timelineEvents.length]);
 
+  // Countdown Logic (Restored)
   useEffect(() => {
     const updateCountdown = () => {
-      if (!timeline.current_phase?.end_time) return;
+      if (!phaseData.current_phase?.end_time) return;
 
-      const now = Date.now() - serverTimeOffsetRef.current;
-      const diff = timeline.current_phase.end_time - now;
+      const now = Date.now(); // Using local time since we are mocking phase data
+      const diff = phaseData.current_phase.end_time - now;
       const timeLeft = Math.max(0, diff);
 
       const hours = Math.floor(timeLeft / 3600000);
@@ -194,8 +161,8 @@ const DashboardLivePage = () => {
 
       setIsCritical(timeLeft > 0 && timeLeft <= 5 * 60 * 1000);
 
-      const total = timeline.current_phase.end_time - timeline.current_phase.start_time;
-      const elapsed = now - timeline.current_phase.start_time;
+      const total = phaseData.current_phase.end_time - phaseData.current_phase.start_time;
+      const elapsed = now - phaseData.current_phase.start_time;
       let prog = 0;
       if (total > 0) {
         prog = Math.min(Math.max((elapsed / total) * 100, 0), 100);
@@ -207,27 +174,32 @@ const DashboardLivePage = () => {
     updateCountdown();
     const interval = setInterval(updateCountdown, 1000);
     return () => clearInterval(interval);
-  }, [timeline]);
+  }, [phaseData]);
 
-  const getTrendIcon = (trend: string) => {
-    if (trend === "up") return "▲";
-    if (trend === "down") return "▼";
-    return "─";
+  const cleanUrl = (url?: string) => {
+    if (!url) return "";
+    return url.replace(/[`\s]/g, "");
   };
 
-  const getTrendClass = (trend: string) => {
-    if (trend === "up") return "text-green-500";
-    if (trend === "down") return "text-red-500";
-    return "text-gray-500";
+  const formatTime = (timeStr: string) => {
+    const date = new Date(timeStr);
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
-  const currentSponsor = sponsors[currentSponsorIndex];
+  const currentEvent = timelineEvents[currentEventIndex];
+  // For events, we might not have an image URL in the standard fields unless we extend the interface or fetch it.
+  // Assuming 'advertisement' type might map to an ad image if we had the ad data.
+  // For now, we will use a placeholder or type-based icon for the "image" slot in the right panel.
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#050505] text-white font-sans">
-      {/* Left Panel */}
-      <div
-        className={`relative flex flex-col border-r border-cyan-500/20 transition-all duration-500 ${
+    <div className="flex h-screen w-full flex-col bg-[#050505] text-gray-100 selection:bg-cyan-500/30 overflow-hidden font-sans">
+      {/* 顶部广告栏 - 已移除 */}
+
+
+      <div className="flex flex-1 w-full overflow-hidden">
+        {/* Left Panel - Rankings */}
+        <div 
+          className={`relative flex flex-col border-r border-gray-800 bg-gray-900/30 transition-all duration-500 ease-in-out ${
           isLeftCollapsed ? "w-[60px] px-2" : "w-1/4 px-6"
         } py-6`}
       >
@@ -242,13 +214,13 @@ const DashboardLivePage = () => {
             <p className="text-xl font-bold">🏆 赛博大亨榜</p>
             <p className="text-sm text-gray-500">BK 总资产</p>
           </div>
-          <div className="flex-1 space-y-2 overflow-auto">
+          <div className="flex-1 space-y-2 overflow-auto scrollbar-thin scrollbar-thumb-gray-800">
             {wealthRanking.length === 0 ? (
               <div className="text-center text-gray-500 py-8">暂无数据</div>
             ) : (
               wealthRanking.map((item, idx) => (
                 <div
-                  key={item.name}
+                  key={item.user_id}
                   className={`flex items-center gap-3 rounded-lg p-3 ${
                     idx === 0 ? "border border-yellow-500/30 bg-yellow-500/10" : idx < 3 ? "border border-cyan-500/20 bg-cyan-500/5" : "bg-gray-900/50"
                   }`}
@@ -260,14 +232,13 @@ const DashboardLivePage = () => {
                   >
                     {idx + 1}
                   </div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base">
-                    {item.name.charAt(0)}
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base overflow-hidden">
+                    {item.avatar ? <img src={cleanUrl(item.avatar)} alt={item.username} className="w-full h-full object-cover" /> : item.username.charAt(0)}
                   </div>
-                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.name}</div>
+                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.username}</div>
                   <div className={`font-mono font-bold ${idx === 0 ? "text-yellow-500" : "text-cyan-400"}`}>
-                    {item.value.toLocaleString()}
+                    {item.score.toLocaleString()}
                   </div>
-                  <span className={`text-xs ${getTrendClass(item.trend)}`}>{getTrendIcon(item.trend)}</span>
                 </div>
               ))
             )}
@@ -279,13 +250,13 @@ const DashboardLivePage = () => {
             <p className="text-xl font-bold">📈 独具慧眼榜</p>
             <p className="text-sm text-gray-500">投资回报率</p>
           </div>
-          <div className="flex-1 space-y-2 overflow-auto">
+          <div className="flex-1 space-y-2 overflow-auto scrollbar-thin scrollbar-thumb-gray-800">
             {investmentRanking.length === 0 ? (
               <div className="text-center text-gray-500 py-8">暂无数据</div>
             ) : (
               investmentRanking.map((item, idx) => (
                 <div
-                  key={item.name}
+                  key={item.user_id}
                   className={`flex items-center gap-3 rounded-lg p-3 ${
                     idx === 0 ? "border border-yellow-500/30 bg-yellow-500/10" : idx < 3 ? "border border-cyan-500/20 bg-cyan-500/5" : "bg-gray-900/50"
                   }`}
@@ -297,14 +268,13 @@ const DashboardLivePage = () => {
                   >
                     {idx + 1}
                   </div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base">
-                    {item.name.charAt(0)}
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base overflow-hidden">
+                     {item.avatar ? <img src={cleanUrl(item.avatar)} alt={item.username} className="w-full h-full object-cover" /> : item.username.charAt(0)}
                   </div>
-                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.name}</div>
+                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.username}</div>
                   <div className={`font-mono font-bold ${idx === 0 ? "text-yellow-500" : "text-cyan-400"}`}>
-                    +{item.value}%
+                    {item.score}%
                   </div>
-                  <span className={`text-xs ${getTrendClass(item.trend)}`}>{getTrendIcon(item.trend)}</span>
                 </div>
               ))
             )}
@@ -312,7 +282,7 @@ const DashboardLivePage = () => {
         </div>
       </div>
 
-      {/* Center Panel */}
+      {/* Center Panel - Phase & Countdown (Restored) */}
       <div className="relative flex flex-1 flex-col items-center justify-center px-8 pt-32">
         <div className="absolute left-1/2 top-8 -translate-x-1/2 text-center">
           <h1
@@ -331,8 +301,8 @@ const DashboardLivePage = () => {
         </div>
 
         <p className="text-sm uppercase tracking-[0.2em] text-cyan-500/60">CURRENT PHASE</p>
-        <h2 className="mt-2 text-4xl font-bold">{timeline.current_phase?.name || "Loading..."}</h2>
-        <p className="mt-3 text-lg text-gray-400">{timeline.current_phase?.description || ""}</p>
+        <h2 className="mt-2 text-4xl font-bold">{phaseData.current_phase?.name || "Loading..."}</h2>
+        <p className="mt-3 text-lg text-gray-400">{phaseData.current_phase?.description || ""}</p>
 
         <div className={`mt-8 flex items-center gap-2 font-mono ${isCritical ? "animate-pulse" : ""}`}>
           <div className="flex flex-col items-center">
@@ -376,11 +346,8 @@ const DashboardLivePage = () => {
 
         <div className="mt-12 flex items-center gap-3 rounded-full border border-cyan-500/30 bg-cyan-500/5 px-6 py-3">
           <span className="text-gray-400">Next:</span>
-          <span className="font-semibold text-cyan-400">{timeline.next_phase?.name || "TBD"}</span>
+          <span className="font-semibold text-cyan-400">{phaseData.next_phase?.name || "TBD"}</span>
         </div>
-
-        {/* Red Packet Widget */}
-        <RedPacketWidget />
 
         <div className="absolute bottom-8 left-8">
           <Button variant="secondary" asChild>
@@ -389,7 +356,7 @@ const DashboardLivePage = () => {
         </div>
       </div>
 
-      {/* Right Panel */}
+      {/* Right Panel - Live Events (Rotating) */}
       <div
         className={`relative flex flex-col border-l border-cyan-500/20 transition-all duration-500 ${
           isRightCollapsed ? "w-[60px] px-2" : "w-1/4 px-6"
@@ -403,31 +370,53 @@ const DashboardLivePage = () => {
         </button>
         <div className={`flex flex-1 flex-col transition-opacity ${isRightCollapsed ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
           <div className="mb-4">
-            <p className="text-xl font-bold">🤝 合作伙伴</p>
-            <p className="text-sm text-gray-500">感谢以下赞助商的大力支持</p>
+            <p className="text-xl font-bold">📢 实时动态</p>
+            <p className="text-sm text-gray-500">最新项目与广告发布</p>
           </div>
 
           <div className="flex flex-1 flex-col items-center justify-center">
-            {sponsors.length === 0 ? (
+            {timelineEvents.length === 0 ? (
               <div className="flex min-h-[400px] w-full max-w-[280px] items-center justify-center rounded-xl border border-cyan-500/20 bg-gray-900/50 p-6">
-                <p className="text-gray-500">暂无赞助商信息</p>
+                <p className="text-gray-500">暂无动态信息</p>
               </div>
             ) : (
               <>
-                <div className="flex min-h-[400px] w-full max-w-[280px] items-center justify-center rounded-xl border border-cyan-500/20 bg-gray-900/50 p-6 shadow-[0_0_15px_rgba(0,240,255,0.3),inset_0_0_15px_rgba(0,240,255,0.1)]">
-                  {currentSponsor?.logo ? (
-                    <img src={currentSponsor.logo} alt={currentSponsor.name} className="max-h-full max-w-full object-contain" />
-                  ) : (
-                    <span className="text-6xl text-cyan-400">{currentSponsor?.name.charAt(0) || "?"}</span>
-                  )}
+                <div className="flex min-h-[400px] w-full max-w-[280px] items-center justify-center rounded-xl border border-cyan-500/20 bg-gray-900/50 p-6 shadow-[0_0_15px_rgba(0,240,255,0.3),inset_0_0_15px_rgba(0,240,255,0.1)] relative overflow-hidden">
+                   {/* Event Display */}
+                   <div className="absolute top-4 right-4">
+                      <span className={`text-xs px-2 py-1 rounded-full border ${
+                        currentEvent?.type === 'advertisement' 
+                        ? 'border-yellow-500/50 text-yellow-500 bg-yellow-500/10' 
+                        : 'border-cyan-500/50 text-cyan-400 bg-cyan-500/10'
+                      }`}>
+                        {currentEvent?.type === 'advertisement' ? 'AD' : 'PROJECT'}
+                      </span>
+                   </div>
+                   
+                   <div className="flex flex-col items-center text-center">
+                      <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-6 text-4xl border-2 ${
+                          currentEvent?.type === 'advertisement' ? 'border-yellow-500 text-yellow-500' : 'border-cyan-400 text-cyan-400'
+                      }`}>
+                        {currentEvent?.type === 'advertisement' ? '📢' : '🚀'}
+                      </div>
+                      <h3 className="text-xl font-bold text-white mb-2 break-words max-w-full">
+                        {currentEvent?.title}
+                      </h3>
+                      <p className="text-sm text-gray-400 font-mono mb-4">
+                        {currentEvent ? formatTime(currentEvent.time) : ''}
+                      </p>
+                      <div className="text-xs text-gray-500">
+                        User ID: {currentEvent?.user_id}
+                      </div>
+                   </div>
                 </div>
-                <p className="mt-4 text-center font-semibold text-cyan-400">{currentSponsor?.name}</p>
-                <div className="mt-4 flex gap-2">
-                  {sponsors.map((_, idx) => (
+                
+                <div className="mt-4 flex gap-2 overflow-x-auto max-w-full pb-2 scrollbar-hide justify-center">
+                  {timelineEvents.map((_, idx) => (
                     <button
                       key={idx}
-                      onClick={() => setCurrentSponsorIndex(idx)}
-                      className={`h-2 rounded-full transition-all ${idx === currentSponsorIndex ? "w-6 bg-cyan-400" : "w-2 bg-gray-600"}`}
+                      onClick={() => setCurrentEventIndex(idx)}
+                      className={`h-2 rounded-full transition-all flex-shrink-0 ${idx === currentEventIndex ? "w-6 bg-cyan-400" : "w-2 bg-gray-600"}`}
                     />
                   ))}
                 </div>
@@ -436,32 +425,21 @@ const DashboardLivePage = () => {
           </div>
 
           <div className="mt-auto border-t border-cyan-500/20 pt-4">
-            <p className="mb-3 text-center text-xs uppercase tracking-[0.1em] text-gray-500">当前赞助商</p>
+            <p className="mb-3 text-center text-xs uppercase tracking-[0.1em] text-gray-500">最新动态</p>
             <div className="flex items-center gap-3 rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-3">
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-md border border-cyan-500/20 bg-gray-900/50">
-                {currentSponsor?.logo ? (
-                  <img src={currentSponsor.logo} alt={currentSponsor.name} className="max-h-full max-w-full object-contain" />
-                ) : (
-                  <span className="text-lg text-cyan-400">{currentSponsor?.name.charAt(0) || "?"}</span>
-                )}
+                <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-md border border-cyan-500/20 bg-gray-900/50 text-xl`}>
+                  {currentEvent?.type === 'advertisement' ? '📢' : '🚀'}
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-semibold truncate">{currentEvent?.title}</p>
+                  <p className="text-xs text-gray-500">{currentEvent ? formatTime(currentEvent.time) : ''}</p>
+                </div>
               </div>
-              <div className="flex-1">
-                <p className="text-sm font-semibold">{currentSponsor?.name}</p>
-                <span
-                  className={`mt-1 inline-block rounded px-2 py-0.5 text-xs font-semibold uppercase ${
-                    currentSponsor?.tier === "gold"
-                      ? "bg-yellow-500/20 text-yellow-500"
-                      : currentSponsor?.tier === "silver"
-                      ? "bg-gray-400/20 text-gray-300"
-                      : "bg-orange-700/20 text-orange-400"
-                  }`}
-                >
-                  {currentSponsor?.tier}
-                </span>
-              </div>
-            </div>
           </div>
         </div>
+      </div>
+
+
       </div>
 
       {/* Offline Indicator */}
