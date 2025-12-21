@@ -1,0 +1,618 @@
+/* ==================== Breaker Page Styles ==================== */
+
+/* 基础色盘 */
+.breaker-page {
+  --bg-main: #000000;
+  --bg-card: #111111;
+  --border-color: #333333;
+  --text-primary: #FFFFFF;
+  --text-secondary: #888888;
+
+  /* 功能色 */
+  --accent-blue: #0070F3;
+  --accent-amber: #F5A623;
+  --accent-purple: #7928CA;
+  --accent-error: #FF4500;
+
+  /* 尺寸 */
+  --radius-md: 8px;
+}
+
+.breaker-page {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  background-image:
+    linear-gradient(var(--border-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+  background-size: 40px 40px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  letter-spacing: -0.02em;
+  position: relative;
+}
+
+/* 晕影遮罩 */
+.breaker-page::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at center, transparent 0%, #000 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.breaker-page>* {
+  position: relative;
+  z-index: 1;
+}
+
+.breaker-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-amber {
+  color: var(--accent-amber);
+}
+
+/* ---------------- Header ---------------- */
+.breaker-header {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  flex-shrink: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+}
+
+/* 返回控制台按钮 - 黑白简约风格 */
+.back-to-console-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #888;
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid #333;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+/* 悬浮效果 */
+.back-to-console-btn:hover {
+  color: #fff;
+  border-color: #666;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* 图标样式 */
+.back-icon {
+  transition: transform 0.2s ease;
+  color: inherit;
+}
+
+.back-to-console-btn:hover .back-icon {
+  transform: translateX(-2px);
+}
+
+/* 文字样式 */
+.back-text {
+  letter-spacing: 0.01em;
+}
+
+/* 按下效果 */
+.back-to-console-btn:active {
+  transform: scale(0.98);
+}
+
+/* 移除发光效果 */
+.btn-glow {
+  display: none;
+}
+
+.header-right {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 1px solid #333;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #10B981;
+  box-shadow: 0 0 6px #10B981;
+  animation: pulse 2s infinite;
+}
+
+.status-dot.evolving {
+  background-color: var(--accent-purple);
+  box-shadow: 0 0 8px var(--accent-purple);
+}
+
+.balance-display-header {
+  font-size: 0.85rem;
+  border-left: 1px solid #333;
+  padding-left: 20px;
+}
+
+.balance-label-header {
+  color: #666;
+}
+
+/* ---------------- Main Layout ---------------- */
+.breaker-main {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  max-height: calc(100vh - 144px);
+  height: auto;
+  min-height: 600px;
+  overflow: hidden;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .breaker-main {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+    height: auto;
+  }
+
+  .breaker-sidebar {
+    height: auto !important;
+  }
+
+  .terminal-window {
+    height: 600px !important;
+  }
+}
+
+/* ---------------- Sidebar Components ---------------- */
+.breaker-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.breaker-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.breaker-sidebar::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 2px;
+}
+
+.spotlight-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+  padding: 16px;
+}
+
+.spotlight-card:hover {
+  border-color: #555;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.06), transparent 40%);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.card-header-text {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #666;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header-count {
+  font-size: 0.6rem;
+  color: var(--accent-blue);
+}
+
+/* --- 1. Leaderboard Styles --- */
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.leaderboard-table td {
+  padding: 8px 0;
+  border-bottom: 1px solid #222;
+}
+
+.rank-1 {
+  color: var(--accent-amber);
+  font-weight: bold;
+}
+
+.rank-idx {
+  font-family: 'JetBrains Mono', monospace;
+  color: #444;
+  margin-right: 8px;
+}
+
+/* --- 2. Loot/Codes Styles --- */
+.loot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.loot-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border: 1px dashed #333;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.loot-item:hover {
+  border-color: var(--accent-blue);
+}
+
+.loot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.loot-name {
+  font-size: 0.75rem;
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+
+.loot-source {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+}
+
+.code-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: #fff;
+  background: #222;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.3s ease;
+  filter: blur(4px);
+}
+
+.loot-item:hover .code-display {
+  filter: blur(0);
+  background: var(--accent-blue);
+}
+
+.copy-hint {
+  position: absolute;
+  right: 10px;
+  top: -20px;
+  font-size: 0.7rem;
+  color: var(--accent-blue);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.loot-item:hover .copy-hint {
+  opacity: 1;
+  top: -18px;
+}
+
+/* --- 3. History List Styles --- */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border: 1px solid transparent;
+}
+
+.history-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: #333;
+}
+
+.history-item.faded {
+  opacity: 0.5;
+}
+
+.history-meta {
+  font-size: 0.7rem;
+  color: #555;
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.history-snippet {
+  font-size: 0.8rem;
+  color: #ccc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------------- Terminal ---------------- */
+.terminal-window {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: rgba(17, 17, 17, 0.6);
+  backdrop-filter: blur(20px);
+}
+
+.terminal-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  align-items: center;
+}
+
+.terminal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #333;
+}
+
+.terminal-dot.red {
+  background: #FF5F56;
+}
+
+.terminal-dot.yellow {
+  background: #FFBD2E;
+}
+
+.terminal-dot.green {
+  background: #27C93F;
+}
+
+.terminal-title {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: #555;
+}
+
+.terminal-body {
+  flex: 1;
+  padding: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  overflow-y: auto;
+  color: #ddd;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.terminal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.terminal-body::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 3px;
+}
+
+.msg-ai {
+  color: var(--accent-blue);
+  border-left: 2px solid var(--accent-blue);
+  padding-left: 12px;
+  line-height: 1.6;
+  max-width: 90%;
+}
+
+.msg-user {
+  color: var(--text-primary);
+  text-align: right;
+  border-right: 2px solid #555;
+  padding-right: 12px;
+  opacity: 0.8;
+  align-self: flex-end;
+  max-width: 90%;
+}
+
+.terminal-input-area {
+  border-top: 1px solid var(--border-color);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.prompt-symbol {
+  color: var(--accent-blue);
+  font-weight: bold;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* 提高优先级以覆盖全局/Tailwind 样式 */
+.breaker-page .terminal-input-area .terminal-input {
+  flex: 1;
+  background-color: transparent !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95rem;
+  outline: none !important;
+  caret-color: var(--accent-blue);
+  /* 确保文本阴影或无背景干扰 */
+  text-shadow: 0 0 5px rgba(0, 112, 243, 0.3);
+}
+
+.terminal-input::placeholder {
+  color: #444;
+}
+
+.btn-submit {
+  background: #fff;
+  color: #000;
+  border: 1px solid #ddd;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.btn-submit:hover {
+  background: #e5e5e5;
+  border-color: #ccc;
+}
+
+/* ---------------- Animations ---------------- */
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.glitch-text {
+  position: relative;
+}
+
+.glitch-text:hover::before {
+  content: attr(data-text);
+  position: absolute;
+  left: 2px;
+  text-shadow: -1px 0 var(--accent-error);
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-main);
+  clip-path: inset(20% 0 80% 0);
+}
+
+/* Toast 消息提示框 */
+.breaker-toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  color: #000;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 1000;
+}
+
+.breaker-toast.show {
+  opacity: 1;
+}
+
+/* Flex grows */
+.flex-grow {
+  flex: 1;
+  min-height: 200px;
+}

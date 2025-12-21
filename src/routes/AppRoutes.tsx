@@ -19,6 +19,7 @@ import DashboardLivePage from "../pages/DashboardLivePage";
 import TarotPage from "../pages/TarotPage";
 import WalletPage from "../pages/WalletPage";
 import TeamPage from "../pages/TeamPage";
+import BreakerPage from "../pages/BreakerPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 import AdminRoute from "../components/auth/AdminRoute";
@@ -62,6 +63,9 @@ const AppRoutes = () => {
 
       {/* 团队管理页面 - 独立全屏展示，登录用户可访问 */}
       <Route path="/team" element={<ProtectedRoute><TeamPage /></ProtectedRoute>} />
+
+      {/* Breaker 挑战页面 - 登录用户可访问 */}
+      <Route path="/breaker" element={<ProtectedRoute><BreakerPage /></ProtectedRoute>} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
