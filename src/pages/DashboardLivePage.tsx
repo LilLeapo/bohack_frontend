@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import apiClient from "../lib/api/client";
 import { adService } from "../lib/api/adService";
+import { getSmartRankings, type RankingItem } from "../lib/api/rankingService";
 import { Advertisement } from "../types/ad";
 import { RedPacketWidget } from "../components/dashboard/RedPacketWidget";
 import Button from "../components/ui/Button";
@@ -28,13 +29,6 @@ interface TimelineEvent {
   time: string;
   user_id: number;
   imageUrl?: string; 
-}
-
-interface RankItem {
-  user_id: number;
-  username: string;
-  score: number;
-  avatar: string;
 }
 
 // URL 校验与安全处理
@@ -77,8 +71,8 @@ const MOCK_PHASE_DATA: PhaseData = {
 const DashboardLivePage = () => {
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
   const [currentEventIndex, setCurrentEventIndex] = useState(0);
-  const [wealthRanking, setWealthRanking] = useState<RankItem[]>([]);
-  const [investmentRanking, setInvestmentRanking] = useState<RankItem[]>([]);
+  const [wealthRanking, setWealthRanking] = useState<RankingItem[]>([]);
+  const [investmentRanking, setInvestmentRanking] = useState<RankingItem[]>([]);
   
   // Phase & Countdown State
   const [phaseData] = useState<PhaseData>(MOCK_PHASE_DATA);
@@ -108,35 +102,25 @@ const DashboardLivePage = () => {
 
   const fetchRankings = useCallback(async () => {
     try {
-      const [wealthRes, investmentRes] = await Promise.all([
-        apiClient.get<unknown, { code: number; data: { list: RankItem[] }; message?: string }>("/public/rankings?type=wealth&limit=20"),
-        apiClient.get<unknown, { code: number; data: { list: RankItem[] }; message?: string }>("/public/rankings?type=investment&limit=20")
+      // 使用智能排行榜服务（优先新接口，失败回退旧接口）
+      const [wealthList, investmentList] = await Promise.all([
+        getSmartRankings('wealth', 20),
+        getSmartRankings('investment', 20)
       ]);
       
-      if (wealthRes.code === 0 && wealthRes.data) {
-        // 数据校验：确保排行榜数据有效
-        const validList = (wealthRes.data.list || []).filter(
-          (item) => item && typeof item.user_id === "number" && typeof item.score === "number"
-        );
-        setWealthRanking(validList);
+      if (wealthList.length > 0) {
+        setWealthRanking(wealthList);
         setIsOffline(false);
-      } else {
-        console.warn("[DashboardLivePage] 财富排行榜接口返回异常:", wealthRes.code, wealthRes.message);
       }
       
-      if (investmentRes.code === 0 && investmentRes.data) {
-        const validList = (investmentRes.data.list || []).filter(
-          (item) => item && typeof item.user_id === "number" && typeof item.score === "number"
-        );
-        setInvestmentRanking(validList);
+      if (investmentList.length > 0) {
+        setInvestmentRanking(investmentList);
         setIsOffline(false);
-      } else {
-        console.warn("[DashboardLivePage] 投资排行榜接口返回异常:", investmentRes.code, investmentRes.message);
       }
     } catch (error) {
       console.error("[DashboardLivePage] 获取排行榜失败:", error);
       if (error && typeof error === 'object' && 'response' in error) {
-        console.error("详细错误:", (error as any).response);
+        console.error("详细错误:", (error as { response: unknown }).response);
       }
     }
   }, []);
@@ -265,7 +249,7 @@ const DashboardLivePage = () => {
             ) : (
               wealthRanking.map((item, idx) => (
                 <div
-                  key={item.user_id}
+                  key={`wealth-${item.rank}-${idx}`}
                   className={`flex items-center gap-3 rounded-lg p-3 ${
                     idx === 0 ? "border border-yellow-500/30 bg-yellow-500/10" : idx < 3 ? "border border-cyan-500/20 bg-cyan-500/5" : "bg-gray-900/50"
                   }`}
@@ -275,14 +259,14 @@ const DashboardLivePage = () => {
                       idx === 0 ? "bg-yellow-500 text-black" : idx < 3 ? "bg-cyan-500/20 text-cyan-400" : "bg-gray-800 text-gray-400"
                     }`}
                   >
-                    {idx + 1}
+                    {item.rank || idx + 1}
                   </div>
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base overflow-hidden">
-                    {item.avatar ? <img src={cleanUrl(item.avatar)} alt={item.username} className="w-full h-full object-cover" /> : item.username.charAt(0)}
+                    {item.avatar ? <img src={cleanUrl(item.avatar)} alt={item.name} className="w-full h-full object-cover" /> : item.name.charAt(0)}
                   </div>
-                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.username}</div>
+                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.name}</div>
                   <div className={`font-mono font-bold ${idx === 0 ? "text-yellow-500" : "text-cyan-400"}`}>
-                    {item.score.toLocaleString()}
+                    {item.value.toLocaleString()}
                   </div>
                 </div>
               ))
@@ -301,7 +285,7 @@ const DashboardLivePage = () => {
             ) : (
               investmentRanking.map((item, idx) => (
                 <div
-                  key={item.user_id}
+                  key={`investment-${item.rank}-${idx}`}
                   className={`flex items-center gap-3 rounded-lg p-3 ${
                     idx === 0 ? "border border-yellow-500/30 bg-yellow-500/10" : idx < 3 ? "border border-cyan-500/20 bg-cyan-500/5" : "bg-gray-900/50"
                   }`}
@@ -311,14 +295,14 @@ const DashboardLivePage = () => {
                       idx === 0 ? "bg-yellow-500 text-black" : idx < 3 ? "bg-cyan-500/20 text-cyan-400" : "bg-gray-800 text-gray-400"
                     }`}
                   >
-                    {idx + 1}
+                    {item.rank || idx + 1}
                   </div>
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base overflow-hidden">
-                     {item.avatar ? <img src={cleanUrl(item.avatar)} alt={item.username} className="w-full h-full object-cover" /> : item.username.charAt(0)}
+                     {item.avatar ? <img src={cleanUrl(item.avatar)} alt={item.name} className="w-full h-full object-cover" /> : item.name.charAt(0)}
                   </div>
-                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.username}</div>
+                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.name}</div>
                   <div className={`font-mono font-bold ${idx === 0 ? "text-yellow-500" : "text-cyan-400"}`}>
-                    {item.score}%
+                    {item.value}%
                   </div>
                 </div>
               ))
