@@ -27,7 +27,6 @@ interface TimelineEvent {
   title: string;
   time: string;
   user_id: number;
-  // Optional fields for display if backend provides them or we map them
   imageUrl?: string; 
 }
 
@@ -37,6 +36,22 @@ interface RankItem {
   score: number;
   avatar: string;
 }
+
+// URL 校验与安全处理
+const isValidUrl = (url: string | undefined | null): boolean => {
+  if (!url || typeof url !== "string" || url.trim() === "") return false;
+  try {
+    const parsed = new URL(url);
+    return ["http:", "https:"].includes(parsed.protocol);
+  } catch {
+    return false;
+  }
+};
+
+// 安全获取图片URL（兜底处理）
+const getSafeImageUrl = (url: string | undefined | null, fallback: string = ""): string => {
+  return isValidUrl(url) ? url! : fallback;
+};
 
 const POLL_INTERVAL_TIMELINE = 5000;
 const POLL_INTERVAL_RANKINGS = 10000;
@@ -77,10 +92,13 @@ const DashboardLivePage = () => {
 
   const fetchTimelineEvents = useCallback(async () => {
     try {
-      const response = await apiClient.get<unknown, { code: number; data: TimelineEvent[] }>("/public/timeline/current");
-      if (response.code === 0) {
+      const response = await apiClient.get<unknown, { code: number; data: TimelineEvent[]; message?: string }>("/public/timeline/current");
+      if (response.code === 0 && response.data) {
         setTimelineEvents(response.data || []);
         setIsOffline(false);
+      } else {
+        console.warn("[DashboardLivePage] 时间轴接口返回异常:", response.code, response.message);
+        setIsOffline(true);
       }
     } catch (error) {
       console.error("[DashboardLivePage] 获取时间轴动态失败:", error);
@@ -91,16 +109,29 @@ const DashboardLivePage = () => {
   const fetchRankings = useCallback(async () => {
     try {
       const [wealthRes, investmentRes] = await Promise.all([
-        apiClient.get<unknown, { code: number; data: { list: RankItem[] } }>("/public/rankings?type=wealth&limit=20"),
-        apiClient.get<unknown, { code: number; data: { list: RankItem[] } }>("/public/rankings?type=investment&limit=20")
+        apiClient.get<unknown, { code: number; data: { list: RankItem[] }; message?: string }>("/public/rankings?type=wealth&limit=20"),
+        apiClient.get<unknown, { code: number; data: { list: RankItem[] }; message?: string }>("/public/rankings?type=investment&limit=20")
       ]);
+      
       if (wealthRes.code === 0 && wealthRes.data) {
-        setWealthRanking(wealthRes.data.list || []);
+        // 数据校验：确保排行榜数据有效
+        const validList = (wealthRes.data.list || []).filter(
+          (item) => item && typeof item.user_id === "number" && typeof item.score === "number"
+        );
+        setWealthRanking(validList);
         setIsOffline(false);
+      } else {
+        console.warn("[DashboardLivePage] 财富排行榜接口返回异常:", wealthRes.code, wealthRes.message);
       }
+      
       if (investmentRes.code === 0 && investmentRes.data) {
-        setInvestmentRanking(investmentRes.data.list || []);
+        const validList = (investmentRes.data.list || []).filter(
+          (item) => item && typeof item.user_id === "number" && typeof item.score === "number"
+        );
+        setInvestmentRanking(validList);
         setIsOffline(false);
+      } else {
+        console.warn("[DashboardLivePage] 投资排行榜接口返回异常:", investmentRes.code, investmentRes.message);
       }
     } catch (error) {
       console.error("[DashboardLivePage] 获取排行榜失败:", error);
@@ -116,8 +147,13 @@ const DashboardLivePage = () => {
   const fetchAds = useCallback(async () => {
     try {
       const response = await adService.getCurrentAds();
-      if (response.code === 0) {
-        setAds(response.data || []);
+      if (response.code === 0 && response.data) {
+        // 使用安全的URL处理
+        const validAds = (response.data || []).map((ad) => ({
+          ...ad,
+          imageUrl: getSafeImageUrl(ad.imageUrl, "")
+        }));
+        setAds(validAds);
       }
     } catch (error) {
       console.error("[DashboardLivePage] 获取广告失败:", error);
@@ -199,9 +235,6 @@ const DashboardLivePage = () => {
   };
 
   const currentEvent = timelineEvents[currentEventIndex];
-  // For events, we might not have an image URL in the standard fields unless we extend the interface or fetch it.
-  // Assuming 'advertisement' type might map to an ad image if we had the ad data.
-  // For now, we will use a placeholder or type-based icon for the "image" slot in the right panel.
 
   return (
     <div className="flex h-screen w-full flex-col bg-[#050505] text-gray-100 selection:bg-cyan-500/30 overflow-hidden font-sans">
@@ -371,7 +404,7 @@ const DashboardLivePage = () => {
         </div>
       </div>
 
-      {/* Right Panel - Active Sponsors (Rotating) */}
+      {/* Right Panel - Active Ads (Rotating) */}
       <div
         className={`relative flex flex-col border-l border-cyan-500/20 transition-all duration-500 ${
           isRightCollapsed ? "w-[60px] px-2" : "w-1/4 px-6"

@@ -28,6 +28,7 @@ export interface TarotCardConfig {
 // 抽卡请求
 export interface TarotDrawRequest {
   cost?: number;
+  requestId?: string; // 幂等性请求ID，防止重复扣费
 }
 
 // 抽卡响应

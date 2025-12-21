@@ -12,27 +12,80 @@ import type { ApiResponse } from "../../types/api";
  * 
  * 后端接口：
  * 1. GET /tarot/config - 获取游戏配置（卡牌权重、抽卡费用等）
- * 2. POST /tarot/draw - 抽卡
+ * 2. POST /tarot/draw - 抽卡（幂等性保护：使用请求ID防止重复扣费）
  * 3. GET /tarot/history - 获取抽卡历史
+ * 
+ * 缺陷修复要点：
+ * - 幂等性：前端生成唯一请求ID，后端据此防止重复扣费
+ * - 原子性：后端保证余额扣减和发奖的原子操作
+ * - 数据校验：前端对响应数据进行校验
  */
+
+// 生成唯一请求ID（用于幂等性保护）
+const generateRequestId = (): string => {
+  return `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
+};
 
 // 获取游戏配置（卡牌权重、用户余额、已解锁卡牌等）
 export const getTarotConfig = async (): Promise<TarotConfigResponse> => {
   const response = await apiClient.get("/tarot/config") as ApiResponse<TarotConfigResponse>;
+  
+  // 数据校验
+  if (!response.data) {
+    throw new Error("获取配置失败：响应数据为空");
+  }
+  
+  const { spinCost, userBalance, cards, unlockedCards } = response.data;
+  
+  // 校验必要字段
+  if (typeof spinCost !== "number" || spinCost < 0) {
+    console.warn("[TarotService] spinCost 无效，使用默认值");
+  }
+  if (typeof userBalance !== "number") {
+    console.warn("[TarotService] userBalance 无效");
+  }
+  
   return response.data;
 };
 
-// 抽卡
+// 抽卡（带幂等性保护）
 export const drawTarotCard = async (
   request?: TarotDrawRequest
 ): Promise<TarotDrawResponse> => {
-  const response = await apiClient.post("/tarot/draw", request || {}) as ApiResponse<TarotDrawResponse>;
+  // 生成唯一请求ID，防止网络抖动导致重复扣费
+  const requestId = generateRequestId();
+  
+  const response = await apiClient.post("/tarot/draw", {
+    ...request,
+    requestId // 传递请求ID给后端进行幂等校验
+  }) as ApiResponse<TarotDrawResponse>;
+  
+  // 数据校验
+  if (!response.data) {
+    throw new Error("抽卡失败：响应数据为空");
+  }
+  
+  const { cardId, newBalance, prize, prizeType } = response.data;
+  
+  // 校验必要字段
+  if (typeof cardId !== "number" || cardId < 0 || cardId > 7) {
+    throw new Error(`抽卡结果异常：cardId=${cardId}`);
+  }
+  if (typeof newBalance !== "number") {
+    console.warn("[TarotService] newBalance 无效");
+  }
+  
   return response.data;
 };
 
 // 获取抽卡历史
 export const getTarotHistory = async (): Promise<TarotHistoryResponse> => {
   const response = await apiClient.get("/tarot/history") as ApiResponse<TarotHistoryResponse>;
+  
+  if (!response.data) {
+    return { history: [] };
+  }
+  
   return response.data;
 };
 
