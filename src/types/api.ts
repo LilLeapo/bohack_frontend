@@ -188,3 +188,80 @@ export interface RegistrationNote {
     question3?: string;
   };
 }
+
+// Breaker API types
+export interface BreakerConfig {
+  game_enabled: boolean;
+  max_sessions_per_user: number;
+}
+
+export interface BreakerSession {
+  session_id: string;
+  user_id?: number;
+  current_score: number;
+  current_bk_level: number;
+  status: 'active' | 'finished' | 'banned';
+  pending_redemption_level?: number;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface BreakerMessage {
+  role: 'user' | 'assistant' | 'system_event';
+  content: string;
+  score_received?: number | null;
+  created_at: string;
+}
+
+export interface RedemptionCode {
+  code: string;
+  amount: number;
+  expires_at: string;
+  is_used?: boolean;
+  is_expired?: boolean;
+  created_at?: string;
+  used_at?: string;
+}
+
+export interface BreakerChatRequest {
+  session_id: string;
+  message: string;
+}
+
+export interface BreakerChatResponse {
+  session_id: string;
+  response: string;
+  current_score: number;
+  current_bk_level: number;
+  score_received: number;
+  redemption_code?: RedemptionCode | null;
+  is_blocked: boolean;
+  session_finished?: boolean;
+}
+
+export interface CreateSessionResponse {
+  session_id: string;
+  user_id: number;
+  current_score: number;
+  current_bk_level: number;
+  status: string;
+  created_at: string;
+}
+
+export interface SessionListResponse {
+  sessions: BreakerSession[];
+  page: number;
+  size: number;
+}
+
+export interface SessionHistoryResponse {
+  session_id: string;
+  current_score: number;
+  current_bk_level: number;
+  status: string;
+  messages: BreakerMessage[];
+}
+
+export interface CodesListResponse {
+  codes: RedemptionCode[];
+}

@@ -616,3 +616,349 @@
   flex: 1;
   min-height: 200px;
 }
+
+/* ---------------- Loading & Error States ---------------- */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-main);
+  z-index: 1000;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #333;
+  border-top-color: var(--accent-blue);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-overlay p {
+  margin-top: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent-blue);
+  letter-spacing: 0.2em;
+}
+
+.error-container {
+  text-align: center;
+  padding: 40px;
+  max-width: 600px;
+  margin: 200px auto;
+}
+
+.error-container h2 {
+  color: var(--accent-error);
+  margin-bottom: 20px;
+}
+
+.error-container button {
+  background: #fff;
+  color: #000;
+  border: none;
+  padding: 10px 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.error-container button:hover {
+  background: #e5e5e5;
+}
+
+/* ---------------- Redemption Modal ---------------- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.redemption-modal {
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 32px;
+  max-width: 500px;
+  width: 90%;
+  position: relative;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.redemption-modal h2 {
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+  text-align: center;
+  color: var(--accent-amber);
+}
+
+.redemption-amount {
+  text-align: center;
+  font-size: 1rem;
+  color: #ccc;
+  margin-bottom: 24px;
+}
+
+.redemption-amount strong {
+  color: var(--accent-blue);
+  font-size: 1.3rem;
+}
+
+.redemption-code-display {
+  background: #000;
+  border: 2px solid var(--accent-blue);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem;
+  color: var(--accent-blue);
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+  user-select: all;
+}
+
+.redemption-expires {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 24px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.btn-copy,
+.btn-primary {
+  padding: 12px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-copy {
+  background: transparent;
+  color: #ccc;
+  border: 1px solid #444;
+}
+
+.btn-copy:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: #666;
+}
+
+.btn-primary {
+  background: var(--accent-blue);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #005ecb;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: #666;
+  font-size: 2rem;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+}
+
+.modal-close:hover {
+  color: #fff;
+}
+
+/* ---------------- Session Management UI ---------------- */
+.new-session-btn {
+  background: transparent;
+  color: var(--accent-blue);
+  border: 1px solid var(--accent-blue);
+  padding: 4px 12px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.new-session-btn:hover:not(:disabled) {
+  background: var(--accent-blue);
+  color: #000;
+}
+
+.new-session-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  border-color: #444;
+  color: #444;
+}
+
+.history-item.active {
+  background: rgba(0, 112, 243, 0.1);
+  border-color: var(--accent-blue);
+}
+
+.history-item.active .history-snippet {
+  color: var(--accent-blue);
+}
+
+.history-meta {
+  position: relative;
+  padding-right: 24px;
+}
+
+.delete-session-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #666;
+  font-size: 1.2rem;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+  padding: 0;
+  line-height: 1;
+}
+
+.delete-session-btn:hover {
+  color: var(--accent-error);
+}
+
+/* ---------------- Message Enhancements ---------------- */
+.msg-system {
+  color: var(--accent-amber);
+  border-left: 2px solid var(--accent-amber);
+  padding-left: 12px;
+  line-height: 1.6;
+  max-width: 90%;
+  font-style: italic;
+}
+
+.score-badge {
+  display: inline-block;
+  background: rgba(0, 112, 243, 0.2);
+  color: var(--accent-blue);
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.typing-indicator {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.typing-indicator::after {
+  content: '...';
+  animation: ellipsis 1.5s infinite;
+}
+
+@keyframes ellipsis {
+
+  0%,
+  20% {
+    content: '.';
+  }
+
+  40% {
+    content: '..';
+  }
+
+  60%,
+  100% {
+    content: '...';
+  }
+}
+
+/* ---------------- Input Disabled State ---------------- */
+.terminal-input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: #333;
+  color: #666;
+  border-color: #333;
+}
+
+/* ---------------- Empty State ---------------- */
+.empty-state {
+  text-align: center;
+  color: #555;
+  font-size: 0.8rem;
+  padding: 20px;
+}
