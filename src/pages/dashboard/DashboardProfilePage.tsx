@@ -2,12 +2,10 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../../lib/api/authService';
 import { registrationService } from '../../lib/api/registrationService';
-import { useAuthStore } from '../../stores/authStore';
 import type { User } from '../../types/api';
 
 const DashboardProfilePage = () => {
   const navigate = useNavigate();
-  const { user } = useAuthStore();
   const [qrHovered, setQrHovered] = useState(false);
   const [profile, setProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -238,18 +236,9 @@ const DashboardProfilePage = () => {
                   <span>扫描二维码支付</span>
                 </button>
 
-                {/* Admin Buttons - Visible to all users, but access controlled by AdminRoute */}
+                {/* Quick Actions - 展板和塔罗牌入口 */}
                 <div className="mt-4 space-y-3">
                   <div className="w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
-                  <div className="text-center">
-                    <span className={`text-[10px] font-mono uppercase tracking-widest px-2 py-1 rounded border ${
-                      user?.role === 'admin' 
-                        ? 'text-amber-400 bg-amber-500/10 border-amber-500/20' 
-                        : 'text-gray-500 bg-gray-500/10 border-gray-500/20'
-                    }`}>
-                      {user?.role === 'admin' ? '管理员权限' : '需要管理员权限'}
-                    </span>
-                  </div>
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       onClick={() => navigate('/live')}
