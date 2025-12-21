@@ -68,6 +68,7 @@ export interface User {
   phone: string | null;
   createdAt?: string;
   updatedAt?: string;
+  role: 'contestant' | 'experiencer' | 'visitor' | 'admin';
 }
 
 export interface UpdateProfileRequest {

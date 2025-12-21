@@ -1,15 +1,35 @@
+import { useState } from "react";
 import Input from "../../components/ui/Input";
 import Textarea from "../../components/ui/Textarea";
 import Button from "../../components/ui/Button";
+import BuyAdModal from "../../components/sections/BuyAdModal";
+import { Megaphone } from "lucide-react";
 
 const DashboardProjectPage = () => {
+  const [isAdModalOpen, setIsAdModalOpen] = useState(false);
+
   return (
     <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold text-text-head">项目提交</h1>
-        <p className="text-sm text-text-body">
-          提交内容将用于技术验收与决赛评审。请确保信息准确，附件可在截止前反复更新。
-        </p>
+      <BuyAdModal 
+        isOpen={isAdModalOpen} 
+        onClose={() => setIsAdModalOpen(false)} 
+      />
+      
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-semibold text-text-head">项目提交</h1>
+          <p className="text-sm text-text-body">
+            提交内容将用于技术验收与决赛评审。请确保信息准确，附件可在截止前反复更新。
+          </p>
+        </div>
+        <Button 
+          variant="outline" 
+          onClick={() => setIsAdModalOpen(true)}
+          className="flex items-center gap-2 border-primary/50 text-primary hover:bg-primary/10"
+        >
+          <Megaphone className="w-4 h-4" />
+          Promote Project
+        </Button>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">

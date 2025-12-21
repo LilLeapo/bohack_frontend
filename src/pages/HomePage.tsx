@@ -15,6 +15,7 @@ import Timeline from "../components/ui/Timeline";
 import FaqAccordion from "../components/ui/FaqAccordion";
 import FloatingQuotes from "../components/ui/FloatingQuotes";
 import ImageCarousel from "../components/ui/ImageCarousel";
+import LiveAdSection from "../components/sections/LiveAdSection";
 import { registrationService } from "../lib/api/registrationService";
 
 const aboutHighlights = [
@@ -273,6 +274,7 @@ const HomePage = () => {
 
   return (
     <div ref={pageRef} className="bg-bg-primary text-text-body">
+      <LiveAdSection />
       <section
         ref={heroSectionRef}
         data-scroll-section
