@@ -69,6 +69,10 @@ export interface User {
   createdAt?: string;
   updatedAt?: string;
   role: 'contestant' | 'experiencer' | 'visitor' | 'admin';
+  // 钱包与团队相关字段
+  bkBalance?: number;       // 用户BK余额
+  teamId?: number;          // 所属团队ID
+  team_id?: number;         // 后端可能使用的snake_case格式
 }
 
 export interface UpdateProfileRequest {

@@ -17,6 +17,7 @@ import DashboardNotificationsPage from "../pages/dashboard/DashboardNotification
 import DashboardProfilePage from "../pages/dashboard/DashboardProfilePage";
 import DashboardLivePage from "../pages/DashboardLivePage";
 import TarotPage from "../pages/TarotPage";
+import WalletPage from "../pages/WalletPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 import AdminRoute from "../components/auth/AdminRoute";
@@ -54,6 +55,9 @@ const AppRoutes = () => {
 
       {/* 塔罗牌游戏页面 - 独立全屏展示，仅管理员可访问 */}
       <Route path="/tarot" element={<AdminRoute><TarotPage /></AdminRoute>} />
+
+      {/* 钱包页面 - 登录用户可访问 */}
+      <Route path="/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
