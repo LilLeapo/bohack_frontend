@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import apiClient from "../lib/api/client";
 import { adService } from "../lib/api/adService";
 import { Advertisement } from "../types/ad";
+import { RedPacketWidget } from "../components/dashboard/RedPacketWidget";
 import Button from "../components/ui/Button";
 
 interface TimelinePhase {
@@ -90,21 +91,21 @@ const DashboardLivePage = () => {
   const fetchRankings = useCallback(async () => {
     try {
       const [wealthRes, investmentRes] = await Promise.all([
-        apiClient.get<unknown, { code: number; data: RankItem[] }>("/public/rankings?type=wealth"),
-        apiClient.get<unknown, { code: number; data: RankItem[] }>("/public/rankings?type=investment")
+        apiClient.get<unknown, { code: number; data: { list: RankItem[] } }>("/public/rankings?type=wealth&limit=20"),
+        apiClient.get<unknown, { code: number; data: { list: RankItem[] } }>("/public/rankings?type=investment&limit=20")
       ]);
-      if (wealthRes.code === 0) {
-        setWealthRanking(wealthRes.data || []);
+      if (wealthRes.code === 0 && wealthRes.data) {
+        setWealthRanking(wealthRes.data.list || []);
         setIsOffline(false);
       }
-      if (investmentRes.code === 0) {
-        setInvestmentRanking(investmentRes.data || []);
+      if (investmentRes.code === 0 && investmentRes.data) {
+        setInvestmentRanking(investmentRes.data.list || []);
         setIsOffline(false);
       }
     } catch (error) {
       console.error("[DashboardLivePage] 获取排行榜失败:", error);
-       if (error && typeof error === 'object' && 'response' in error) {
-         console.error("详细错误:", (error as any).response);
+      if (error && typeof error === 'object' && 'response' in error) {
+        console.error("详细错误:", (error as any).response);
       }
     }
   }, []);
@@ -359,6 +360,9 @@ const DashboardLivePage = () => {
           <span className="text-gray-400">Next:</span>
           <span className="font-semibold text-cyan-400">{phaseData.next_phase?.name || "TBD"}</span>
         </div>
+
+        {/* Red Packet Widget */}
+        <RedPacketWidget />
 
         <div className="absolute bottom-8 left-8">
           <Button variant="secondary" asChild>
