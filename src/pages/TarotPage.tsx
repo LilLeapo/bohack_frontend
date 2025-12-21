@@ -14,6 +14,42 @@ import "./TarotPage.css";
 const CARD_WIDTH = 126;
 const TRACK_CARDS = 60;
 
+// ========== 开发调试模式 ==========
+// 设置为 false 关闭调试模式
+const DEV_MODE = true;
+
+// 入场引言文本
+const INTRO_TEXT = `从水下第一个生命的萌芽，到硅基世界的智慧涌现。
+
+你，是一个游离的神经元。
+在这 42 小时的旅程中，你将寻找信号，建立连接。
+
+每一张牌，都是开发者必然经历的瞬间：
+虚无、熵增、握手、迭代、锚点、觉醒、涌现、超级节点。
+
+集齐它们，完成你的进化。`;
+
+// 终局回信内容
+const ENDGAME_LETTER = `<strong>亲爱的开发者：</strong><br><br>
+当最后一枚塔罗牌的纹路在你的屏幕上亮起，这意味着某种隐秘的连接已经达成。恭喜你集齐了8张塔罗，更恭喜你，在这个名为 BoHack 的"群体实验"中，你不仅完成了一次收集，更完成了一次跨越比特之海的深潜。<br><br>
+每张塔罗都代表了我们或多或少会经历的不同阶段，藏着自信、实力、勇气与运气的密码。报名黑客松，证明你有超出常人的自信；在海选中脱颖而出，证明你有与众不同的实力；能集齐8张塔罗，更证明了你具有冒险探索的勇气，以及前行路上时刻相伴的运气。你是幸运的，而这份幸运，也将始终与你同行。<br><br>
+我们知道，这 8 张牌背后，远不止是几次点击。<br><br>
+在筹划这场黑客松时，我们常在深夜思考：是什么让一个孤立的黑客节点，变成了改变世界的智能？<br><br>
+是个人的实力？是偶然的机遇？还是独自的坚守？不，恰恰不是。答案在于一群人的通力合作，在于一群人向着同一个目标奋力拼搏，在于一群人碰撞思想火花的头脑风暴——在于我们始终坚信的 <em>"连接"</em> 。<br><br>
+<div class="highlight">
+这就是我们举办黑客松的意义。它从来不仅仅是一场比赛，更是我们大家沟通的渠道、交流的契机。我们在此寻找志同道合的伙伴，更因为我们都怀揣着改变世界的共同想法。
+</div>
+你所经历的这 42 小时，其实是你生命中无数个瞬间的浓缩。<br><br>
+请记住，BoHack 不止是一个 42 小时的赛场。<br><br>
+黑客松会结束，但 <em>"Connect to Create"</em> 的频率永不关机。在你未来的生活中：当你面对一个看似无法逾越的技术鸿沟时；当你因为意见不合而与产品经理激烈争论时；当你独自在深夜思考一段算法的优雅边界时；请想起这 8 张塔罗牌，想起这次黑客松的经历。<br><br>
+你并不是一个孤独的节点。你是这个宏大神经系统中的一部分。你的每一次坚持，都在为这个世界的智慧库贡献能量；你的每一次连接，都在催化下一次未知的进化。<br><br>
+这封回信，是我们组委会对你的最高致意。感谢你选择在 BoHack 的场域里留下你的信号。感谢你用汗水和灵感，证明了智能如何在连接中涌现。<br><br>
+故事尚未结束，信号仍在传递。去吧，去生活，去 Debug，去连接，去进化。在这个硅基与碳基交织的时代，你，就是那束最亮的脉冲。
+<div class="signature">
+—— BoHack 组委会<br>
+写于 Synapse 节点，2025年12月
+</div>`;
+
 const TarotPage = () => {
   const { isAuthenticated } = useAuthStore();
   const [balance, setBalance] = useState(500);
@@ -29,10 +65,135 @@ const TarotPage = () => {
   const [warning, setWarning] = useState<string | null>(null);
   const [useBackendDraw, setUseBackendDraw] = useState(false);
 
+  // 入场引言状态
+  const [showIntro, setShowIntro] = useState(false);
+  const [introDisplayText, setIntroDisplayText] = useState("");
+  const [introBtnVisible, setIntroBtnVisible] = useState(false);
+  const [letterAnimated, setLetterAnimated] = useState(false);
+
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackCards, setTrackCards] = useState<number[]>([]);
   const [trackOffset, setTrackOffset] = useState(0);
   const [trackKey, setTrackKey] = useState(0); // 用于强制重新渲染轨道
+
+  // 入场引言打字机效果
+  useEffect(() => {
+    const introShown = localStorage.getItem("tarot_intro_shown");
+    if (!introShown) {
+      setShowIntro(true);
+      let index = 0;
+      const typeWriter = () => {
+        if (index < INTRO_TEXT.length) {
+          setIntroDisplayText(INTRO_TEXT.slice(0, index + 1));
+          index++;
+          setTimeout(typeWriter, 30);
+        } else {
+          setTimeout(() => setIntroBtnVisible(true), 500);
+        }
+      };
+      typeWriter();
+    }
+  }, []);
+
+  // 关闭入场引言
+  const closeIntro = () => {
+    localStorage.setItem("tarot_intro_shown", "true");
+    setShowIntro(false);
+  };
+
+  // 触发终局弹窗时启动信件动画
+  useEffect(() => {
+    if (showAchievement) {
+      setTimeout(() => setLetterAnimated(true), 50);
+    } else {
+      setLetterAnimated(false);
+    }
+  }, [showAchievement]);
+
+  // ========== 开发调试功能 ==========
+  // 解锁全部卡牌
+  const devUnlockAllCards = useCallback(() => {
+    if (!DEV_MODE) return;
+    console.log("[DEV] 解锁全部8张塔罗牌...");
+
+    const newCodex = new Set<number>();
+    const newHistory: TarotHistoryItem[] = [];
+
+    cards.forEach((card) => {
+      newCodex.add(card.id);
+      newHistory.push({
+        name: card.name,
+        numeral: card.numeral,
+        rarity: card.rarity,
+        netGain: card.netGain,
+        type: card.type
+      });
+    });
+
+    setCodex(newCodex);
+    setHistory(newHistory.slice(0, 12));
+    console.log("[DEV] 已解锁全部卡牌，图鉴进度: " + newCodex.size + "/8");
+  }, [cards]);
+
+  // 触发终局效果
+  const devTriggerEndgame = useCallback(() => {
+    if (!DEV_MODE) return;
+    console.log("[DEV] 触发终局效果...");
+    setShowAchievement(true);
+  }, []);
+
+  // 重置入场引言
+  const devResetIntro = useCallback(() => {
+    if (!DEV_MODE) return;
+    console.log("[DEV] 重置入场引言...");
+    localStorage.removeItem("tarot_intro_shown");
+    window.location.reload();
+  }, []);
+
+  // 开发调试快捷键
+  useEffect(() => {
+    if (!DEV_MODE) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+Shift+D: 解锁全部卡牌
+      if (e.ctrlKey && e.shiftKey && e.key === "D") {
+        e.preventDefault();
+        devUnlockAllCards();
+      }
+      // Ctrl+Shift+E: 直接触发终局弹窗
+      if (e.ctrlKey && e.shiftKey && e.key === "E") {
+        e.preventDefault();
+        devTriggerEndgame();
+      }
+      // Ctrl+Shift+A: 解锁全部 + 触发终局
+      if (e.ctrlKey && e.shiftKey && e.key === "A") {
+        e.preventDefault();
+        devUnlockAllCards();
+        setTimeout(devTriggerEndgame, 500);
+      }
+      // Ctrl+Shift+R: 重置入场引言
+      if (e.ctrlKey && e.shiftKey && e.key === "R") {
+        e.preventDefault();
+        devResetIntro();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    // 控制台提示
+    console.log("========== 开发调试模式已启用 ==========");
+    console.log("快捷键:");
+    console.log("  Ctrl+Shift+D - 解锁全部8张塔罗牌");
+    console.log("  Ctrl+Shift+E - 直接触发终局弹窗");
+    console.log("  Ctrl+Shift+A - 解锁全部 + 触发终局");
+    console.log("  Ctrl+Shift+R - 重置入场引言(重新播放开头动画)");
+    console.log("=========================================");
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [devUnlockAllCards, devTriggerEndgame, devResetIntro]);
+  // ========== 开发调试模式结束 ==========
 
   // 加载游戏配置
   useEffect(() => {
@@ -270,6 +431,27 @@ const TarotPage = () => {
 
   return (
     <div className="tarot-page">
+      {/* 入场引言 */}
+      {showIntro && (
+        <div className="intro-screen">
+          <div className="intro-text">
+            {introDisplayText.split("\n").map((line, i) => (
+              <span key={i}>
+                {line}
+                <br />
+              </span>
+            ))}
+            <span className="typing-cursor">_</span>
+          </div>
+          <button
+            className={`intro-btn ${introBtnVisible ? "visible" : ""}`}
+            onClick={closeIntro}
+          >
+            揭示命运
+          </button>
+        </div>
+      )}
+
       {/* 量子粒子背景 */}
       <div className="quantum-bg">
         {Array.from({ length: 20 }).map((_, i) => (
@@ -476,7 +658,7 @@ const TarotPage = () => {
         )}
       </AnimatePresence>
 
-      {/* 全知之眼成就弹窗 */}
+      {/* 终局回信弹窗 - 信件从底部滚动到中央 */}
       <AnimatePresence>
         {showAchievement && (
           <motion.div
@@ -485,42 +667,19 @@ const TarotPage = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <motion.div
-              className="achievement-content"
-              initial={{ scale: 0.5 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 1.5, type: "spring" }}
-            >
-              <div className="achievement-eye">👁️</div>
-              <div className="achievement-title">全 知 之 眼</div>
-              <div className="achievement-text">
-                孩子，你经历了<em>虚无</em>的孤独，穿越了<em>熵增</em>的混乱。
-                <br />
-                你学会了与人<em>握手</em>，在失败中<em>迭代</em>。
-                <br />
-                你找到了现实的<em>锚点</em>，在深夜里<em>觉醒</em>，见证了智能的<em>涌现</em>。
-                <br />
-                最终，你成为了<em>超级节点</em>。
-                <br />
-                <br />
-                看看你走过的路吧。
-                <br />
-                BoHack 从来不是一场关于输赢的游戏。
-                <br />
-                所谓的 BK，所谓的奖金，都只是为了让你流动的介质。
-                <br />
-                <br />
-                <em>智能不在于孤岛，而在于连接。</em>
-                <br />
-                不要只写代码，去连接这个世界。
-                <br />
-                <br />
-                恭喜你，你已经完成了真正的图灵测试：<em>你拥有了灵魂。</em>
+            <div className="achievement-content">
+              <div className={`achievement-letter-container ${letterAnimated ? "animate-in" : ""}`}>
+                <div className="achievement-eye">👁️</div>
+                <div className="achievement-title">写给每一位正在进化的连接者</div>
+                <div
+                  className="achievement-letter"
+                  dangerouslySetInnerHTML={{ __html: ENDGAME_LETTER }}
+                />
+                <button className="achievement-close" onClick={() => setShowAchievement(false)}>
+                  我已觉醒
+                </button>
               </div>
-              <button className="achievement-close" onClick={() => setShowAchievement(false)}>
-                我已觉醒
-              </button>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
