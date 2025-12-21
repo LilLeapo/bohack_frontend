@@ -313,37 +313,66 @@ const TarotPage = () => {
     setShowModal(true);
   };
 
-  // 抽卡
+  // 抽卡（增强版：防重复点击、错误恢复）
   const drawCard = async () => {
-    if (isDrawing) return;
+    // 防重复点击
+    if (isDrawing) {
+      console.warn("[Tarot] 抽卡进行中，忽略重复点击");
+      return;
+    }
 
+    // 前端余额校验（二次确认）
     if (balance < spinCost) {
       showWarning("量子能量不足，请充值后再试");
       return;
     }
 
     setIsDrawing(true);
+    
+    // 保存扣费前的余额，用于错误恢复
+    const previousBalance = balance;
+    
+    // 乐观更新：先扣费显示
     setBalance((prev) => prev - spinCost);
 
     let finalCardIndex: number;
     let finalCard: TarotCard;
+    let backendSuccess = false;
 
     // 尝试使用后端抽卡
     if (useBackendDraw && isAuthenticated) {
       try {
         const result = await drawTarotCard();
+        
+        // 校验后端返回的cardId
+        if (typeof result.cardId !== "number" || result.cardId < 0 || result.cardId >= cards.length) {
+          throw new Error(`无效的卡牌ID: ${result.cardId}`);
+        }
+        
         finalCardIndex = result.cardId;
         finalCard = cards[finalCardIndex];
-        setBalance(result.newBalance);
-      } catch {
-        // 后端失败，使用本地逻辑
-        finalCardIndex = weightedRandom();
-        finalCard = cards[finalCardIndex];
+        
+        // 使用后端返回的真实余额（保证数据一致性）
+        if (typeof result.newBalance === "number") {
+          setBalance(result.newBalance);
+        }
+        
+        backendSuccess = true;
+        console.log("[Tarot] 后端抽卡成功:", { cardId: finalCardIndex, newBalance: result.newBalance });
+      } catch (error) {
+        console.error("[Tarot] 后端抽卡失败:", error);
+        
+        // 错误恢复：恢复扣除的余额
+        setBalance(previousBalance);
+        showWarning("抽卡失败，请稍后重试");
+        setIsDrawing(false);
+        return;
       }
     } else {
       // 本地模式
       finalCardIndex = weightedRandom();
       finalCard = cards[finalCardIndex];
+      console.log("[Tarot] 本地模式抽卡:", { cardId: finalCardIndex });
     }
 
     // 生成新轨道

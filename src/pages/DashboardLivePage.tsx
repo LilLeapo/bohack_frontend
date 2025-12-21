@@ -38,6 +38,22 @@ const POLL_INTERVAL_RANKINGS = 15000;
 const POLL_INTERVAL_CONFIG = 60000;
 const SPONSOR_ROTATE_INTERVAL = 10000;
 
+// URL 校验与安全处理
+const isValidUrl = (url: string | undefined | null): boolean => {
+  if (!url || typeof url !== "string" || url.trim() === "") return false;
+  try {
+    const parsed = new URL(url);
+    return ["http:", "https:"].includes(parsed.protocol);
+  } catch {
+    return false;
+  }
+};
+
+// 安全获取图片URL（兜底处理）
+const getSafeImageUrl = (url: string | undefined | null, fallback: string = ""): string => {
+  return isValidUrl(url) ? url! : fallback;
+};
+
 const MOCK_TIMELINE: Timeline = {
   current_server_time: Date.now(),
   current_phase: {
@@ -100,15 +116,31 @@ const DashboardLivePage = () => {
   const fetchTimeline = useCallback(async () => {
     try {
       const requestTime = Date.now();
-      const response = await apiClient.get<unknown, { code: number; data: Timeline }>("/public/timeline/current");
-      if (response.code === 0) {
+      const response = await apiClient.get<unknown, { code: number; data: Timeline; message?: string }>("/public/timeline/current");
+      if (response.code === 0 && response.data) {
         const responseTime = Date.now();
         const networkLatency = (responseTime - requestTime) / 2;
-        setServerTimeOffset(Date.now() - (response.data.current_server_time + networkLatency));
+        
+        // 数据校验：确保时间戳有效
+        const serverTime = response.data.current_server_time;
+        if (typeof serverTime === "number" && serverTime > 0) {
+          setServerTimeOffset(Date.now() - (serverTime + networkLatency));
+        }
+        
+        // 校验阶段时间的合法性
+        const phase = response.data.current_phase;
+        if (phase && phase.end_time && phase.start_time) {
+          if (phase.end_time <= phase.start_time) {
+            console.warn("[DashboardLivePage] 阶段时间配置异常: end_time <= start_time");
+          }
+        }
+        
         setTimeline(response.data);
         setIsOffline(false);
       } else {
-        console.warn("[DashboardLivePage] 时间轴接口返回非0状态码:", response.code);
+        console.warn("[DashboardLivePage] 时间轴接口返回异常:", response.code, response.message);
+        // 非0状态码时保持现有数据，标记离线
+        setIsOffline(true);
       }
     } catch (error) {
       console.error("[DashboardLivePage] 获取时间轴失败:", error);
@@ -119,16 +151,29 @@ const DashboardLivePage = () => {
   const fetchRankings = useCallback(async () => {
     try {
       const [wealthRes, investmentRes] = await Promise.all([
-        apiClient.get<unknown, { code: number; data: { list: RankItem[] } }>("/public/rankings?type=wealth&limit=20"),
-        apiClient.get<unknown, { code: number; data: { list: RankItem[] } }>("/public/rankings?type=investment&limit=20")
+        apiClient.get<unknown, { code: number; data: { list: RankItem[] }; message?: string }>("/public/rankings?type=wealth&limit=20"),
+        apiClient.get<unknown, { code: number; data: { list: RankItem[] }; message?: string }>("/public/rankings?type=investment&limit=20")
       ]);
-      if (wealthRes.code === 0) {
-        setWealthRanking(wealthRes.data.list || []);
+      
+      if (wealthRes.code === 0 && wealthRes.data) {
+        // 数据校验：确保排行榜数据有效
+        const validList = (wealthRes.data.list || []).filter(
+          (item) => item && typeof item.rank === "number" && typeof item.value === "number"
+        );
+        setWealthRanking(validList);
         setIsOffline(false);
+      } else {
+        console.warn("[DashboardLivePage] 财富排行榜接口返回异常:", wealthRes.code, wealthRes.message);
       }
-      if (investmentRes.code === 0) {
-        setInvestmentRanking(investmentRes.data.list || []);
+      
+      if (investmentRes.code === 0 && investmentRes.data) {
+        const validList = (investmentRes.data.list || []).filter(
+          (item) => item && typeof item.rank === "number" && typeof item.value === "number"
+        );
+        setInvestmentRanking(validList);
         setIsOffline(false);
+      } else {
+        console.warn("[DashboardLivePage] 投资排行榜接口返回异常:", investmentRes.code, investmentRes.message);
       }
     } catch (error) {
       console.error("[DashboardLivePage] 获取排行榜失败:", error);
@@ -138,10 +183,20 @@ const DashboardLivePage = () => {
 
   const fetchDashboardConfig = useCallback(async () => {
     try {
-      const response = await apiClient.get<unknown, { code: number; data: { sponsors?: Sponsor[] } }>("/public/dashboard/config");
-      if (response.code === 0) {
-        setSponsors(response.data.sponsors || []);
+      const response = await apiClient.get<unknown, { code: number; data: { sponsors?: Sponsor[] }; message?: string }>("/public/dashboard/config");
+      if (response.code === 0 && response.data) {
+        // 数据校验：确保赞助商数据有效，并校验logo URL
+        const validSponsors = (response.data.sponsors || []).filter(
+          (sponsor) => sponsor && typeof sponsor.id === "number" && sponsor.name
+        ).map((sponsor) => ({
+          ...sponsor,
+          // 使用安全的URL处理
+          logo: getSafeImageUrl(sponsor.logo, "")
+        }));
+        setSponsors(validSponsors);
         setIsOffline(false);
+      } else {
+        console.warn("[DashboardLivePage] 看板配置接口返回异常:", response.code, response.message);
       }
     } catch (error) {
       console.error("[DashboardLivePage] 获取看板配置失败:", error);
