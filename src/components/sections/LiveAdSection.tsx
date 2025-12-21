@@ -139,10 +139,10 @@ const LiveAdSection = () => {
                 className="bg-white/5 border border-white/10 rounded-lg p-4 md:p-6 backdrop-blur-sm hover:border-primary/50 transition-colors group"
               >
                 <div className="flex items-start md:items-center gap-4 md:gap-6">
-                  {currentAd.content_image_url && (
+                  {currentAd.imageUrl && (
                     <div className="flex-shrink-0">
                       <img 
-                        src={currentAd.content_image_url} 
+                        src={currentAd.imageUrl} 
                         alt="Ad Logo" 
                         className="w-12 h-12 md:w-16 md:h-16 rounded object-cover border border-white/10"
                       />
@@ -151,7 +151,7 @@ const LiveAdSection = () => {
                   
                   <div className="flex-1">
                     <p className="text-lg md:text-xl font-medium text-white mb-2 font-mono leading-relaxed">
-                      {currentAd.content_text}
+                      {currentAd.title}
                     </p>
                     
                     <div className="flex flex-wrap items-center gap-4 text-xs md:text-sm text-gray-400">
@@ -166,9 +166,9 @@ const LiveAdSection = () => {
                     </div>
                   </div>
 
-                  {currentAd.link_url && (
+                  {currentAd.linkUrl && (
                     <a 
-                      href={currentAd.link_url} 
+                      href={currentAd.linkUrl} 
                       target="_blank" 
                       rel="noopener noreferrer"
                       onClick={() => handleAdClick(currentAd)}
@@ -180,9 +180,9 @@ const LiveAdSection = () => {
                 </div>
                 
                 {/* Mobile Link */}
-                {currentAd.link_url && (
+                {currentAd.linkUrl && (
                   <a 
-                    href={currentAd.link_url} 
+                    href={currentAd.linkUrl} 
                     target="_blank" 
                     rel="noopener noreferrer"
                     onClick={() => handleAdClick(currentAd)}
