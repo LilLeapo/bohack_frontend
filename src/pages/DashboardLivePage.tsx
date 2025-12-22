@@ -1,495 +1,360 @@
-import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
-import apiClient from "../lib/api/client";
-import { adService } from "../lib/api/adService";
-import { getSmartRankings, type RankingItem } from "../lib/api/rankingService";
-import { Advertisement } from "../types/ad";
-import { RedPacketWidget } from "../components/dashboard/RedPacketWidget";
-import Button from "../components/ui/Button";
+import { useEffect, useState, useRef } from 'react';
+import { getSmartRankings } from '../lib/api/rankingService';
+import { adService } from '../lib/api/adService';
+import type { RankingItem } from '../lib/api/rankingService';
+import type { Advertisement } from '../types/ad';
+import './DashboardLivePage.css';
 
-interface TimelinePhase {
-  id: string;
-  name: string;
-  description: string;
-  start_time: number;
-  end_time: number;
-  type: string;
-}
+// Mock数据 - 大亨榜（财富榜）
+const mockAssetsRankings: RankingItem[] = [
+    { rank: 1, name: "CryptoKing_2024", value: 2458000, trend: "up" },
+    { rank: 2, name: "BlockchainMaster", value: 1892000, trend: "up" },
+    { rank: 3, name: "DeFiWhale", value: 1654000, trend: "down" },
+    { rank: 4, name: "SatoshiFan88", value: 1423000, trend: "up" },
+    { rank: 5, name: "ETHMaxi_Pro", value: 1287000, trend: "stable" },
+    { rank: 6, name: "Web3Builder", value: 1156000, trend: "up" },
+    { rank: 7, name: "NFTCollector", value: 998000, trend: "down" },
+    { rank: 8, name: "TokenTrader_X", value: 876000, trend: "up" },
+    { rank: 9, name: "SmartContractDev", value: 765000, trend: "stable" },
+    { rank: 10, name: "MetaverseExplorer", value: 654000, trend: "up" },
+    { rank: 11, name: "DAOMember_01", value: 543000, trend: "down" },
+    { rank: 12, name: "ZKProofGuru", value: 432000, trend: "up" },
+    { rank: 13, name: "Layer2Fan", value: 321000, trend: "stable" },
+    { rank: 14, name: "YieldFarmer", value: 210000, trend: "up" },
+    { rank: 15, name: "GasOptimizer", value: 198000, trend: "down" },
+];
 
-interface PhaseData {
-  current_server_time: number;
-  current_phase: TimelinePhase | null;
-  next_phase: { name: string; start_time: number } | null;
-}
+// Mock数据 - 慧眼榜（ROI榜）
+const mockRoiRankings: RankingItem[] = [
+    { rank: 1, name: "SharpEye_Trader", value: 892.5, trend: "up" },
+    { rank: 2, name: "AlphaHunter", value: 756.3, trend: "up" },
+    { rank: 3, name: "MarketOracle", value: 623.8, trend: "down" },
+    { rank: 4, name: "TrendSpotter99", value: 542.1, trend: "up" },
+    { rank: 5, name: "ValueInvestor", value: 487.6, trend: "stable" },
+    { rank: 6, name: "RiskManager_Pro", value: 423.4, trend: "up" },
+    { rank: 7, name: "QuickFlip_Master", value: 387.2, trend: "down" },
+    { rank: 8, name: "DiamondHands_88", value: 356.9, trend: "up" },
+    { rank: 9, name: "BullRunRider", value: 312.5, trend: "stable" },
+    { rank: 10, name: "PortfolioAce", value: 287.3, trend: "up" },
+    { rank: 11, name: "SwingTrader_X", value: 254.8, trend: "down" },
+    { rank: 12, name: "MomentumKing", value: 223.6, trend: "up" },
+    { rank: 13, name: "ContraryInvestor", value: 198.4, trend: "stable" },
+    { rank: 14, name: "EarlyAdopter_21", value: 176.2, trend: "up" },
+    { rank: 15, name: "PatientHolder", value: 154.7, trend: "down" },
+];
 
-interface TimelineEvent {
-  id: number;
-  type: "advertisement" | "project";
-  title: string;
-  time: string;
-  user_id: number;
-  imageUrl?: string; 
-}
+// Mock广告数据
+const mockAdvertisements = [
+    { id: 1, title: "BLOCKCHAIN LABS" },
+    { id: 2, title: "CRYPTO VENTURE" },
+    { id: 3, title: "WEB3 STUDIO" },
+    { id: 4, title: "DEFI PROTOCOL" },
+    { id: 5, title: "NFT MARKETPLACE" },
+    { id: 6, title: "METAVERSE INC" },
+    { id: 7, title: "TOKEN FUND" },
+    { id: 8, title: "CHAIN CAPITAL" },
+    { id: 9, title: "SMART CONTRACT" },
+    { id: 10, title: "LAYER2 NETWORK" },
+];
 
-// URL 校验与安全处理
-const isValidUrl = (url: string | undefined | null): boolean => {
-  if (!url || typeof url !== "string" || url.trim() === "") return false;
-  try {
-    const parsed = new URL(url);
-    return ["http:", "https:"].includes(parsed.protocol);
-  } catch {
-    return false;
-  }
-};
-
-// 安全获取图片URL（兜底处理）
-const getSafeImageUrl = (url: string | undefined | null, fallback: string = ""): string => {
-  return isValidUrl(url) ? url! : fallback;
-};
-
-const POLL_INTERVAL_TIMELINE = 5000;
-const POLL_INTERVAL_RANKINGS = 10000;
-const POLL_INTERVAL_CONFIG = 60000;
-const EVENT_ROTATE_INTERVAL = 5000;
-
-const MOCK_PHASE_DATA: PhaseData = {
-  current_server_time: Date.now(),
-  current_phase: {
-    id: "phase_coding",
-    name: "Coding & Focus Time",
-    description: "专注编码时间，创造你的作品！",
-    start_time: Date.now(),
-    end_time: Date.now() + 3600000 * 4,
-    type: "coding"
-  },
-  next_phase: {
-    name: "投资市场开放",
-    start_time: Date.now() + 3600000 * 4
-  }
-};
+// 活动日程数据（从SchedulePage迁移）
+const scheduleData = [
+    { time: "09:00", title: "ENTRY & CHECK-IN", desc: "入场签到 / 身份核验", status: "past" },
+    { time: "09:30", title: "OPENING CEREMONY", desc: "开幕式 / 规则讲解", status: "past" },
+    { time: "10:00", title: "TEAM BUILDING", desc: "组队环节 / 破冰", status: "past" },
+    { time: "11:00", title: "HACKATHON START", desc: "黑客松正式开始 / 编码", status: "active" },
+    { time: "13:00", title: "LUNCH BREAK", desc: "午餐能量补给", status: "future" },
+    { time: "15:00", title: "MENTOR SESSION", desc: "导师辅导 / 技术支持", status: "future" },
+    { time: "18:00", title: "DINNER", desc: "晚餐 / 社交", status: "future" },
+    { time: "20:00", title: "GAMING NIGHT", desc: "娱乐赛 / 休息", status: "future" },
+    { time: "23:59", title: "FACILITY CLOSE", desc: "首日封馆", status: "future" }
+];
 
 const DashboardLivePage = () => {
-  const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
-  const [currentEventIndex, setCurrentEventIndex] = useState(0);
-  const [wealthRanking, setWealthRanking] = useState<RankingItem[]>([]);
-  const [investmentRanking, setInvestmentRanking] = useState<RankingItem[]>([]);
-  
-  // Phase & Countdown State
-  const [phaseData] = useState<PhaseData>(MOCK_PHASE_DATA);
-  const [countdown, setCountdown] = useState({ hours: "00", minutes: "00", seconds: "00" });
-  const [progress, setProgress] = useState(0);
-  const [isCritical, setIsCritical] = useState(false);
-  
-  const [isOffline, setIsOffline] = useState(false);
-  const [isLeftCollapsed, setIsLeftCollapsed] = useState(false);
-  const [isRightCollapsed, setIsRightCollapsed] = useState(false);
+    // 使用mock数据作为初始值，避免页面闪烁
+    const [assetsRankings, setAssetsRankings] = useState<RankingItem[]>(mockAssetsRankings);
+    const [roiRankings, setRoiRankings] = useState<RankingItem[]>(mockRoiRankings);
+    const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
+    const [currentTime, setCurrentTime] = useState(new Date());
+    const [activeAdIndex, setActiveAdIndex] = useState(0);
+    const [nextStage, setNextStage] = useState<{ title: string; time: string } | null>(null);
+    const [countdown, setCountdown] = useState<string>('');
 
-  const fetchTimelineEvents = useCallback(async () => {
-    try {
-      const response = await apiClient.get<unknown, { code: number; data: TimelineEvent[]; message?: string }>("/public/timeline/current");
-      if (response.code === 0 && response.data) {
-        setTimelineEvents(response.data || []);
-        setIsOffline(false);
-      } else {
-        console.warn("[DashboardLivePage] 时间轴接口返回异常:", response.code, response.message);
-        setIsOffline(true);
-      }
-    } catch (error) {
-      console.error("[DashboardLivePage] 获取时间轴动态失败:", error);
-      setIsOffline(true);
-    }
-  }, []);
+    const clockRef = useRef<HTMLDivElement>(null);
 
-  const fetchRankings = useCallback(async () => {
-    try {
-      // 使用智能排行榜服务（优先新接口，失败回退旧接口）
-      const [wealthList, investmentList] = await Promise.all([
-        getSmartRankings('wealth', 20),
-        getSmartRankings('investment', 20)
-      ]);
-      
-      if (wealthList.length > 0) {
-        setWealthRanking(wealthList);
-        setIsOffline(false);
-      }
-      
-      if (investmentList.length > 0) {
-        setInvestmentRanking(investmentList);
-        setIsOffline(false);
-      }
-    } catch (error) {
-      console.error("[DashboardLivePage] 获取排行榜失败:", error);
-      if (error && typeof error === 'object' && 'response' in error) {
-        console.error("详细错误:", (error as { response: unknown }).response);
-      }
-    }
-  }, []);
+    // 初始化数据获取
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                // 获取财富榜（大亨榜）- 只有返回有效数据时才覆盖
+                const wealthData = await getSmartRankings('wealth', 15);
+                if (wealthData.length > 0) {
+                    setAssetsRankings(wealthData);
+                }
 
-  const [ads, setAds] = useState<Advertisement[]>([]);
-  const [currentAdIndex, setCurrentAdIndex] = useState(0);
+                // 获取投资回报率榜（慧眼榜）- 只有返回有效数据时才覆盖
+                const investmentData = await getSmartRankings('investment', 15);
+                if (investmentData.length > 0) {
+                    setRoiRankings(investmentData);
+                }
 
-  const fetchAds = useCallback(async () => {
-    try {
-      const response = await adService.getCurrentAds();
-      if (response.code === 0 && response.data) {
-        // 使用安全的URL处理
-        const validAds = (response.data || []).map((ad) => ({
-          ...ad,
-          imageUrl: getSafeImageUrl(ad.imageUrl, "")
-        }));
-        setAds(validAds);
-      }
-    } catch (error) {
-      console.error("[DashboardLivePage] 获取广告失败:", error);
-    }
-  }, []);
+                // 获取广告/赞助商 - 只有返回有效数据时才覆盖
+                const adsResponse = await adService.getCurrentAds();
+                if (adsResponse.data && adsResponse.data.length > 0) {
+                    setAdvertisements(adsResponse.data);
+                }
+            } catch (error) {
+                console.error('[DashboardLivePage] 数据加载失败，继续使用mock数据:', error);
+                // API失败时保持mock数据，不需要再次设置
+            }
+        };
 
-  useEffect(() => {
-    fetchTimelineEvents();
-    fetchRankings();
-    fetchAds();
+        fetchData();
 
-    const timelineInterval = setInterval(fetchTimelineEvents, POLL_INTERVAL_TIMELINE);
-    const rankingsInterval = setInterval(fetchRankings, POLL_INTERVAL_RANKINGS);
-    const adsInterval = setInterval(fetchAds, 5000); // Poll ads every 5 seconds
+        // 每30秒刷新一次排行榜数据
+        const refreshInterval = setInterval(fetchData, 30000);
 
-    return () => {
-      clearInterval(timelineInterval);
-      clearInterval(rankingsInterval);
-      clearInterval(adsInterval);
+        return () => clearInterval(refreshInterval);
+    }, []);
+
+    // Timer & Status Logic (Clock, Glitch, Next Stage, Countdown)
+    useEffect(() => {
+        const timer = setInterval(() => {
+            const now = new Date();
+            setCurrentTime(now);
+
+            // Calculate Next Stage and Countdown
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentTotalMinutes = currentHour * 60 + currentMinute;
+
+            let foundNext = false;
+
+            for (const item of scheduleData) {
+                const [hStr, mStr] = item.time.split(':');
+                const h = parseInt(hStr, 10);
+                const m = parseInt(mStr, 10);
+                const itemTotalMinutes = h * 60 + m;
+
+                if (itemTotalMinutes > currentTotalMinutes) {
+                    setNextStage({ title: item.title, time: item.time });
+
+                    // Countdown
+                    let diffSeconds = (itemTotalMinutes - currentTotalMinutes) * 60 - now.getSeconds();
+                    if (diffSeconds < 0) diffSeconds = 0;
+
+                    const hours = Math.floor(diffSeconds / 3600);
+                    const minutes = Math.floor((diffSeconds % 3600) / 60);
+                    const seconds = diffSeconds % 60;
+
+                    setCountdown(
+                        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+                    );
+
+                    foundNext = true;
+                    break;
+                }
+            }
+
+            if (!foundNext) {
+                setNextStage({ title: "EVENT COMPLETED", time: "--:--" });
+                setCountdown("00:00:00");
+            }
+
+            // Glitch Effect
+            if (Math.random() > 0.95 && clockRef.current) {
+                clockRef.current.style.textShadow = '2px 2px red, -2px -2px blue';
+                setTimeout(() => {
+                    if (clockRef.current) {
+                        clockRef.current.style.textShadow = '0 0 20px var(--neon-blue)';
+                    }
+                }, 100);
+            }
+
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, []);
+
+    // 广告轮播
+    useEffect(() => {
+        if (advertisements.length === 0) return;
+
+        const adInterval = setInterval(() => {
+            setActiveAdIndex((prev) => (prev + 1) % advertisements.length);
+        }, 3500);
+
+        return () => clearInterval(adInterval);
+    }, [advertisements.length]);
+
+    // 榜单数值跳动效果
+    useEffect(() => {
+        const jumpInterval = setInterval(() => {
+            const randomRows = document.querySelectorAll('.assets-panel .value-display');
+            if (randomRows.length > 0) {
+                const randomRow = randomRows[Math.floor(Math.random() * Math.min(10, randomRows.length))] as HTMLElement;
+                if (randomRow) {
+                    const currentValue = parseInt(randomRow.innerText.replace(/[$,]/g, ''));
+                    const newValue = currentValue + Math.floor(Math.random() * 500);
+                    randomRow.innerText = '$' + newValue.toLocaleString();
+                    randomRow.style.color = '#fff';
+                    setTimeout(() => {
+                        randomRow.style.color = 'var(--neon-gold)';
+                    }, 200);
+                }
+            }
+        }, 800);
+
+        return () => clearInterval(jumpInterval);
+    }, [assetsRankings]);
+
+    // 格式化时间
+    const formatTime = (date: Date) => {
+        return date.toLocaleTimeString('en-GB', { hour12: false });
     };
-  }, [fetchTimelineEvents, fetchRankings, fetchAds]);
 
-  // Ad Rotation Logic
-  useEffect(() => {
-    if (ads.length === 0) return;
-    const rotateInterval = setInterval(() => {
-      setCurrentAdIndex((prev) => (prev + 1) % ads.length);
-    }, EVENT_ROTATE_INTERVAL);
-    return () => clearInterval(rotateInterval);
-  }, [ads.length]);
-
-  const currentAd = ads[currentAdIndex];
-
-
-  // Countdown Logic (Restored)
-  useEffect(() => {
-    const updateCountdown = () => {
-      if (!phaseData.current_phase?.end_time) return;
-
-      const now = Date.now(); // Using local time since we are mocking phase data
-      const diff = phaseData.current_phase.end_time - now;
-      const timeLeft = Math.max(0, diff);
-
-      const hours = Math.floor(timeLeft / 3600000);
-      const minutes = Math.floor((timeLeft % 3600000) / 60000);
-      const seconds = Math.floor((timeLeft % 60000) / 1000);
-
-      setCountdown({
-        hours: hours.toString().padStart(2, "0"),
-        minutes: minutes.toString().padStart(2, "0"),
-        seconds: seconds.toString().padStart(2, "0")
-      });
-
-      setIsCritical(timeLeft > 0 && timeLeft <= 5 * 60 * 1000);
-
-      const total = phaseData.current_phase.end_time - phaseData.current_phase.start_time;
-      const elapsed = now - phaseData.current_phase.start_time;
-      let prog = 0;
-      if (total > 0) {
-        prog = Math.min(Math.max((elapsed / total) * 100, 0), 100);
-      }
-      if (timeLeft <= 0) prog = 100;
-      setProgress(prog);
+    // 格式化日期
+    const formatDate = (date: Date) => {
+        const year = date.getFullYear();
+        const month = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+        const day = date.getDate();
+        return `${year}-${month}-${day.toString().padStart(2, '0')}`;
     };
 
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
-    return () => clearInterval(interval);
-  }, [phaseData]);
+    // 渲染排行榜项
+    const renderRankItem = (item: RankingItem, index: number, type: 'assets' | 'roi') => {
+        const displayValue = type === 'assets'
+            ? `$${Math.floor(item.value).toLocaleString()}`
+            : `+${item.value.toFixed(1)}%`;
 
-  const cleanUrl = (url?: string) => {
-    if (!url) return "";
-    return url.replace(/[`\s]/g, "");
-  };
-
-  const formatTime = (timeStr: string) => {
-    const date = new Date(timeStr);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
-
-  const currentEvent = timelineEvents[currentEventIndex];
-
-  return (
-    <div className="flex h-screen w-full flex-col bg-[#050505] text-gray-100 selection:bg-cyan-500/30 overflow-hidden font-sans">
-      {/* 顶部广告栏 - 已移除 */}
-
-
-      <div className="flex flex-1 w-full overflow-hidden">
-        {/* Left Panel - Rankings */}
-        <div 
-          className={`relative flex flex-col border-r border-gray-800 bg-gray-900/30 transition-all duration-500 ease-in-out ${
-          isLeftCollapsed ? "w-[60px] px-2" : "w-1/4 px-6"
-        } py-6`}
-      >
-        <button
-          onClick={() => setIsLeftCollapsed(!isLeftCollapsed)}
-          className="absolute right-[-15px] top-6 z-20 flex h-[30px] w-[30px] items-center justify-center rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-sm transition-all hover:scale-110 hover:border-cyan-500/50 hover:bg-cyan-500/20"
-        >
-          {isLeftCollapsed ? "◀" : "▶"}
-        </button>
-        <div className={`flex flex-1 flex-col transition-opacity ${isLeftCollapsed ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
-          <div className="mb-4">
-            <p className="text-xl font-bold">🏆 赛博大亨榜</p>
-            <p className="text-sm text-gray-500">BK 总资产</p>
-          </div>
-          <div className="flex-1 space-y-2 overflow-auto scrollbar-thin scrollbar-thumb-gray-800">
-            {wealthRanking.length === 0 ? (
-              <div className="text-center text-gray-500 py-8">暂无数据</div>
-            ) : (
-              wealthRanking.map((item, idx) => (
-                <div
-                  key={`wealth-${item.rank}-${idx}`}
-                  className={`flex items-center gap-3 rounded-lg p-3 ${
-                    idx === 0 ? "border border-yellow-500/30 bg-yellow-500/10" : idx < 3 ? "border border-cyan-500/20 bg-cyan-500/5" : "bg-gray-900/50"
-                  }`}
-                >
-                  <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
-                      idx === 0 ? "bg-yellow-500 text-black" : idx < 3 ? "bg-cyan-500/20 text-cyan-400" : "bg-gray-800 text-gray-400"
-                    }`}
-                  >
-                    {item.rank || idx + 1}
-                  </div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base overflow-hidden">
-                    {item.avatar ? <img src={cleanUrl(item.avatar)} alt={item.name} className="w-full h-full object-cover" /> : item.name.charAt(0)}
-                  </div>
-                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.name}</div>
-                  <div className={`font-mono font-bold ${idx === 0 ? "text-yellow-500" : "text-cyan-400"}`}>
-                    {item.value.toLocaleString()}
-                  </div>
+        return (
+            <div key={`${type}-${item.rank}-${index}`} className="rank-item">
+                <span className="rank-num">{item.rank}</span>
+                <div className="user-info">
+                    <div className="avatar"></div>
+                    {item.name}
                 </div>
-              ))
-            )}
-          </div>
+                <div className="value-display">{displayValue}</div>
+            </div>
+        );
+    };
 
-          <div className="my-3 h-px bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-30" />
+    return (
+        <div className="dashboard-live-page">
+            {/* 扫描线效果 */}
+            <div className="scanlines"></div>
 
-          <div className="mb-4">
-            <p className="text-xl font-bold">📈 独具慧眼榜</p>
-            <p className="text-sm text-gray-500">投资回报率</p>
-          </div>
-          <div className="flex-1 space-y-2 overflow-auto scrollbar-thin scrollbar-thumb-gray-800">
-            {investmentRanking.length === 0 ? (
-              <div className="text-center text-gray-500 py-8">暂无数据</div>
-            ) : (
-              investmentRanking.map((item, idx) => (
-                <div
-                  key={`investment-${item.rank}-${idx}`}
-                  className={`flex items-center gap-3 rounded-lg p-3 ${
-                    idx === 0 ? "border border-yellow-500/30 bg-yellow-500/10" : idx < 3 ? "border border-cyan-500/20 bg-cyan-500/5" : "bg-gray-900/50"
-                  }`}
-                >
-                  <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
-                      idx === 0 ? "bg-yellow-500 text-black" : idx < 3 ? "bg-cyan-500/20 text-cyan-400" : "bg-gray-800 text-gray-400"
-                    }`}
-                  >
-                    {item.rank || idx + 1}
-                  </div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 text-base overflow-hidden">
-                     {item.avatar ? <img src={cleanUrl(item.avatar)} alt={item.name} className="w-full h-full object-cover" /> : item.name.charAt(0)}
-                  </div>
-                  <div className={`flex-1 font-semibold truncate ${idx === 0 ? "text-yellow-500" : ""}`}>{item.name}</div>
-                  <div className={`font-mono font-bold ${idx === 0 ? "text-yellow-500" : "text-cyan-400"}`}>
-                    {item.value}%
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
+            {/* 雷达装饰 */}
+            <div className="radar-decoration">
+                <div className="radar-line"></div>
+            </div>
 
-      {/* Center Panel - Phase & Countdown (Restored) */}
-      <div className="relative flex flex-1 flex-col items-center justify-center px-8 pt-32">
-        <div className="absolute left-1/2 top-8 -translate-x-1/2 text-center">
-          <h1
-            className="text-5xl font-bold tracking-wider"
-            style={{
-              background: "linear-gradient(45deg, #00F0FF, #FFD700, #00F0FF)",
-              backgroundSize: "200% 200%",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              animation: "gradientShift 3s ease-in-out infinite"
-            }}
-          >
-            BOHACK <span className="text-yellow-500" style={{ WebkitTextFillColor: "#FFD700", textShadow: "0 0 20px #FFD700" }}>2025</span>
-          </h1>
-          <p className="mt-3 text-base text-white/80">智能不在于孤岛，而在于连接。</p>
-        </div>
+            {/* 主网格布局 */}
+            <div className="dashboard-grid">
 
-        <p className="text-sm uppercase tracking-[0.2em] text-cyan-500/60">CURRENT PHASE</p>
-        <h2 className="mt-2 text-4xl font-bold">{phaseData.current_phase?.name || "Loading..."}</h2>
-        <p className="mt-3 text-lg text-gray-400">{phaseData.current_phase?.description || ""}</p>
-
-        <div className={`mt-8 flex items-center gap-2 font-mono ${isCritical ? "animate-pulse" : ""}`}>
-          <div className="flex flex-col items-center">
-            <span className={`text-7xl font-bold ${isCritical ? "text-red-500" : "text-cyan-400"}`} style={{ textShadow: isCritical ? "0 0 30px #FF3333" : "0 0 20px #00F0FF" }}>
-              {countdown.hours}
-            </span>
-            <span className="mt-2 text-sm text-gray-500">时</span>
-          </div>
-          <span className={`mb-6 text-6xl font-bold ${isCritical ? "text-red-500" : "text-cyan-400"}`}>:</span>
-          <div className="flex flex-col items-center">
-            <span className={`text-7xl font-bold ${isCritical ? "text-red-500" : "text-cyan-400"}`} style={{ textShadow: isCritical ? "0 0 30px #FF3333" : "0 0 20px #00F0FF" }}>
-              {countdown.minutes}
-            </span>
-            <span className="mt-2 text-sm text-gray-500">分</span>
-          </div>
-          <span className={`mb-6 text-6xl font-bold ${isCritical ? "text-red-500" : "text-cyan-400"}`}>:</span>
-          <div className="flex flex-col items-center">
-            <span className={`text-7xl font-bold ${isCritical ? "text-red-500" : "text-cyan-400"}`} style={{ textShadow: isCritical ? "0 0 30px #FF3333" : "0 0 20px #00F0FF" }}>
-              {countdown.seconds}
-            </span>
-            <span className="mt-2 text-sm text-gray-500">秒</span>
-          </div>
-        </div>
-
-        <div className="mt-12 w-full max-w-xl">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm font-medium text-gray-400">阶段进度</span>
-            <span className="font-mono text-sm font-bold text-cyan-400">{Math.round(progress)}%</span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-gray-800">
-            <div
-              className="h-full rounded-full transition-all duration-500"
-              style={{
-                width: `${progress}%`,
-                background: "linear-gradient(to right, #00F0FF, #FFD700)",
-                boxShadow: "0 0 10px rgba(0, 240, 255, 0.5)"
-              }}
-            />
-          </div>
-        </div>
-
-        <div className="mt-12 flex items-center gap-3 rounded-full border border-cyan-500/30 bg-cyan-500/5 px-6 py-3">
-          <span className="text-gray-400">Next:</span>
-          <span className="font-semibold text-cyan-400">{phaseData.next_phase?.name || "TBD"}</span>
-        </div>
-
-        {/* Red Packet Widget */}
-        <RedPacketWidget />
-
-        <div className="absolute bottom-8 left-8">
-          <Button variant="secondary" asChild>
-            <Link to="/">返回首页</Link>
-          </Button>
-        </div>
-      </div>
-
-      {/* Right Panel - Active Ads (Rotating) */}
-      <div
-        className={`relative flex flex-col border-l border-cyan-500/20 transition-all duration-500 ${
-          isRightCollapsed ? "w-[60px] px-2" : "w-1/4 px-6"
-        } py-6`}
-      >
-        <button
-          onClick={() => setIsRightCollapsed(!isRightCollapsed)}
-          className="absolute left-[-15px] top-6 z-20 flex h-[30px] w-[30px] items-center justify-center rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-sm transition-all hover:scale-110 hover:border-cyan-500/50 hover:bg-cyan-500/20"
-        >
-          {isRightCollapsed ? "▶" : "◀"}
-        </button>
-        <div className={`flex flex-1 flex-col transition-opacity ${isRightCollapsed ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
-          <div className="mb-4">
-            <p className="text-xl font-bold">🤝 合作伙伴</p>
-            <p className="text-sm text-gray-500">感谢以下赞助商的大力支持</p>
-          </div>
-
-          <div className="flex flex-1 flex-col items-center justify-center">
-            {ads.length === 0 ? (
-              <div className="flex min-h-[400px] w-full max-w-[280px] items-center justify-center rounded-xl border border-cyan-500/20 bg-gray-900/50 p-6">
-                <p className="text-gray-500">暂无广告信息</p>
-              </div>
-            ) : (
-              <>
-                <div className="flex min-h-[400px] w-full max-w-[280px] items-center justify-center rounded-xl border border-cyan-500/20 bg-gray-900/50 p-6 shadow-[0_0_15px_rgba(0,240,255,0.3),inset_0_0_15px_rgba(0,240,255,0.1)] relative overflow-hidden">
-                   {/* Ad Display */}
-                   <div className="absolute top-4 right-4">
-                      <span className="text-xs px-2 py-1 rounded-full border border-yellow-500/50 text-yellow-500 bg-yellow-500/10">
-                        AD
-                      </span>
-                   </div>
-                   
-                   <div className="flex flex-col items-center text-center">
-                      {currentAd?.imageUrl ? (
-                         <div className="w-full h-48 mb-4 rounded overflow-hidden">
-                            <img src={cleanUrl(currentAd.imageUrl)} alt={currentAd.title} className="w-full h-full object-contain" />
-                         </div>
-                      ) : (
-                        <div className="w-24 h-24 rounded-full flex items-center justify-center mb-6 text-4xl border-2 border-yellow-500 text-yellow-500">
-                           📢
+                {/* 左侧列：排行榜 */}
+                <div className="column">
+                    {/* 大亨榜（财富榜） */}
+                    <div className="panel assets-panel">
+                        <div className="panel-header">
+                            <span style={{ color: 'var(--neon-gold)' }}>🏆 ASSETS // 大亨榜</span>
                         </div>
-                      )}
-                      
-                      <h3 className="text-xl font-bold text-white mb-2 break-words max-w-full">
-                        {currentAd?.title}
-                      </h3>
-                      
-                      {currentAd?.weight && (
-                        <div className="text-xs text-gray-500 mt-2">
-                           Weight: {currentAd.weight}
+                        <div className="list-container">
+                            <div className="scroll-wrapper">
+                                {assetsRankings.map((item, index) => renderRankItem(item, index, 'assets'))}
+                                {assetsRankings.map((item, index) => renderRankItem(item, index + assetsRankings.length, 'assets'))}
+                            </div>
                         </div>
-                      )}
-                   </div>
-                </div>
-                
-                <div className="mt-4 flex gap-2 overflow-x-auto max-w-full pb-2 scrollbar-hide justify-center">
-                  {ads.map((_, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setCurrentAdIndex(idx)}
-                      className={`h-2 rounded-full transition-all flex-shrink-0 ${idx === currentAdIndex ? "w-6 bg-cyan-400" : "w-2 bg-gray-600"}`}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+                    </div>
 
-          <div className="mt-auto border-t border-cyan-500/20 pt-4">
-            <p className="mb-3 text-center text-xs uppercase tracking-[0.1em] text-gray-500">当前广告</p>
-            <div className="flex items-center gap-3 rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-3">
-                <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-md border border-cyan-500/20 bg-gray-900/50 text-xl`}>
-                  📢
+                    {/* 慧眼榜（ROI榜） */}
+                    <div className="panel roi-panel">
+                        <div className="panel-header">
+                            <span style={{ color: 'var(--neon-green)' }}>📈 ROI // 慧眼榜</span>
+                        </div>
+                        <div className="list-container">
+                            <div className="scroll-wrapper">
+                                {roiRankings.map((item, index) => renderRankItem(item, index, 'roi'))}
+                                {roiRankings.map((item, index) => renderRankItem(item, index + roiRankings.length, 'roi'))}
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold truncate">{currentAd?.title}</p>
+
+                {/* 中间列：时间轴 */}
+                <div className="column">
+                    <div className="panel center-panel">
+                        {/* 大时钟区域 */}
+                        <div className="clock-section">
+                            <div className="status-badge">EVENT LIVE STATUS: ACTIVE</div>
+                            <div className="big-time" ref={clockRef}>
+                                {formatTime(currentTime)}
+                            </div>
+                            <div className="date-display">{formatDate(currentTime)}</div>
+                        </div>
+
+                        {/* 下一阶段显示 */}
+                        <div className="next-stage-section">
+                            <div className="label">NEXT STAGE // 下一阶段</div>
+                            <div className="stage-title">{nextStage?.title || "LOADING..."}</div>
+                            <div className="countdown-display">T-MINUS: {countdown}</div>
+                        </div>
+
+                        {/* 流程时间轴 - Simplified or kept as is, but now below the new section */}
+                        <div className="timeline-container">
+                            {scheduleData.map((item) => (
+                                <div key={item.time} className={`timeline-item ${item.status}`}>
+                                    <div className="timeline-dot"></div>
+                                    <div className="t-time">{item.time}</div>
+                                    <div className="t-content">
+                                        <div className="t-title">{item.title}</div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
-              </div>
-          </div>
+
+                {/* 右侧列：赞助商 */}
+                <div className="column">
+                    <div className="panel right-panel">
+                        <div className="panel-header">
+                            <span style={{ color: 'var(--neon-pink)' }}>🤝 PARTNERS // 赞助商</span>
+                        </div>
+                        <div className="ad-grid">
+                            {advertisements.length > 0 ? (
+                                advertisements.map((ad, index) => (
+                                    <div
+                                        key={ad.id}
+                                        className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
+                                    >
+                                        <div className="partner-logo">🔳</div>
+                                        <div style={{ color: 'var(--neon-pink)', letterSpacing: '1px' }}>
+                                            {ad.title}
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                // 降级展示：使用mock数据显示10个占位符
+                                <>
+                                    {mockAdvertisements.map((ad, index) => (
+                                        <div
+                                            key={ad.id}
+                                            className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
+                                        >
+                                            <div className="partner-logo">🔳</div>
+                                            <div style={{ color: 'var(--neon-pink)', letterSpacing: '1px' }}>{ad.title}</div>
+                                        </div>
+                                    ))}
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
         </div>
-      </div>
-
-
-      </div>
-
-      {/* Offline Indicator */}
-      {isOffline && (
-        <div className="fixed bottom-4 right-4 flex items-center gap-2 text-xs text-gray-500">
-          <div className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
-          <span>Offline</span>
-        </div>
-      )}
-
-      <style>{`
-        @keyframes gradientShift {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-      `}</style>
-    </div>
-  );
+    );
 };
 
 export default DashboardLivePage;
