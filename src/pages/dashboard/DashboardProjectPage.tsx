@@ -10,11 +10,11 @@ const DashboardProjectPage = () => {
 
   return (
     <div className="space-y-8">
-      <BuyAdModal 
-        isOpen={isAdModalOpen} 
-        onClose={() => setIsAdModalOpen(false)} 
+      <BuyAdModal
+        isOpen={isAdModalOpen}
+        onClose={() => setIsAdModalOpen(false)}
       />
-      
+
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-3xl font-semibold text-text-head">项目提交</h1>
@@ -22,8 +22,8 @@ const DashboardProjectPage = () => {
             提交内容将用于技术验收与决赛评审。请确保信息准确，附件可在截止前反复更新。
           </p>
         </div>
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           onClick={() => setIsAdModalOpen(true)}
           className="flex items-center gap-2 border-primary/50 text-primary hover:bg-primary/10"
         >
@@ -31,57 +31,6 @@ const DashboardProjectPage = () => {
           Promote Project
         </Button>
       </header>
-
-      {/* 进度上报板块 - 新增 */}
-      <section className="rounded-md border border-accent-purple/30 bg-accent-purple/5 p-6 shadow-subtle">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-accent-purple" />
-            <h2 className="text-lg font-semibold text-text-head">进度上报 (投资者面板实时更新)</h2>
-          </div>
-          {lastUpdate && (
-            <div className="flex items-center gap-1 text-xs text-text-muted">
-              <Clock className="h-3 w-3" />
-              最后更新: {new Date(lastUpdate).toLocaleTimeString()}
-            </div>
-          )}
-        </div>
-        
-        <form onSubmit={handleUpdateProgress} className="flex flex-col gap-4 sm:flex-row sm:items-end">
-          <div className="flex-1 space-y-2">
-            <label className="text-sm font-medium text-text-head">当前完成百分比 (0-100)</label>
-            <div className="relative">
-              <Input 
-                type="number" 
-                min="0" 
-                max="100" 
-                value={progressFactor}
-                onChange={(e) => setProgressFactor(Number(e.target.value))}
-                placeholder="例如: 35" 
-                className="pr-12"
-              />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-text-muted">%</span>
-            </div>
-          </div>
-          <Button 
-            type="submit" 
-            disabled={isUpdatingProgress}
-            className="flex items-center gap-2 whitespace-nowrap"
-          >
-            {isUpdatingProgress ? "上报中..." : <><Send className="h-4 w-4" /> 提交进度</>}
-          </Button>
-        </form>
-        
-        {message && (
-          <p className={`mt-3 text-sm font-medium ${message.type === 'success' ? 'text-green-500' : 'text-red-500'}`}>
-            {message.text}
-          </p>
-        )}
-        
-        <p className="mt-4 text-xs text-text-muted">
-          提示：进度上报每 30 分钟限一次。自报进度会直接影响你的项目股价，请务必真实上报。评委在中期路演时会进行校准。
-        </p>
-      </section>
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <form className="space-y-5 rounded-md border border-border-main bg-bg-surface p-6 shadow-subtle">
