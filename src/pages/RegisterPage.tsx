@@ -274,7 +274,8 @@ const RegisterPage = () => {
       }
     } catch (error: any) {
       console.error("[RegisterPage] 报名失败:", error);
-      setApiError(error.message || "报名失败，请重试");
+      const errorMessage = error.message || "未知错误";
+      setApiError(`报名失败，请重试。\n错误信息：${errorMessage}\n\n您可以将此错误信息截图发送给工作人员以获得帮助。`);
     } finally {
       setIsFormSubmitting(false);
     }
