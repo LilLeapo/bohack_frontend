@@ -236,27 +236,36 @@ const DashboardProfilePage = () => {
                   <span>扫描二维码支付</span>
                 </button>
 
-                {/* Quick Actions - 展板和塔罗牌入口 */}
+                {/* Quick Actions - 展板、钱包、团队入口 */}
                 <div className="mt-4 space-y-3">
                   <div className="w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-3 gap-3">
                     <button
                       onClick={() => navigate('/live')}
-                      className="py-3 px-4 bg-gradient-to-r from-blue-500/10 to-purple-500/10 hover:from-blue-500/20 hover:to-purple-500/20 border border-blue-500/30 hover:border-blue-500/50 rounded-xl text-sm text-blue-400 transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 group"
+                      className="py-3 px-4 bg-gradient-to-r from-cyan-500/10 to-blue-500/10 hover:from-cyan-500/20 hover:to-blue-500/20 border border-cyan-500/30 hover:border-cyan-500/50 rounded-xl text-sm text-cyan-400 transition-all duration-300 hover:scale-[1.02] flex flex-col items-center justify-center gap-2 group"
                     >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2z" />
                       </svg>
                       <span>展板</span>
                     </button>
                     <button
-                      onClick={() => navigate('/tarot')}
-                      className="py-3 px-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 hover:from-purple-500/20 hover:to-pink-500/20 border border-purple-500/30 hover:border-purple-500/50 rounded-xl text-sm text-purple-400 transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 group"
+                      onClick={() => navigate('/wallet')}
+                      className="py-3 px-4 bg-gradient-to-r from-blue-500/10 to-purple-500/10 hover:from-blue-500/20 hover:to-purple-500/20 border border-blue-500/30 hover:border-blue-500/50 rounded-xl text-sm text-blue-400 transition-all duration-300 hover:scale-[1.02] flex flex-col items-center justify-center gap-2 group"
                     >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                       </svg>
-                      <span>塔罗牌</span>
+                      <span>钱包</span>
+                    </button>
+                    <button
+                      onClick={() => navigate('/team')}
+                      className="py-3 px-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 hover:from-purple-500/20 hover:to-pink-500/20 border border-purple-500/30 hover:border-purple-500/50 rounded-xl text-sm text-purple-400 transition-all duration-300 hover:scale-[1.02] flex flex-col items-center justify-center gap-2 group"
+                    >
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                      </svg>
+                      <span>团队</span>
                     </button>
                   </div>
                 </div>
@@ -318,9 +327,9 @@ const DashboardProfilePage = () => {
                 <div className="flex-1">
                   <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Current Phase</div>
                   <div className={`text-2xl md:text-3xl font-mono ${registrationStatus === 'approved' ? 'text-green-400' :
-                      registrationStatus === 'pending' ? 'text-blue-400 animate-pulse' :
-                        registrationStatus === 'rejected' ? 'text-red-400' :
-                          'text-yellow-400'
+                    registrationStatus === 'pending' ? 'text-blue-400 animate-pulse' :
+                      registrationStatus === 'rejected' ? 'text-red-400' :
+                        'text-yellow-400'
                     }`}>
                     {registrationStatus === null ? 'LOADING...' :
                       registrationStatus === 'approved' ? '审核通过，恭喜您成为参赛者' :
@@ -346,126 +355,34 @@ const DashboardProfilePage = () => {
               </div>
             </div>
 
-            {/* Project Information */}
+            {/* Resource Card - 现场资源 */}
             <div className="glass-premium rounded-2xl p-6 border border-white/10">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-medium text-white flex items-center gap-2">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              <h3 className="text-sm font-medium text-white mb-4">现场资源</h3>
+              <div className="space-y-3">
+                <div className="bg-black/30 p-4 rounded-xl border border-white/5">
+                  <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Wi-Fi SSID</div>
+                  <div className="text-sm text-white font-mono">BoHack_Secure</div>
+                </div>
+                <div
+                  className="bg-black/30 p-4 rounded-xl border border-white/5 cursor-pointer hover:bg-white/5 transition"
+                  onClick={showWaitingToast}
+                >
+                  <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Password</div>
+                  <div className="text-sm text-blue-400 font-mono hover:underline">Click2Reveal</div>
+                </div>
+                <div className="bg-black/30 p-4 rounded-xl border border-white/5">
+                  <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Support Desk</div>
+                  <div className="text-sm text-white font-mono">Booth #3 - Main Hall</div>
+                </div>
+                <button
+                  onClick={showWaitingToast}
+                  className="w-full bg-white/5 p-4 rounded-xl border border-white/10 hover:bg-white/10 hover:border-white/20 transition flex items-center justify-center gap-2"
+                >
+                  <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                   </svg>
-                  项目信息
-                </h3>
-                <span className="text-[10px] bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded border border-yellow-500/20">DRAFT</span>
-              </div>
-
-              <div className="space-y-4">
-                <div className="group">
-                  <label className="block text-[10px] text-gray-500 font-mono uppercase mb-2 group-focus-within:text-blue-400 transition-colors">Project Name</label>
-                  <input
-                    type="text"
-                    defaultValue="Neural Link V1"
-                    className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500/50 transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] text-gray-500 font-mono uppercase mb-2">Tagline</label>
-                  <input
-                    type="text"
-                    defaultValue="Connecting minds through code."
-                    className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500/50 transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] text-gray-500 font-mono uppercase mb-2">Repository URL</label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      defaultValue="github.com/neo/neural-link"
-                      className="flex-1 bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-sm text-gray-400 font-mono focus:outline-none focus:border-blue-500/50 transition-colors"
-                    />
-                    <button className="px-4 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition text-white">
-                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <button className="w-full mt-4 py-3 bg-blue-500/10 border border-blue-500/50 text-blue-400 rounded-xl text-sm font-medium hover:bg-blue-500/20 hover:scale-[1.01] transition-all flex items-center justify-center gap-2 group">
-                  <span>部署并提交</span>
-                  <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
+                  <span className="text-sm text-gray-400">查看导视图</span>
                 </button>
-              </div>
-            </div>
-
-            {/* Team & Resources - Mobile Stack, Desktop Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-              {/* Active Squad - Show only self */}
-              <div className="glass-premium rounded-2xl p-6 border border-white/10">
-                <h3 className="text-sm font-medium text-white mb-4">团队成员</h3>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={profile?.avatarUrl || `https://api.dicebear.com/7.x/notionists/svg?seed=${profile?.username || 'User'}`}
-                        className="w-10 h-10 rounded-full bg-black"
-                        alt=""
-                      />
-                      <div>
-                        <div className="text-sm text-gray-200">{profile?.username || '用户'} <span className="text-xs text-gray-600">(You)</span></div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] text-green-400 font-mono">MEMBER</span>
-                  </div>
-
-                  <button
-                    onClick={showWaitingToast}
-                    className="flex items-center justify-center gap-3 w-full p-3 rounded-xl hover:bg-white/5 border border-white/10 hover:border-white/20 transition group"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-gray-400 border border-white/10 group-hover:border-white/20">
-                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                      </svg>
-                    </div>
-                    <div className="text-sm text-gray-400 group-hover:text-gray-200 transition">邀请队友</div>
-                  </button>
-                </div>
-              </div>
-
-              {/* Field Resources */}
-              <div className="glass-premium rounded-2xl p-6 border border-white/10">
-                <h3 className="text-sm font-medium text-white mb-4">现场资源</h3>
-                <div className="space-y-3">
-                  <div className="bg-black/30 p-4 rounded-xl border border-white/5">
-                    <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Wi-Fi SSID</div>
-                    <div className="text-sm text-white font-mono">BoHack_Secure</div>
-                  </div>
-                  <div
-                    className="bg-black/30 p-4 rounded-xl border border-white/5 cursor-pointer hover:bg-white/5 transition"
-                    onClick={showWaitingToast}
-                  >
-                    <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Password</div>
-                    <div className="text-sm text-blue-400 font-mono hover:underline">Click2Reveal</div>
-                  </div>
-                  <div className="bg-black/30 p-4 rounded-xl border border-white/5">
-                    <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Support Desk</div>
-                    <div className="text-sm text-white font-mono">Booth #3 - Main Hall</div>
-                  </div>
-                  <button
-                    onClick={showWaitingToast}
-                    className="w-full bg-white/5 p-4 rounded-xl border border-white/10 hover:bg-white/10 hover:border-white/20 transition flex items-center justify-center gap-2"
-                  >
-                    <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                    </svg>
-                    <span className="text-sm text-gray-400">查看导视图</span>
-                  </button>
-                </div>
               </div>
             </div>
           </div>
