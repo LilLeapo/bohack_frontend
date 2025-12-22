@@ -1,16 +1,134 @@
 import apiClient from "./client";
-import type { ApiResponse, RankingResponseData } from "../../types/api";
+import type { ApiResponse } from "../../types/api";
+import type {
+  RankingItem,
+  RankingResponse,
+  RankingType,
+  RankingParams,
+  LeaderboardItem
+} from "../../types/ranking";
 
-export const rankingService = {
-  /**
-   * 获取排行榜
-   * @param type wealth (默认) 或 investment
-   * @param limit 数量限制 (默认100)
-   */
-  getRankings: async (type: string = "wealth", limit: number = 100): Promise<ApiResponse<RankingResponseData>> => {
-    return apiClient.get(`/public/leaderboard`, {
-      params: { type, limit }
-    });
+// 重新导出类型
+export type {
+  RankingItem,
+  RankingResponse,
+  RankingType,
+  RankingParams,
+  LeaderboardItem
+};
+
+/**
+ * 排行榜 API 服务
+ * 
+ * 后端接口：
+ * 1. GET /api/public/rankings?type=wealth - 财富榜（团队钱包余额）
+ * 2. GET /api/public/rankings?type=investment - 投资回报率榜
+ * 3. GET /api/v1/game/leaderboard?type=wealth - 游戏排行榜（旧接口）
+ */
+
+// ============= API 服务 =============
+
+/**
+ * 获取公共排行榜
+ * 公开接口，无需认证
+ * 
+ * @param type - 排行榜类型：wealth（财富榜）或 investment（投资回报率榜）
+ * @param limit - 返回数量限制，默认20，最大100
+ */
+export const getRankings = async (
+  type: RankingType = 'wealth',
+  limit: number = 20
+): Promise<RankingItem[]> => {
+  try {
+    const response = await apiClient.get(`/public/rankings?type=${type}&limit=${limit}`) as ApiResponse<RankingResponse>;
+    
+    if (!response.data?.list) {
+      return [];
+    }
+    
+    return response.data.list;
+  } catch (error) {
+    console.error("[RankingService] 获取排行榜失败:", error);
+    return [];
   }
+};
+
+/**
+ * 获取财富排行榜
+ */
+export const getWealthRankings = async (limit: number = 20): Promise<RankingItem[]> => {
+  return getRankings('wealth', limit);
+};
+
+/**
+ * 获取投资回报率排行榜
+ */
+export const getInvestmentRankings = async (limit: number = 20): Promise<RankingItem[]> => {
+  return getRankings('investment', limit);
+};
+
+/**
+ * 获取游戏排行榜（旧接口，兼容用）
+ * 
+ * @param type - 排行榜类型：wealth 或 investment_roi
+ */
+export const getLeaderboard = async (
+  type: 'wealth' | 'investment_roi' = 'wealth'
+): Promise<LeaderboardItem[]> => {
+  try {
+    const response = await apiClient.get(`/v1/game/leaderboard?type=${type}`) as ApiResponse<LeaderboardItem[]>;
+    
+    if (!response.data) {
+      return [];
+    }
+    
+    return response.data;
+  } catch (error) {
+    console.error("[RankingService] 获取游戏排行榜失败:", error);
+    return [];
+  }
+};
+
+/**
+ * 将旧格式排行榜数据转换为新格式
+ */
+export const convertLeaderboardToRanking = (items: LeaderboardItem[]): RankingItem[] => {
+  return items.map(item => ({
+    rank: item.rank,
+    name: item.team_name,
+    avatar: '',
+    value: item.value,
+    trend: 'stable' as const
+  }));
+};
+
+/**
+ * 智能获取排行榜（优先使用新接口，失败时回退到旧接口）
+ */
+export const getSmartRankings = async (
+  type: RankingType = 'wealth',
+  limit: number = 20
+): Promise<RankingItem[]> => {
+  // 优先尝试新接口
+  const rankings = await getRankings(type, limit);
+  
+  if (rankings.length > 0) {
+    return rankings;
+  }
+  
+  // 回退到旧接口
+  const leaderboardType = type === 'investment' ? 'investment_roi' : 'wealth';
+  const leaderboard = await getLeaderboard(leaderboardType);
+  
+  return convertLeaderboardToRanking(leaderboard);
+};
+
+export default {
+  getRankings,
+  getWealthRankings,
+  getInvestmentRankings,
+  getLeaderboard,
+  convertLeaderboardToRanking,
+  getSmartRankings
 };
 

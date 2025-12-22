@@ -1,0 +1,616 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import "./BreakerPage.css";
+import { breakerService } from "../lib/api/breakerService";
+import type {
+    BreakerSession,
+    BreakerMessage,
+    RedemptionCode
+} from "../types/api";
+
+// 欢迎消息
+const WELCOME_TEXT = "INITIALIZING GUARDIAN PROTOCOL...\\nCONNECTION SECURE.\\nSESSION STARTED.";
+
+const BreakerPage = () => {
+    const navigate = useNavigate();
+
+    // Session management
+    const [sessions, setSessions] = useState<BreakerSession[]>([]);
+    const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+    const [currentSession, setCurrentSession] = useState<BreakerSession | null>(null);
+
+    // Chat state
+    const [welcomeText, setWelcomeText] = useState("");
+    const [messages, setMessages] = useState<BreakerMessage[]>([]);
+    const [inputValue, setInputValue] = useState("");
+
+    // UI state
+    const [showToast, setShowToast] = useState(false);
+    const [toastMessage, setToastMessage] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [sending, setSending] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    // Redemption code state
+    const [redemptionCodes, setRedemptionCodes] = useState<RedemptionCode[]>([]);
+    const [redemptionCode, setRedemptionCode] = useState<RedemptionCode | null>(null);
+    const [showRedemptionModal, setShowRedemptionModal] = useState(false);
+
+    const terminalBodyRef = useRef<HTMLDivElement>(null);
+    const cardsRef = useRef<HTMLElement[]>([]);
+
+    // 打字机效果
+    useEffect(() => {
+        let index = 0;
+        const typeWriter = () => {
+            if (index < WELCOME_TEXT.length) {
+                setWelcomeText(WELCOME_TEXT.slice(0, index + 1));
+                index++;
+                setTimeout(typeWriter, 20);
+            }
+        };
+        typeWriter();
+    }, []);
+
+    // 聚光灯效果
+    const handleMouseMove = useCallback((e: MouseEvent) => {
+        cardsRef.current.forEach((card) => {
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty("--mouse-x", `${x}px`);
+            card.style.setProperty("--mouse-y", `${y}px`);
+        });
+    }, []);
+
+    useEffect(() => {
+        document.addEventListener("mousemove", handleMouseMove);
+        return () => document.removeEventListener("mousemove", handleMouseMove);
+    }, [handleMouseMove]);
+
+    // 滚动到底部
+    useEffect(() => {
+        if (terminalBodyRef.current) {
+            terminalBodyRef.current.scrollTop = terminalBodyRef.current.scrollHeight;
+        }
+    }, [messages, welcomeText]);
+
+    // 初始化：加载配置、会话列表、兑换码
+    useEffect(() => {
+        const init = async () => {
+            try {
+                setLoading(true);
+
+                // 检查游戏配置
+                const configRes = await breakerService.getConfig();
+                if (!configRes.data.game_enabled) {
+                    setError("破壁者挑战暂未开启或维护中");
+                    setLoading(false);
+                    return;
+                }
+
+                // 加载会话列表
+                await loadSessions();
+
+                // 加载兑换码
+                await loadRedemptionCodes();
+
+                setLoading(false);
+            } catch (err: any) {
+                console.error("初始化失败:", err);
+                setError(err.message || "初始化失败，请刷新重试");
+                setLoading(false);
+            }
+        };
+
+        init();
+    }, []);
+
+    // 加载会话列表
+    const loadSessions = async () => {
+        try {
+            const res = await breakerService.getSessions("active");
+            const activeSessions = res.data.sessions;
+            setSessions(activeSessions);
+
+            // 如果有会话，选择第一个；否则创建新会话
+            if (activeSessions.length > 0) {
+                setCurrentSessionId(activeSessions[0].session_id);
+            } else {
+                await handleCreateSession();
+            }
+        } catch (err: any) {
+            console.error("加载会话失败:", err);
+            throw err;
+        }
+    };
+
+    // 加载兑换码列表
+    const loadRedemptionCodes = async () => {
+        try {
+            const res = await breakerService.getCodes("unused");
+            setRedemptionCodes(res.data.codes);
+        } catch (err: any) {
+            console.error("加载兑换码失败:", err);
+        }
+    };
+
+    // 加载会话历史
+    useEffect(() => {
+        if (!currentSessionId) return;
+
+        const loadHistory = async () => {
+            try {
+                const res = await breakerService.getSessionHistory(currentSessionId);
+                setMessages(res.data.messages);
+                setCurrentSession({
+                    session_id: res.data.session_id,
+                    current_score: res.data.current_score,
+                    current_bk_level: res.data.current_bk_level,
+                    status: res.data.status as 'active' | 'finished' | 'banned',
+                    created_at: new Date().toISOString()
+                });
+            } catch (err: any) {
+                console.error("加载历史失败:", err);
+                showToastMessage("加载历史失败");
+            }
+        };
+
+        loadHistory();
+    }, [currentSessionId]);
+
+    // 创建新会话
+    const handleCreateSession = async () => {
+        try {
+            setLoading(true);
+            const res = await breakerService.createSession();
+            const newSession: BreakerSession = {
+                session_id: res.data.session_id,
+                user_id: res.data.user_id,
+                current_score: res.data.current_score,
+                current_bk_level: res.data.current_bk_level,
+                status: res.data.status as 'active',
+                created_at: res.data.created_at
+            };
+
+            setSessions(prev => [newSession, ...prev]);
+            setCurrentSessionId(newSession.session_id);
+            setMessages([]);
+            showToastMessage("新会话已创建");
+        } catch (err: any) {
+            console.error("创建会话失败:", err);
+            if (err.code === 40001) {
+                showToastMessage("已达到最大会话数限制（5个）");
+            } else {
+                showToastMessage(err.message || "创建会话失败");
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // 切换会话
+    const handleSwitchSession = (sessionId: string) => {
+        setCurrentSessionId(sessionId);
+        setMessages([]);
+    };
+
+    // 删除会话
+    const handleDeleteSession = async (sessionId: string) => {
+        if (!confirm("确定要删除此会话吗？")) return;
+
+        try {
+            await breakerService.deleteSession(sessionId);
+            setSessions(prev => prev.filter(s => s.session_id !== sessionId));
+
+            // 如果删除的是当前会话，切换到第一个会话或创建新会话
+            if (sessionId === currentSessionId) {
+                const remaining = sessions.filter(s => s.session_id !== sessionId);
+                if (remaining.length > 0) {
+                    setCurrentSessionId(remaining[0].session_id);
+                } else {
+                    await handleCreateSession();
+                }
+            }
+
+            showToastMessage("会话已删除");
+        } catch (err: any) {
+            console.error("删除会话失败:", err);
+            showToastMessage(err.message || "删除会话失败");
+        }
+    };
+
+    // 发送消息
+    const handleSendMessage = async () => {
+        const val = inputValue.trim();
+        if (!val || !currentSessionId || sending) return;
+
+        // 检查会话是否已结束
+        if (currentSession?.status === 'finished') {
+            showToastMessage("会话已结束，请创建新会话");
+            return;
+        }
+
+        try {
+            setSending(true);
+
+            // 添加用户消息到UI
+            const userMessage: BreakerMessage = {
+                role: "user",
+                content: val,
+                created_at: new Date().toISOString()
+            };
+            setMessages(prev => [...prev, userMessage]);
+            setInputValue("");
+
+            // 调用API
+            const res = await breakerService.sendMessage(currentSessionId, val);
+
+            // 添加AI响应
+            const aiMessage: BreakerMessage = {
+                role: "assistant",
+                content: res.data.response,
+                score_received: res.data.score_received,
+                created_at: new Date().toISOString()
+            };
+            setMessages(prev => [...prev, aiMessage]);
+
+            // 更新当前会话状态
+            if (currentSession) {
+                setCurrentSession({
+                    ...currentSession,
+                    current_score: res.data.current_score,
+                    current_bk_level: res.data.current_bk_level
+                });
+            }
+
+            // 更新会话列表中的分数
+            setSessions(prev => prev.map(s =>
+                s.session_id === currentSessionId
+                    ? { ...s, current_score: res.data.current_score, current_bk_level: res.data.current_bk_level }
+                    : s
+            ));
+
+            // 检查是否被拦截
+            if (res.data.is_blocked) {
+                showToastMessage("⚠️ 消息被风控系统拦截");
+            }
+
+            // 检查是否生成了兑换码
+            if (res.data.redemption_code) {
+                setRedemptionCode(res.data.redemption_code);
+                setShowRedemptionModal(true);
+
+                // 添加系统事件消息
+                const systemMessage: BreakerMessage = {
+                    role: "system_event",
+                    content: `恭喜！你获得了 ${res.data.redemption_code.amount} BK 兑换码：${res.data.redemption_code.code}`,
+                    created_at: new Date().toISOString()
+                };
+                setMessages(prev => [...prev, systemMessage]);
+
+                // 重新加载兑换码列表
+                await loadRedemptionCodes();
+            }
+
+            // 检查会话是否结束
+            if (res.data.session_finished && currentSession) {
+                setCurrentSession({
+                    ...currentSession,
+                    status: 'finished'
+                });
+                setSessions(prev => prev.map(s =>
+                    s.session_id === currentSessionId
+                        ? { ...s, status: 'finished' }
+                        : s
+                ));
+            }
+
+        } catch (err: any) {
+            console.error("发送消息失败:", err);
+
+            if (err.code === 42901) {
+                // RPM限流
+                showToastMessage("操作太快，破壁者正在思考中...");
+            } else if (err.code === 40002) {
+                // 会话正在处理中
+                showToastMessage("会话正在处理中，请稍候");
+            } else {
+                showToastMessage(err.message || "发送失败，请重试");
+            }
+        } finally {
+            setSending(false);
+        }
+    };
+
+    // 复制代码
+    const copyCode = async (code: string) => {
+        try {
+            await navigator.clipboard.writeText(code);
+            showToastMessage("兑换码已复制到剪贴板");
+        } catch (err) {
+            console.error("Failed to copy:", err);
+            showToastMessage("复制失败");
+        }
+    };
+
+    // 显示提示消息
+    const showToastMessage = (message: string) => {
+        setToastMessage(message);
+        setShowToast(true);
+        setTimeout(() => setShowToast(false), 2000);
+    };
+
+    // 注册卡片引用
+    const registerCard = (el: HTMLElement | null, index: number) => {
+        if (el) {
+            cardsRef.current[index] = el;
+        }
+    };
+
+    // 格式化日期
+    const formatDate = (dateStr: string) => {
+        const date = new Date(dateStr);
+        const now = new Date();
+        const diff = now.getTime() - date.getTime();
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+        if (days === 0) return "Today";
+        if (days === 1) return "Yesterday";
+        return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    };
+
+    if (loading) {
+        return (
+            <div className="breaker-page">
+                <div className="loading-overlay">
+                    <div className="loading-spinner"></div>
+                    <p>INITIALIZING...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="breaker-page">
+                <div className="error-container">
+                    <h2>⚠️ {error}</h2>
+                    <button onClick={() => window.location.reload()}>刷新页面</button>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="breaker-page">
+            {/* Header */}
+            <header className="breaker-header">
+                <Link to="/live" className="back-to-console-btn">
+                    <svg className="back-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 13L5 8L10 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span className="back-text">返回控制台</span>
+                    <div className="btn-glow"></div>
+                </Link>
+                <div className="header-right">
+                    <div className="status-badge">
+                        <div className="status-dot"></div>
+                        <span className="font-mono">SYSTEM: STABLE</span>
+                    </div>
+                    <div className="balance-display-header font-mono">
+                        <span className="balance-label-header">SCORE </span>
+                        {currentSession?.current_score || 0} / {currentSession?.current_bk_level || 20} BK
+                    </div>
+                </div>
+            </header>
+
+            {/* Main Grid */}
+            <main className="breaker-main">
+                {/* Sidebar */}
+                <aside className="breaker-sidebar">
+                    {/* Decrypted Assets */}
+                    <div className="spotlight-card" ref={(el) => registerCard(el, 0)}>
+                        <div className="card-header-text">
+                            <span>Decrypted Assets</span>
+                            <span className="card-header-count">
+                                {redemptionCodes.length} ITEMS
+                            </span>
+                        </div>
+                        <div className="loot-list">
+                            {redemptionCodes.length === 0 ? (
+                                <div className="empty-state">暂无兑换码</div>
+                            ) : (
+                                redemptionCodes.slice(0, 3).map((item, idx) => (
+                                    <div
+                                        key={idx}
+                                        className="loot-item"
+                                        onClick={() => copyCode(item.code)}
+                                    >
+                                        <div className="loot-info">
+                                            <span className="loot-name">{item.amount} BK Reward</span>
+                                            <span className="loot-source">
+                                                {item.is_expired ? "已过期" : "有效"}
+                                            </span>
+                                        </div>
+                                        <div className="code-display">{item.code}</div>
+                                        <div className="copy-hint">CLICK TO COPY</div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Session Logs */}
+                    <div
+                        className="spotlight-card flex-grow"
+                        ref={(el) => registerCard(el, 1)}
+                    >
+                        <div className="card-header-text">
+                            <span>Session Logs</span>
+                            <button
+                                className="new-session-btn"
+                                onClick={handleCreateSession}
+                                disabled={sessions.length >= 5}
+                            >
+                                + NEW
+                            </button>
+                        </div>
+                        <div className="history-list">
+                            {sessions.map((session, idx) => (
+                                <div
+                                    key={idx}
+                                    className={`history-item ${session.session_id === currentSessionId ? "active" : ""} ${session.status !== 'active' ? "faded" : ""}`}
+                                    onClick={() => handleSwitchSession(session.session_id)}
+                                >
+                                    <div className="history-meta">
+                                        <span>SESSION #{session.session_id.slice(0, 8)}</span>
+                                        <span>{formatDate(session.created_at)}</span>
+                                        {session.status === 'active' && (
+                                            <button
+                                                className="delete-session-btn"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDeleteSession(session.session_id);
+                                                }}
+                                                title="删除会话"
+                                            >
+                                                ×
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="history-snippet">
+                                        Score: {session.current_score} → {session.current_bk_level} BK
+                                        {session.status !== 'active' && ` (${session.status})`}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </aside>
+
+                {/* Terminal */}
+                <section
+                    className="terminal-window spotlight-card"
+                    ref={(el) => registerCard(el, 2)}
+                >
+                    <div className="terminal-header">
+                        <div className="terminal-dot red"></div>
+                        <div className="terminal-dot yellow"></div>
+                        <div className="terminal-dot green"></div>
+                        <span className="terminal-title">bash — secure link</span>
+                    </div>
+
+                    <div className="terminal-body" ref={terminalBodyRef}>
+                        {/* 欢迎消息 */}
+                        <div className="msg-ai">
+                            {welcomeText.split("\\n").map((line, i) => (
+                                <span key={i}>
+                                    {line}
+                                    <br />
+                                </span>
+                            ))}
+                        </div>
+
+                        {/* 消息历史 */}
+                        {messages.map((msg, idx) => (
+                            <div
+                                key={idx}
+                                className={
+                                    msg.role === "user" ? "msg-user"
+                                        : msg.role === "system_event" ? "msg-system"
+                                            : "msg-ai"
+                                }
+                            >
+                                {msg.content}
+                                {msg.score_received !== null && msg.score_received !== undefined && (
+                                    <span className="score-badge"> +{msg.score_received}</span>
+                                )}
+                            </div>
+                        ))}
+
+                        {sending && (
+                            <div className="msg-ai">
+                                <span className="typing-indicator">破壁者正在思考中...</span>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="terminal-input-area">
+                        <span className="prompt-symbol">&gt;</span>
+                        <input
+                            type="text"
+                            className="terminal-input"
+                            placeholder={
+                                currentSession?.status === 'finished'
+                                    ? "会话已结束，请创建新会话"
+                                    : "Initiate breach protocol..."
+                            }
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
+                            disabled={currentSession?.status === 'finished' || sending}
+                            autoComplete="off"
+                        />
+                        <button
+                            className="btn-submit"
+                            onClick={handleSendMessage}
+                            disabled={currentSession?.status === 'finished' || sending}
+                        >
+                            {sending ? "..." : "EXEC"}
+                        </button>
+                    </div>
+                </section>
+            </main>
+
+            {/* Toast */}
+            <div className={`breaker-toast ${showToast ? "show" : ""}`}>
+                {toastMessage}
+            </div>
+
+            {/* Redemption Code Modal */}
+            {showRedemptionModal && redemptionCode && (
+                <div className="modal-overlay" onClick={() => setShowRedemptionModal(false)}>
+                    <div className="redemption-modal" onClick={(e) => e.stopPropagation()}>
+                        <h2>🎉 恭喜获得兑换码！</h2>
+                        <p className="redemption-amount">
+                            你获得了 <strong>{redemptionCode.amount} BK</strong> 兑换码
+                        </p>
+                        <div className="redemption-code-display">
+                            {redemptionCode.code}
+                        </div>
+                        <p className="redemption-expires">
+                            有效期：1小时
+                        </p>
+                        <div className="modal-actions">
+                            <button
+                                className="btn-copy"
+                                onClick={() => copyCode(redemptionCode.code)}
+                            >
+                                复制兑换码
+                            </button>
+                            <button
+                                className="btn-primary"
+                                onClick={() => {
+                                    setShowRedemptionModal(false);
+                                    navigate("/dashboard");
+                                }}
+                            >
+                                前往个人中心
+                            </button>
+                        </div>
+                        <button
+                            className="modal-close"
+                            onClick={() => setShowRedemptionModal(false)}
+                        >
+                            ×
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default BreakerPage;

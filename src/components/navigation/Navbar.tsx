@@ -22,7 +22,10 @@ const navItems = [
   { label: "新闻公告", path: "/news" },
   { label: "活动日程", path: "/schedule" },
   { label: "常见问题", path: "/faq" },
-  { label: "联系我们", path: "/contact" }
+  { label: "联系我们", path: "/contact" },
+  { label: "展板", path: "/live" },
+  { label: "💰钱包", path: "/wallet", requireAuth: true },
+  { label: "👥团队", path: "/team", requireAuth: true }
 ];
 
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({
@@ -81,22 +84,24 @@ const Navbar = () => {
           </RouterLink>
 
           <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' }, justifyContent: 'center', gap: 3 }}>
-            {navItems.map((item) => (
-              <Button
-                key={item.path}
-                component={RouterLink}
-                to={item.path}
-                variant="text"
-                size="medium"
-                sx={{
-                  color: 'white',
-                  fontSize: '16px',
-                  fontWeight: 500
-                }}
-              >
-                {item.label}
-              </Button>
-            ))}
+            {navItems
+              .filter((item) => !('requireAuth' in item) || (item.requireAuth && user))
+              .map((item) => (
+                <Button
+                  key={item.path}
+                  component={RouterLink}
+                  to={item.path}
+                  variant="text"
+                  size="medium"
+                  sx={{
+                    color: 'white',
+                    fontSize: '16px',
+                    fontWeight: 500
+                  }}
+                >
+                  {item.label}
+                </Button>
+              ))}
           </Box>
 
           {/* Desktop: Right side */}
@@ -156,11 +161,13 @@ const Navbar = () => {
                   </IconButton>
                 </Box>
 
-                {navItems.map((item) => (
-                  <MenuItem key={item.path} component={RouterLink} to={item.path} onClick={toggleDrawer(false)} sx={{ color: 'white', fontSize: '16px', py: 1.5 }}>
-                    {item.label}
-                  </MenuItem>
-                ))}
+                {navItems
+                  .filter((item) => !('requireAuth' in item) || (item.requireAuth && user))
+                  .map((item) => (
+                    <MenuItem key={item.path} component={RouterLink} to={item.path} onClick={toggleDrawer(false)} sx={{ color: 'white', fontSize: '16px', py: 1.5 }}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
                 <Divider sx={{ my: 3, borderColor: 'rgba(255, 255, 255, 0.1)' }} />
                 {user ? (
                   <>

@@ -1,51 +1,35 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Input from "../../components/ui/Input";
 import Textarea from "../../components/ui/Textarea";
 import Button from "../../components/ui/Button";
-import { investmentService } from "../../lib/api/investmentService";
-import { Activity, Clock, Save, Send } from "lucide-react";
+import BuyAdModal from "../../components/sections/BuyAdModal";
+import { Megaphone } from "lucide-react";
 
 const DashboardProjectPage = () => {
-  const [progressFactor, setProgressFactor] = useState<number>(0);
-  const [isUpdatingProgress, setIsUpdatingProgress] = useState(false);
-  const [projectId, setProjectId] = useState<number | null>(null);
-  const [lastUpdate, setLastUpdate] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
-
-  // 模拟获取当前项目信息，实际应该从后端获取
-  useEffect(() => {
-    // 假设我们已经有了项目ID
-    setProjectId(1); 
-  }, []);
-
-  const handleUpdateProgress = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!projectId) return;
-
-    setIsUpdatingProgress(true);
-    setMessage(null);
-    try {
-      const response = await investmentService.updateProgress(projectId, progressFactor);
-      if (response.code === 0) {
-        setMessage({ type: 'success', text: "进度上报成功！" });
-        setLastUpdate(new Date().toISOString());
-      } else {
-        setMessage({ type: 'error', text: response.message });
-      }
-    } catch (err: any) {
-      setMessage({ type: 'error', text: err.message || "上报失败，请检查是否在频率限制内（30分钟）" });
-    } finally {
-      setIsUpdatingProgress(false);
-    }
-  };
+  const [isAdModalOpen, setIsAdModalOpen] = useState(false);
 
   return (
     <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold text-text-head">项目提交</h1>
-        <p className="text-sm text-text-body">
-          提交内容将用于技术验收与决赛评审。请确保信息准确，附件可在截止前反复更新。
-        </p>
+      <BuyAdModal 
+        isOpen={isAdModalOpen} 
+        onClose={() => setIsAdModalOpen(false)} 
+      />
+      
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-semibold text-text-head">项目提交</h1>
+          <p className="text-sm text-text-body">
+            提交内容将用于技术验收与决赛评审。请确保信息准确，附件可在截止前反复更新。
+          </p>
+        </div>
+        <Button 
+          variant="outline" 
+          onClick={() => setIsAdModalOpen(true)}
+          className="flex items-center gap-2 border-primary/50 text-primary hover:bg-primary/10"
+        >
+          <Megaphone className="w-4 h-4" />
+          Promote Project
+        </Button>
       </header>
 
       {/* 进度上报板块 - 新增 */}

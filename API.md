@@ -474,6 +474,9 @@ paths:
                         type: 'null'
                       phone:
                         type: 'null'
+                      role:
+                        type: string
+                        enum: ['contestant', 'experiencer', 'visitor', 'admin']
                     required:
                       - userId
                       - username
@@ -481,6 +484,7 @@ paths:
                       - avatarUrl
                       - bio
                       - phone
+                      - role
                     x-apifox-orders:
                       - userId
                       - username
@@ -488,6 +492,7 @@ paths:
                       - avatarUrl
                       - bio
                       - phone
+                      - role
                 required:
                   - code
                   - message
@@ -506,6 +511,7 @@ paths:
                   avatarUrl: null
                   bio: null
                   phone: null
+                  role: visitor
           headers: {}
           x-apifox-name: 示例 200
       security: []

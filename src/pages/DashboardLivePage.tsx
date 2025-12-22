@@ -1,0 +1,360 @@
+import { useEffect, useState, useRef } from 'react';
+import { getSmartRankings } from '../lib/api/rankingService';
+import { adService } from '../lib/api/adService';
+import type { RankingItem } from '../lib/api/rankingService';
+import type { Advertisement } from '../types/ad';
+import './DashboardLivePage.css';
+
+// Mock数据 - 大亨榜（财富榜）
+const mockAssetsRankings: RankingItem[] = [
+    { rank: 1, name: "CryptoKing_2024", value: 2458000, trend: "up" },
+    { rank: 2, name: "BlockchainMaster", value: 1892000, trend: "up" },
+    { rank: 3, name: "DeFiWhale", value: 1654000, trend: "down" },
+    { rank: 4, name: "SatoshiFan88", value: 1423000, trend: "up" },
+    { rank: 5, name: "ETHMaxi_Pro", value: 1287000, trend: "stable" },
+    { rank: 6, name: "Web3Builder", value: 1156000, trend: "up" },
+    { rank: 7, name: "NFTCollector", value: 998000, trend: "down" },
+    { rank: 8, name: "TokenTrader_X", value: 876000, trend: "up" },
+    { rank: 9, name: "SmartContractDev", value: 765000, trend: "stable" },
+    { rank: 10, name: "MetaverseExplorer", value: 654000, trend: "up" },
+    { rank: 11, name: "DAOMember_01", value: 543000, trend: "down" },
+    { rank: 12, name: "ZKProofGuru", value: 432000, trend: "up" },
+    { rank: 13, name: "Layer2Fan", value: 321000, trend: "stable" },
+    { rank: 14, name: "YieldFarmer", value: 210000, trend: "up" },
+    { rank: 15, name: "GasOptimizer", value: 198000, trend: "down" },
+];
+
+// Mock数据 - 慧眼榜（ROI榜）
+const mockRoiRankings: RankingItem[] = [
+    { rank: 1, name: "SharpEye_Trader", value: 892.5, trend: "up" },
+    { rank: 2, name: "AlphaHunter", value: 756.3, trend: "up" },
+    { rank: 3, name: "MarketOracle", value: 623.8, trend: "down" },
+    { rank: 4, name: "TrendSpotter99", value: 542.1, trend: "up" },
+    { rank: 5, name: "ValueInvestor", value: 487.6, trend: "stable" },
+    { rank: 6, name: "RiskManager_Pro", value: 423.4, trend: "up" },
+    { rank: 7, name: "QuickFlip_Master", value: 387.2, trend: "down" },
+    { rank: 8, name: "DiamondHands_88", value: 356.9, trend: "up" },
+    { rank: 9, name: "BullRunRider", value: 312.5, trend: "stable" },
+    { rank: 10, name: "PortfolioAce", value: 287.3, trend: "up" },
+    { rank: 11, name: "SwingTrader_X", value: 254.8, trend: "down" },
+    { rank: 12, name: "MomentumKing", value: 223.6, trend: "up" },
+    { rank: 13, name: "ContraryInvestor", value: 198.4, trend: "stable" },
+    { rank: 14, name: "EarlyAdopter_21", value: 176.2, trend: "up" },
+    { rank: 15, name: "PatientHolder", value: 154.7, trend: "down" },
+];
+
+// Mock广告数据
+const mockAdvertisements = [
+    { id: 1, title: "BLOCKCHAIN LABS" },
+    { id: 2, title: "CRYPTO VENTURE" },
+    { id: 3, title: "WEB3 STUDIO" },
+    { id: 4, title: "DEFI PROTOCOL" },
+    { id: 5, title: "NFT MARKETPLACE" },
+    { id: 6, title: "METAVERSE INC" },
+    { id: 7, title: "TOKEN FUND" },
+    { id: 8, title: "CHAIN CAPITAL" },
+    { id: 9, title: "SMART CONTRACT" },
+    { id: 10, title: "LAYER2 NETWORK" },
+];
+
+// 活动日程数据（从SchedulePage迁移）
+const scheduleData = [
+    { time: "09:00", title: "ENTRY & CHECK-IN", desc: "入场签到 / 身份核验", status: "past" },
+    { time: "09:30", title: "OPENING CEREMONY", desc: "开幕式 / 规则讲解", status: "past" },
+    { time: "10:00", title: "TEAM BUILDING", desc: "组队环节 / 破冰", status: "past" },
+    { time: "11:00", title: "HACKATHON START", desc: "黑客松正式开始 / 编码", status: "active" },
+    { time: "13:00", title: "LUNCH BREAK", desc: "午餐能量补给", status: "future" },
+    { time: "15:00", title: "MENTOR SESSION", desc: "导师辅导 / 技术支持", status: "future" },
+    { time: "18:00", title: "DINNER", desc: "晚餐 / 社交", status: "future" },
+    { time: "20:00", title: "GAMING NIGHT", desc: "娱乐赛 / 休息", status: "future" },
+    { time: "23:59", title: "FACILITY CLOSE", desc: "首日封馆", status: "future" }
+];
+
+const DashboardLivePage = () => {
+    // 使用mock数据作为初始值，避免页面闪烁
+    const [assetsRankings, setAssetsRankings] = useState<RankingItem[]>(mockAssetsRankings);
+    const [roiRankings, setRoiRankings] = useState<RankingItem[]>(mockRoiRankings);
+    const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
+    const [currentTime, setCurrentTime] = useState(new Date());
+    const [activeAdIndex, setActiveAdIndex] = useState(0);
+    const [nextStage, setNextStage] = useState<{ title: string; time: string } | null>(null);
+    const [countdown, setCountdown] = useState<string>('');
+
+    const clockRef = useRef<HTMLDivElement>(null);
+
+    // 初始化数据获取
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                // 获取财富榜（大亨榜）- 只有返回有效数据时才覆盖
+                const wealthData = await getSmartRankings('wealth', 15);
+                if (wealthData.length > 0) {
+                    setAssetsRankings(wealthData);
+                }
+
+                // 获取投资回报率榜（慧眼榜）- 只有返回有效数据时才覆盖
+                const investmentData = await getSmartRankings('investment', 15);
+                if (investmentData.length > 0) {
+                    setRoiRankings(investmentData);
+                }
+
+                // 获取广告/赞助商 - 只有返回有效数据时才覆盖
+                const adsResponse = await adService.getCurrentAds();
+                if (adsResponse.data && adsResponse.data.length > 0) {
+                    setAdvertisements(adsResponse.data);
+                }
+            } catch (error) {
+                console.error('[DashboardLivePage] 数据加载失败，继续使用mock数据:', error);
+                // API失败时保持mock数据，不需要再次设置
+            }
+        };
+
+        fetchData();
+
+        // 每30秒刷新一次排行榜数据
+        const refreshInterval = setInterval(fetchData, 30000);
+
+        return () => clearInterval(refreshInterval);
+    }, []);
+
+    // Timer & Status Logic (Clock, Glitch, Next Stage, Countdown)
+    useEffect(() => {
+        const timer = setInterval(() => {
+            const now = new Date();
+            setCurrentTime(now);
+
+            // Calculate Next Stage and Countdown
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentTotalMinutes = currentHour * 60 + currentMinute;
+
+            let foundNext = false;
+
+            for (const item of scheduleData) {
+                const [hStr, mStr] = item.time.split(':');
+                const h = parseInt(hStr, 10);
+                const m = parseInt(mStr, 10);
+                const itemTotalMinutes = h * 60 + m;
+
+                if (itemTotalMinutes > currentTotalMinutes) {
+                    setNextStage({ title: item.title, time: item.time });
+
+                    // Countdown
+                    let diffSeconds = (itemTotalMinutes - currentTotalMinutes) * 60 - now.getSeconds();
+                    if (diffSeconds < 0) diffSeconds = 0;
+
+                    const hours = Math.floor(diffSeconds / 3600);
+                    const minutes = Math.floor((diffSeconds % 3600) / 60);
+                    const seconds = diffSeconds % 60;
+
+                    setCountdown(
+                        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+                    );
+
+                    foundNext = true;
+                    break;
+                }
+            }
+
+            if (!foundNext) {
+                setNextStage({ title: "EVENT COMPLETED", time: "--:--" });
+                setCountdown("00:00:00");
+            }
+
+            // Glitch Effect
+            if (Math.random() > 0.95 && clockRef.current) {
+                clockRef.current.style.textShadow = '2px 2px red, -2px -2px blue';
+                setTimeout(() => {
+                    if (clockRef.current) {
+                        clockRef.current.style.textShadow = '0 0 20px var(--neon-blue)';
+                    }
+                }, 100);
+            }
+
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, []);
+
+    // 广告轮播
+    useEffect(() => {
+        if (advertisements.length === 0) return;
+
+        const adInterval = setInterval(() => {
+            setActiveAdIndex((prev) => (prev + 1) % advertisements.length);
+        }, 3500);
+
+        return () => clearInterval(adInterval);
+    }, [advertisements.length]);
+
+    // 榜单数值跳动效果
+    useEffect(() => {
+        const jumpInterval = setInterval(() => {
+            const randomRows = document.querySelectorAll('.assets-panel .value-display');
+            if (randomRows.length > 0) {
+                const randomRow = randomRows[Math.floor(Math.random() * Math.min(10, randomRows.length))] as HTMLElement;
+                if (randomRow) {
+                    const currentValue = parseInt(randomRow.innerText.replace(/[$,]/g, ''));
+                    const newValue = currentValue + Math.floor(Math.random() * 500);
+                    randomRow.innerText = '$' + newValue.toLocaleString();
+                    randomRow.style.color = '#fff';
+                    setTimeout(() => {
+                        randomRow.style.color = 'var(--neon-gold)';
+                    }, 200);
+                }
+            }
+        }, 800);
+
+        return () => clearInterval(jumpInterval);
+    }, [assetsRankings]);
+
+    // 格式化时间
+    const formatTime = (date: Date) => {
+        return date.toLocaleTimeString('en-GB', { hour12: false });
+    };
+
+    // 格式化日期
+    const formatDate = (date: Date) => {
+        const year = date.getFullYear();
+        const month = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+        const day = date.getDate();
+        return `${year}-${month}-${day.toString().padStart(2, '0')}`;
+    };
+
+    // 渲染排行榜项
+    const renderRankItem = (item: RankingItem, index: number, type: 'assets' | 'roi') => {
+        const displayValue = type === 'assets'
+            ? `$${Math.floor(item.value).toLocaleString()}`
+            : `+${item.value.toFixed(1)}%`;
+
+        return (
+            <div key={`${type}-${item.rank}-${index}`} className="rank-item">
+                <span className="rank-num">{item.rank}</span>
+                <div className="user-info">
+                    <div className="avatar"></div>
+                    {item.name}
+                </div>
+                <div className="value-display">{displayValue}</div>
+            </div>
+        );
+    };
+
+    return (
+        <div className="dashboard-live-page">
+            {/* 扫描线效果 */}
+            <div className="scanlines"></div>
+
+            {/* 雷达装饰 */}
+            <div className="radar-decoration">
+                <div className="radar-line"></div>
+            </div>
+
+            {/* 主网格布局 */}
+            <div className="dashboard-grid">
+
+                {/* 左侧列：排行榜 */}
+                <div className="column">
+                    {/* 大亨榜（财富榜） */}
+                    <div className="panel assets-panel">
+                        <div className="panel-header">
+                            <span style={{ color: 'var(--neon-gold)' }}>🏆 ASSETS // 大亨榜</span>
+                        </div>
+                        <div className="list-container">
+                            <div className="scroll-wrapper">
+                                {assetsRankings.map((item, index) => renderRankItem(item, index, 'assets'))}
+                                {assetsRankings.map((item, index) => renderRankItem(item, index + assetsRankings.length, 'assets'))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 慧眼榜（ROI榜） */}
+                    <div className="panel roi-panel">
+                        <div className="panel-header">
+                            <span style={{ color: 'var(--neon-green)' }}>📈 ROI // 慧眼榜</span>
+                        </div>
+                        <div className="list-container">
+                            <div className="scroll-wrapper">
+                                {roiRankings.map((item, index) => renderRankItem(item, index, 'roi'))}
+                                {roiRankings.map((item, index) => renderRankItem(item, index + roiRankings.length, 'roi'))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 中间列：时间轴 */}
+                <div className="column">
+                    <div className="panel center-panel">
+                        {/* 大时钟区域 */}
+                        <div className="clock-section">
+                            <div className="status-badge">EVENT LIVE STATUS: ACTIVE</div>
+                            <div className="big-time" ref={clockRef}>
+                                {formatTime(currentTime)}
+                            </div>
+                            <div className="date-display">{formatDate(currentTime)}</div>
+                        </div>
+
+                        {/* 下一阶段显示 */}
+                        <div className="next-stage-section">
+                            <div className="label">NEXT STAGE // 下一阶段</div>
+                            <div className="stage-title">{nextStage?.title || "LOADING..."}</div>
+                            <div className="countdown-display">T-MINUS: {countdown}</div>
+                        </div>
+
+                        {/* 流程时间轴 - Simplified or kept as is, but now below the new section */}
+                        <div className="timeline-container">
+                            {scheduleData.map((item) => (
+                                <div key={item.time} className={`timeline-item ${item.status}`}>
+                                    <div className="timeline-dot"></div>
+                                    <div className="t-time">{item.time}</div>
+                                    <div className="t-content">
+                                        <div className="t-title">{item.title}</div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* 右侧列：赞助商 */}
+                <div className="column">
+                    <div className="panel right-panel">
+                        <div className="panel-header">
+                            <span style={{ color: 'var(--neon-pink)' }}>🤝 PARTNERS // 赞助商</span>
+                        </div>
+                        <div className="ad-grid">
+                            {advertisements.length > 0 ? (
+                                advertisements.map((ad, index) => (
+                                    <div
+                                        key={ad.id}
+                                        className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
+                                    >
+                                        <div className="partner-logo">🔳</div>
+                                        <div style={{ color: 'var(--neon-pink)', letterSpacing: '1px' }}>
+                                            {ad.title}
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                // 降级展示：使用mock数据显示10个占位符
+                                <>
+                                    {mockAdvertisements.map((ad, index) => (
+                                        <div
+                                            key={ad.id}
+                                            className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
+                                        >
+                                            <div className="partner-logo">🔳</div>
+                                            <div style={{ color: 'var(--neon-pink)', letterSpacing: '1px' }}>{ad.title}</div>
+                                        </div>
+                                    ))}
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    );
+};
+
+export default DashboardLivePage;

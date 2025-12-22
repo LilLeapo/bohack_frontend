@@ -70,9 +70,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const refreshToken = localStorage.getItem("refresh_token");
     const userStr = localStorage.getItem("user");
 
+    console.log("initializeAuth Debug:", {
+      hasAccessToken: !!accessToken,
+      hasRefreshToken: !!refreshToken,
+      hasUserStr: !!userStr,
+      userStr
+    });
+
     if (accessToken && userStr) {
       try {
         const user = JSON.parse(userStr) as User;
+        console.log("initializeAuth: 解析用户数据成功", user);
         set({
           accessToken,
           refreshToken,
@@ -83,6 +91,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         console.error("Failed to parse user data:", error);
         get().logout();
       }
+    } else {
+      console.log("initializeAuth: 缺少认证信息，用户未登录");
     }
   }
 }));

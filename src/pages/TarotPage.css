@@ -1,0 +1,1285 @@
+/* TarotPage.css - 塔罗牌游戏样式 */
+
+.tarot-page {
+  font-family: "Georgia", "Times New Roman", serif;
+  background: linear-gradient(180deg, #0a0a12 0%, #0d0d1a 50%, #050508 100%);
+  min-height: 100vh;
+  color: #d4c4a8;
+  overflow-x: hidden;
+}
+
+/* 入场引言页面 */
+.intro-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0a12 0%, #0d0d1a 50%, #050508 100%);
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.intro-screen.hidden {
+  display: none;
+}
+
+.intro-text {
+  font-family: "LXGW WenKai", "Georgia", serif;
+  font-size: 18px;
+  color: #c8b8a0;
+  max-width: 650px;
+  text-align: center;
+  line-height: 2.6;
+  margin-bottom: 50px;
+  min-height: 280px;
+}
+
+.intro-text .typing-cursor {
+  color: #d4af37;
+  animation: blink 0.8s infinite;
+  font-weight: bold;
+}
+
+@keyframes blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.intro-btn {
+  padding: 16px 50px;
+  font-family: "LXGW WenKai", "Georgia", serif;
+  font-size: 16px;
+  font-weight: bold;
+  color: #d4af37;
+  background: transparent;
+  border: 2px solid rgba(212, 175, 55, 0.5);
+  border-radius: 30px;
+  cursor: pointer;
+  letter-spacing: 4px;
+  opacity: 0;
+  transition: all 0.4s ease;
+}
+
+.intro-btn.visible {
+  opacity: 1;
+}
+
+.intro-btn:hover {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: #d4af37;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+  transform: scale(1.05);
+}
+
+.tarot-container {
+  display: flex;
+  min-height: 100vh;
+  padding: 20px;
+  gap: 20px;
+}
+
+/* 量子粒子背景 */
+.quantum-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.quantum-particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.8), transparent);
+  border-radius: 50%;
+  animation: floatParticle 10s infinite ease-in-out;
+}
+
+@keyframes floatParticle {
+  0%,
+  100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateY(-50px) translateX(30px);
+    opacity: 0.6;
+  }
+}
+
+/* 左侧边栏 */
+.sidebar-left {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  z-index: 1;
+}
+
+.panel {
+  background: linear-gradient(
+    135deg,
+    rgba(20, 18, 30, 0.95),
+    rgba(15, 13, 25, 0.95)
+  );
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.panel-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d4af37;
+  letter-spacing: 1px;
+}
+
+/* 神经链路图鉴 */
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.codex-card {
+  aspect-ratio: 2/3;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(100, 100, 100, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.codex-card.locked {
+  filter: grayscale(1) brightness(0.4);
+}
+
+.codex-card.locked::after {
+  content: "?";
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.3);
+  position: absolute;
+}
+
+.codex-card.unlocked {
+  filter: none;
+}
+
+.codex-card.unlocked:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px currentColor;
+}
+
+.codex-card .codex-symbol {
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+
+.codex-card .codex-num {
+  font-size: 8px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 卡牌边框颜色 */
+.codex-card[data-rarity="legendary"].unlocked {
+  border-color: #ffd700;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+}
+.codex-card[data-rarity="epic"].unlocked {
+  border-color: #ff6b35;
+  box-shadow: 0 0 10px rgba(255, 107, 53, 0.4);
+}
+.codex-card[data-rarity="epic-red"].unlocked {
+  border-color: #dc2626;
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.4);
+}
+.codex-card[data-rarity="rare"].unlocked {
+  border-color: #00d4ff;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
+}
+.codex-card[data-rarity="uncommon"].unlocked {
+  border-color: #22c55e;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+}
+.codex-card[data-rarity="common"].unlocked {
+  border-color: #6b7280;
+}
+
+.codex-progress {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: #8b7355;
+}
+
+.codex-progress span {
+  color: #d4af37;
+  font-weight: bold;
+}
+
+/* 抽卡记录 */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  border-left: 3px solid;
+  font-size: 11px;
+}
+
+.history-item[data-rarity="legendary"] {
+  border-left-color: #ffd700;
+}
+.history-item[data-rarity="epic"] {
+  border-left-color: #ff6b35;
+}
+.history-item[data-rarity="epic-red"] {
+  border-left-color: #dc2626;
+}
+.history-item[data-rarity="rare"] {
+  border-left-color: #00d4ff;
+}
+.history-item[data-rarity="uncommon"] {
+  border-left-color: #22c55e;
+}
+.history-item[data-rarity="common"] {
+  border-left-color: #6b7280;
+}
+
+.history-item .amount.positive {
+  color: #d4af37;
+}
+.history-item .amount.negative {
+  color: #8b4513;
+}
+
+/* 中间主区域 */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  position: relative;
+}
+
+.title-section {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.main-title {
+  font-size: 48px;
+  font-weight: bold;
+  background: linear-gradient(180deg, #f4e4bc 0%, #d4af37 50%, #8b6914 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 8px;
+  margin-bottom: 8px;
+}
+
+.sub-title {
+  font-size: 13px;
+  color: #8b7355;
+  letter-spacing: 4px;
+}
+
+/* 抽卡区域 */
+.card-draw-area {
+  position: relative;
+  width: 100%;
+  max-width: 750px;
+  height: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 选择指针 */
+.selection-pointer {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+}
+
+.pointer-shape {
+  width: 0;
+  height: 0;
+  border-left: 18px solid transparent;
+  border-right: 18px solid transparent;
+  border-top: 32px solid #d4af37;
+  filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.8));
+}
+
+.pointer-shape::after {
+  content: "";
+  position: absolute;
+  top: -30px;
+  left: -11px;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 20px solid #f4e4bc;
+}
+
+/* 卡牌轨道容器 */
+.card-track-container {
+  position: relative;
+  width: 680px;
+  height: 300px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 18, 0.9),
+    rgba(5, 5, 10, 0.95)
+  );
+  border: 2px solid rgba(212, 175, 55, 0.3);
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(212, 175, 55, 0.15);
+}
+
+/* 高亮选中区域 */
+.selection-highlight {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 125px;
+  height: 284px;
+  border: 3px solid rgba(212, 175, 55, 0.6);
+  border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    rgba(212, 175, 55, 0.08) 0%,
+    rgba(212, 175, 55, 0.03) 50%,
+    rgba(212, 175, 55, 0.08) 100%
+  );
+  box-shadow:
+    0 0 25px rgba(212, 175, 55, 0.25),
+    inset 0 0 25px rgba(212, 175, 55, 0.08);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* 卡牌轨道 */
+.card-track {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 8px 0;
+  will-change: transform;
+}
+
+.card-track.animating {
+  transition: transform 4.5s cubic-bezier(0.1, 0.7, 0.15, 1);
+}
+
+/* 塔罗牌样式 */
+.tarot-card {
+  flex-shrink: 0;
+  width: 110px;
+  height: 270px;
+  margin: 0 8px;
+  border-radius: 8px;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.card-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #15131f 0%, #0c0a12 100%);
+}
+
+/* 卡牌边框 - 按稀有度 */
+.tarot-card[data-rarity="legendary"] .card-inner {
+  border: 3px solid #ffd700;
+  box-shadow:
+    0 0 25px rgba(255, 215, 0, 0.5),
+    inset 0 0 20px rgba(255, 215, 0, 0.1);
+}
+.tarot-card[data-rarity="epic"] .card-inner {
+  border: 3px solid #ff6b35;
+  box-shadow:
+    0 0 20px rgba(255, 107, 53, 0.5),
+    inset 0 0 15px rgba(255, 107, 53, 0.1);
+}
+.tarot-card[data-rarity="epic-red"] .card-inner {
+  border: 3px solid #dc2626;
+  box-shadow:
+    0 0 20px rgba(220, 38, 38, 0.5),
+    inset 0 0 15px rgba(220, 38, 38, 0.1);
+}
+.tarot-card[data-rarity="rare"] .card-inner {
+  border: 3px solid #00d4ff;
+  box-shadow:
+    0 0 20px rgba(0, 212, 255, 0.5),
+    inset 0 0 15px rgba(0, 212, 255, 0.1);
+}
+.tarot-card[data-rarity="uncommon"] .card-inner {
+  border: 3px solid #22c55e;
+  box-shadow:
+    0 0 15px rgba(34, 197, 94, 0.4),
+    inset 0 0 12px rgba(34, 197, 94, 0.1);
+}
+.tarot-card[data-rarity="common"] .card-inner {
+  border: 2px solid #4a4a5a;
+  box-shadow: 0 0 10px rgba(100, 100, 120, 0.3);
+}
+
+.card-artwork {
+  position: absolute;
+  top: 12px;
+  left: 8px;
+  right: 8px;
+  height: 120px;
+  background: linear-gradient(
+    135deg,
+    rgba(25, 22, 35, 0.95),
+    rgba(15, 13, 22, 0.95)
+  );
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  overflow: hidden;
+}
+
+.card-symbol {
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+.card-number {
+  position: absolute;
+  top: 138px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+.card-name {
+  position: absolute;
+  top: 155px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: bold;
+  color: #f4e4bc;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  letter-spacing: 2px;
+}
+
+.card-divider {
+  position: absolute;
+  top: 180px;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(212, 175, 55, 0.4),
+    transparent
+  );
+}
+
+.card-prize {
+  position: absolute;
+  top: 195px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.tarot-card[data-rarity="legendary"] .card-prize {
+  color: #ffd700;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+}
+.tarot-card[data-rarity="epic"] .card-prize {
+  color: #ff6b35;
+  text-shadow: 0 0 10px rgba(255, 107, 53, 0.6);
+}
+.tarot-card[data-rarity="epic-red"] .card-prize {
+  color: #dc2626;
+  text-shadow: 0 0 10px rgba(220, 38, 38, 0.6);
+}
+.tarot-card[data-rarity="rare"] .card-prize {
+  color: #00d4ff;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+}
+.tarot-card[data-rarity="uncommon"] .card-prize {
+  color: #22c55e;
+  text-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+}
+.tarot-card[data-rarity="common"] .card-prize {
+  color: #9ca3af;
+}
+
+.card-rarity {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* 抽卡按钮 */
+.draw-button {
+  margin-top: 25px;
+  padding: 16px 55px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #1a1510;
+  background: linear-gradient(180deg, #f4e4bc 0%, #d4af37 50%, #8b6914 100%);
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  letter-spacing: 4px;
+  box-shadow:
+    0 5px 25px rgba(0, 0, 0, 0.4),
+    0 0 35px rgba(212, 175, 55, 0.25);
+  transition: all 0.3s ease;
+}
+
+.draw-button:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow:
+    0 8px 35px rgba(0, 0, 0, 0.5),
+    0 0 50px rgba(212, 175, 55, 0.4);
+}
+
+.draw-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.draw-cost {
+  font-size: 12px;
+  color: #8b7355;
+  margin-top: 8px;
+  letter-spacing: 2px;
+}
+
+.back-link {
+  margin-top: 20px;
+  color: #8b7355;
+  font-size: 12px;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.back-link:hover {
+  color: #d4af37;
+}
+
+/* 右侧边栏 */
+.sidebar-right {
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  z-index: 1;
+}
+
+.balance-display {
+  text-align: center;
+  padding: 20px;
+}
+
+.balance-label {
+  font-size: 11px;
+  color: #8b7355;
+  margin-bottom: 5px;
+  letter-spacing: 2px;
+}
+
+.balance-value {
+  font-size: 34px;
+  font-weight: bold;
+  color: #d4af37;
+  text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+}
+
+.balance-unit {
+  font-size: 14px;
+  color: #cd853f;
+  margin-left: 5px;
+}
+
+.card-list {
+  font-size: 11px;
+  line-height: 2;
+  color: #8b7355;
+}
+
+.card-list-item {
+  display: flex;
+  justify-content: space-between;
+}
+
+.rules {
+  font-size: 11px;
+  color: #8b7355;
+  line-height: 1.8;
+}
+
+.rules .highlight {
+  color: #d4af37;
+}
+
+/* 卡牌详情弹窗 */
+.card-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 50px;
+  animation: modalAppear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 900px;
+}
+
+@keyframes modalAppear {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotateY(180deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg);
+  }
+}
+
+/* 大卡牌展示 */
+.card-display-large {
+  width: 260px;
+  height: 420px;
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.card-display-large[data-rarity="legendary"] {
+  border: 4px solid #ffd700;
+  box-shadow:
+    0 0 60px rgba(255, 215, 0, 0.6),
+    0 0 100px rgba(255, 215, 0, 0.3);
+  animation: legendaryGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes legendaryGlow {
+  from {
+    box-shadow:
+      0 0 60px rgba(255, 215, 0, 0.6),
+      0 0 100px rgba(255, 215, 0, 0.3);
+  }
+  to {
+    box-shadow:
+      0 0 80px rgba(255, 215, 0, 0.8),
+      0 0 140px rgba(255, 215, 0, 0.5);
+  }
+}
+
+.card-display-large[data-rarity="epic"] {
+  border: 4px solid #ff6b35;
+  box-shadow:
+    0 0 50px rgba(255, 107, 53, 0.6),
+    0 0 90px rgba(255, 107, 53, 0.3);
+}
+
+.card-display-large[data-rarity="epic-red"] {
+  border: 4px solid #dc2626;
+  box-shadow:
+    0 0 50px rgba(220, 38, 38, 0.6),
+    0 0 90px rgba(220, 38, 38, 0.3);
+}
+
+.card-display-large[data-rarity="rare"] {
+  border: 4px solid #00d4ff;
+  box-shadow:
+    0 0 50px rgba(0, 212, 255, 0.6),
+    0 0 90px rgba(0, 212, 255, 0.3);
+}
+
+.card-display-large[data-rarity="uncommon"] {
+  border: 4px solid #22c55e;
+  box-shadow:
+    0 0 40px rgba(34, 197, 94, 0.5),
+    0 0 80px rgba(34, 197, 94, 0.25);
+}
+
+.card-display-large[data-rarity="common"] {
+  border: 3px solid #6b7280;
+  box-shadow: 0 0 30px rgba(107, 114, 128, 0.4);
+}
+
+.large-card-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #1a1825 0%, #0f0d15 100%);
+}
+
+.large-card-artwork {
+  position: absolute;
+  top: 18px;
+  left: 14px;
+  right: 14px;
+  height: 180px;
+  background: linear-gradient(
+    135deg,
+    rgba(28, 25, 40, 0.95),
+    rgba(18, 16, 28, 0.95)
+  );
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 70px;
+}
+
+.large-card-number {
+  position: absolute;
+  top: 205px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+.large-card-name {
+  position: absolute;
+  top: 228px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+  color: #f4e4bc;
+  letter-spacing: 4px;
+}
+
+.large-card-prize {
+  position: absolute;
+  top: 265px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.card-display-large[data-rarity="legendary"] .large-card-prize {
+  color: #ffd700;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+}
+.card-display-large[data-rarity="epic"] .large-card-prize {
+  color: #ff6b35;
+  text-shadow: 0 0 15px rgba(255, 107, 53, 0.7);
+}
+.card-display-large[data-rarity="epic-red"] .large-card-prize {
+  color: #dc2626;
+  text-shadow: 0 0 15px rgba(220, 38, 38, 0.7);
+}
+.card-display-large[data-rarity="rare"] .large-card-prize {
+  color: #00d4ff;
+  text-shadow: 0 0 15px rgba(0, 212, 255, 0.7);
+}
+.card-display-large[data-rarity="uncommon"] .large-card-prize {
+  color: #22c55e;
+  text-shadow: 0 0 12px rgba(34, 197, 94, 0.6);
+}
+.card-display-large[data-rarity="common"] .large-card-prize {
+  color: #9ca3af;
+}
+
+.large-card-divider {
+  position: absolute;
+  top: 300px;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(212, 175, 55, 0.5),
+    transparent
+  );
+}
+
+.large-card-lore {
+  position: absolute;
+  top: 312px;
+  left: 18px;
+  right: 18px;
+  font-size: 10px;
+  color: #a0a0a0;
+  line-height: 1.5;
+  text-align: center;
+  font-style: italic;
+}
+
+.large-card-rarity {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* 卡牌描述区 */
+.card-description {
+  max-width: 380px;
+  color: #d4c4a8;
+}
+
+.desc-title {
+  font-size: 26px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  letter-spacing: 3px;
+}
+
+.desc-story {
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 18px;
+  color: #a09080;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  border-left: 3px solid rgba(212, 175, 55, 0.4);
+}
+
+.desc-twist {
+  font-size: 14px;
+  line-height: 1.8;
+  padding: 15px;
+  background: linear-gradient(
+    135deg,
+    rgba(212, 175, 55, 0.15),
+    rgba(212, 175, 55, 0.05)
+  );
+  border-radius: 8px;
+  color: #d4af37;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+
+.desc-twist::before {
+  content: "『 神谕反转 』";
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  opacity: 0.7;
+  font-style: normal;
+}
+
+.desc-result {
+  padding: 15px 20px;
+  background: linear-gradient(
+    135deg,
+    rgba(30, 28, 40, 0.9),
+    rgba(20, 18, 30, 0.9)
+  );
+  border-radius: 10px;
+  text-align: center;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.result-label {
+  font-size: 11px;
+  color: #8b7355;
+  margin-bottom: 5px;
+}
+
+.result-value {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.result-value.positive {
+  color: #d4af37;
+}
+.result-value.negative {
+  color: #8b4513;
+}
+
+.close-modal-btn {
+  margin-top: 20px;
+  padding: 12px 35px;
+  font-size: 15px;
+  font-weight: bold;
+  color: #1a1510;
+  background: linear-gradient(180deg, #f4e4bc 0%, #d4af37 50%, #8b6914 100%);
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.close-modal-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.5);
+}
+
+/* 终局回信弹窗样式优化 - 从底部滚动到中央 */
+.achievement-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.98);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.achievement-content {
+  text-align: center;
+  max-width: 750px;
+  width: 90%;
+  padding: 30px;
+}
+
+/* 信件容器 - 从底部滚动到中央 */
+.achievement-letter-container {
+  position: relative;
+  transform: translateY(100vh);
+  opacity: 0;
+}
+
+.achievement-letter-container.animate-in {
+  animation: slideUpFromBottom 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes slideUpFromBottom {
+  0% {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.achievement-eye {
+  font-size: 60px;
+  margin-bottom: 15px;
+  animation: eyePulse 2s ease-in-out infinite;
+}
+
+@keyframes eyePulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 30px #d4af37);
+  }
+  50% {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 60px #d4af37);
+  }
+}
+
+.achievement-title {
+  font-size: 24px;
+  color: #d4af37;
+  letter-spacing: 4px;
+  margin-bottom: 20px;
+  text-shadow: 0 0 30px rgba(212, 175, 55, 0.8);
+}
+
+.achievement-letter {
+  text-align: left;
+  font-family: "LXGW WenKai", "Georgia", serif;
+  font-size: 15px;
+  line-height: 2.4;
+  color: #ffffff;
+  padding: 30px 35px;
+  background: linear-gradient(
+    145deg,
+    rgba(20, 18, 30, 0.95),
+    rgba(10, 8, 15, 0.95)
+  );
+  border-radius: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  max-height: 55vh;
+  overflow-y: auto;
+  margin-bottom: 20px;
+  position: relative;
+  box-shadow: 0 0 60px rgba(212, 175, 55, 0.15);
+}
+
+.achievement-letter::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #d4af37, transparent);
+}
+
+.achievement-letter em {
+  color: #d4af37;
+  font-style: normal;
+  text-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+}
+
+.achievement-letter strong {
+  color: #f4e4bc;
+}
+
+.achievement-letter .highlight {
+  display: block;
+  margin: 20px 0;
+  padding: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(212, 175, 55, 0.1),
+    rgba(212, 175, 55, 0.03)
+  );
+  border-radius: 12px;
+  border-left: 4px solid #d4af37;
+  font-style: italic;
+}
+
+.achievement-letter .signature {
+  margin-top: 30px;
+  text-align: right;
+  color: #8b7355;
+  font-style: italic;
+}
+
+/* 保留旧版样式兼容 */
+.achievement-text {
+  font-size: 16px;
+  line-height: 2.2;
+  color: #c0b0a0;
+  margin-bottom: 30px;
+}
+
+.achievement-text em {
+  color: #d4af37;
+  font-style: normal;
+}
+
+.achievement-close {
+  padding: 15px 50px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #d4af37;
+  background: transparent;
+  border: 2px solid rgba(212, 175, 55, 0.5);
+  border-radius: 30px;
+  cursor: pointer;
+  letter-spacing: 3px;
+  transition: all 0.3s ease;
+}
+
+.achievement-close:hover {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: #d4af37;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+  transform: scale(1.05);
+}
+
+/* 警告提示 */
+.warning-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #991b1b, #7f1d1d);
+  color: #fecaca;
+  padding: 15px 30px;
+  border-radius: 10px;
+  border: 1px solid #d4af37;
+  font-weight: bold;
+  z-index: 3000;
+}
+
+/* 滚动条 */
+.tarot-page ::-webkit-scrollbar {
+  width: 5px;
+}
+.tarot-page ::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+.tarot-page ::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.4);
+  border-radius: 3px;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .tarot-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sidebar-left,
+  .sidebar-right {
+    width: 100%;
+    max-width: 600px;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .sidebar-left .panel,
+  .sidebar-right .panel {
+    flex: 1;
+    min-width: 250px;
+  }
+
+  .card-track-container {
+    width: 100%;
+    max-width: 680px;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-title {
+    font-size: 32px;
+    letter-spacing: 4px;
+  }
+
+  .card-track-container {
+    width: 100%;
+    height: 250px;
+  }
+
+  .tarot-card {
+    width: 90px;
+    height: 220px;
+    margin: 0 6px;
+  }
+
+  .card-artwork {
+    height: 100px;
+    font-size: 32px;
+  }
+
+  .card-number {
+    top: 108px;
+    font-size: 9px;
+  }
+
+  .card-name {
+    top: 123px;
+    font-size: 11px;
+  }
+
+  .card-divider {
+    top: 145px;
+  }
+
+  .card-prize {
+    top: 155px;
+    font-size: 14px;
+  }
+
+  .modal-content {
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .card-display-large {
+    width: 200px;
+    height: 320px;
+  }
+
+  .card-description {
+    text-align: center;
+  }
+}

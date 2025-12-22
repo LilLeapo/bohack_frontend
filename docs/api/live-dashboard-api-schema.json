@@ -1,0 +1,420 @@
+{
+  "api_name": "直播看板页面API",
+  "base_url": "/api/public",
+  "version": "1.0",
+  "description": "用于 /live 直播看板页面的所有后端接口",
+  "endpoints": [
+    {
+      "name": "获取当前时间轴状态",
+      "path": "/public/timeline/current",
+      "method": "GET",
+      "description": "获取活动当前进行中的阶段信息、下一阶段信息以及服务器当前时间。用于显示倒计时、进度条和阶段描述。",
+      "polling_interval": 30,
+      "authentication_required": false,
+      "request": {
+        "params": {},
+        "query": {},
+        "body": null
+      },
+      "response": {
+        "success": {
+          "code": 0,
+          "message": "success",
+          "data": {
+            "current_server_time": 1734192000000,
+            "current_phase": {
+              "id": "phase_coding",
+              "name": "Coding & Focus Time",
+              "description": "专注编码时间，创造你的作品！",
+              "start_time": 1734192000000,
+              "end_time": 1734206400000,
+              "type": "coding"
+            },
+            "next_phase": {
+              "name": "投资市场开放",
+              "start_time": 1734206400000
+            }
+          }
+        },
+        "error": {
+          "code": 500,
+          "message": "服务器内部错误"
+        }
+      },
+      "fields": {
+        "current_server_time": {
+          "type": "number",
+          "required": true,
+          "description": "服务器当前时间戳（毫秒）",
+          "example": 1734192000000
+        },
+        "current_phase": {
+          "type": "object | null",
+          "required": true,
+          "description": "当前阶段信息，null表示无当前阶段",
+          "properties": {
+            "id": {
+              "type": "string",
+              "required": true,
+              "description": "阶段唯一标识符",
+              "example": "phase_coding"
+            },
+            "name": {
+              "type": "string",
+              "required": true,
+              "description": "阶段名称（显示在页面中央）",
+              "example": "Coding & Focus Time"
+            },
+            "description": {
+              "type": "string",
+              "required": true,
+              "description": "阶段描述（显示在名称下方）",
+              "example": "专注编码时间，创造你的作品！"
+            },
+            "start_time": {
+              "type": "number",
+              "required": true,
+              "description": "阶段开始时间戳（毫秒）",
+              "example": 1734192000000
+            },
+            "end_time": {
+              "type": "number",
+              "required": true,
+              "description": "阶段结束时间戳（毫秒）",
+              "example": 1734206400000
+            },
+            "type": {
+              "type": "string",
+              "required": true,
+              "description": "阶段类型，如：coding、break、presentation、investment等",
+              "example": "coding"
+            }
+          }
+        },
+        "next_phase": {
+          "type": "object | null",
+          "required": true,
+          "description": "下一阶段信息，null表示无下一阶段",
+          "properties": {
+            "name": {
+              "type": "string",
+              "required": true,
+              "description": "下一阶段名称",
+              "example": "投资市场开放"
+            },
+            "start_time": {
+              "type": "number",
+              "required": true,
+              "description": "下一阶段开始时间戳（毫秒）",
+              "example": 1734206400000
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "获取财富排行榜",
+      "path": "/public/rankings",
+      "method": "GET",
+      "description": "获取团队BK（虚拟货币）总资产排行榜，按资产从高到低排序。用于显示在页面左侧的'赛博大亨榜'。",
+      "polling_interval": 15,
+      "authentication_required": false,
+      "request": {
+        "params": {},
+        "query": {
+          "type": {
+            "type": "string",
+            "required": true,
+            "description": "排行榜类型，固定值：wealth",
+            "example": "wealth",
+            "enum": ["wealth"]
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "返回数量限制，默认20，最大100",
+            "example": 20,
+            "default": 20,
+            "min": 1,
+            "max": 100
+          }
+        },
+        "body": null
+      },
+      "response": {
+        "success": {
+          "code": 0,
+          "message": "success",
+          "data": {
+            "list": [
+              {
+                "rank": 1,
+                "name": "Neural Ninjas",
+                "avatar": "https://cdn.example.com/avatars/neural-ninjas.png",
+                "value": 15400,
+                "trend": "up"
+              },
+              {
+                "rank": 2,
+                "name": "Quantum Coders",
+                "avatar": "",
+                "value": 12800,
+                "trend": "stable"
+              }
+            ]
+          }
+        },
+        "error": {
+          "code": 400,
+          "message": "参数错误：type必须为wealth或investment"
+        }
+      },
+      "fields": {
+        "list": {
+          "type": "array",
+          "required": true,
+          "description": "排行榜列表，按rank升序排列",
+          "items": {
+            "rank": {
+              "type": "number",
+              "required": true,
+              "description": "排名，从1开始",
+              "example": 1
+            },
+            "name": {
+              "type": "string",
+              "required": true,
+              "description": "团队名称",
+              "example": "Neural Ninjas"
+            },
+            "avatar": {
+              "type": "string",
+              "required": true,
+              "description": "团队头像URL，空字符串表示无头像",
+              "example": "https://cdn.example.com/avatars/neural-ninjas.png"
+            },
+            "value": {
+              "type": "number",
+              "required": true,
+              "description": "BK总资产数值（整数）",
+              "example": 15400
+            },
+            "trend": {
+              "type": "string",
+              "required": true,
+              "description": "趋势：up（上升）、down（下降）、stable（稳定）",
+              "example": "up",
+              "enum": ["up", "down", "stable"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "获取投资排行榜",
+      "path": "/public/rankings",
+      "method": "GET",
+      "description": "获取投资回报率排行榜，按投资回报率从高到低排序。用于显示在页面左侧的'独具慧眼榜'。",
+      "polling_interval": 15,
+      "authentication_required": false,
+      "request": {
+        "params": {},
+        "query": {
+          "type": {
+            "type": "string",
+            "required": true,
+            "description": "排行榜类型，固定值：investment",
+            "example": "investment",
+            "enum": ["investment"]
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "返回数量限制，默认20，最大100",
+            "example": 20,
+            "default": 20,
+            "min": 1,
+            "max": 100
+          }
+        },
+        "body": null
+      },
+      "response": {
+        "success": {
+          "code": 0,
+          "message": "success",
+          "data": {
+            "list": [
+              {
+                "rank": 1,
+                "name": "Investor Alpha",
+                "avatar": "https://cdn.example.com/avatars/investor-alpha.png",
+                "value": 285,
+                "trend": "up"
+              },
+              {
+                "rank": 2,
+                "name": "Shark Tank",
+                "avatar": "",
+                "value": 210,
+                "trend": "up"
+              }
+            ]
+          }
+        },
+        "error": {
+          "code": 400,
+          "message": "参数错误：type必须为wealth或investment"
+        }
+      },
+      "fields": {
+        "list": {
+          "type": "array",
+          "required": true,
+          "description": "排行榜列表，按rank升序排列",
+          "items": {
+            "rank": {
+              "type": "number",
+              "required": true,
+              "description": "排名，从1开始",
+              "example": 1
+            },
+            "name": {
+              "type": "string",
+              "required": true,
+              "description": "团队/投资者名称",
+              "example": "Investor Alpha"
+            },
+            "avatar": {
+              "type": "string",
+              "required": true,
+              "description": "头像URL，空字符串表示无头像",
+              "example": "https://cdn.example.com/avatars/investor-alpha.png"
+            },
+            "value": {
+              "type": "number",
+              "required": true,
+              "description": "投资回报率百分比（整数），如285表示+285%",
+              "example": 285
+            },
+            "trend": {
+              "type": "string",
+              "required": true,
+              "description": "趋势：up（上升）、down（下降）、stable（稳定）",
+              "example": "up",
+              "enum": ["up", "down", "stable"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "获取看板配置（赞助商信息）",
+      "path": "/public/dashboard/config",
+      "method": "GET",
+      "description": "获取直播看板页面的配置信息，主要包括赞助商列表。赞助商信息会在页面右侧轮播展示。",
+      "polling_interval": 60,
+      "authentication_required": false,
+      "request": {
+        "params": {},
+        "query": {},
+        "body": null
+      },
+      "response": {
+        "success": {
+          "code": 0,
+          "message": "success",
+          "data": {
+            "sponsors": [
+              {
+                "id": 1,
+                "name": "TechCorp",
+                "logo": "https://cdn.example.com/sponsors/techcorp-logo.png",
+                "tier": "gold"
+              },
+              {
+                "id": 2,
+                "name": "InnovateLab",
+                "logo": "https://cdn.example.com/sponsors/innovate-lab-logo.png",
+                "tier": "gold"
+              },
+              {
+                "id": 3,
+                "name": "FutureFund",
+                "logo": "",
+                "tier": "silver"
+              }
+            ]
+          }
+        },
+        "error": {
+          "code": 500,
+          "message": "服务器内部错误"
+        }
+      },
+      "fields": {
+        "sponsors": {
+          "type": "array",
+          "required": true,
+          "description": "赞助商列表",
+          "items": {
+            "id": {
+              "type": "number",
+              "required": true,
+              "description": "赞助商唯一ID",
+              "example": 1
+            },
+            "name": {
+              "type": "string",
+              "required": true,
+              "description": "赞助商名称",
+              "example": "TechCorp"
+            },
+            "logo": {
+              "type": "string",
+              "required": true,
+              "description": "Logo图片URL，空字符串表示无Logo",
+              "example": "https://cdn.example.com/sponsors/techcorp-logo.png"
+            },
+            "tier": {
+              "type": "string",
+              "required": true,
+              "description": "赞助等级：gold（金牌）、silver（银牌）、bronze（铜牌）",
+              "example": "gold",
+              "enum": ["gold", "silver", "bronze"]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "common_response_format": {
+    "code": {
+      "type": "number",
+      "description": "状态码：0=成功，非0=失败",
+      "values": {
+        "0": "成功",
+        "400": "请求参数错误",
+        "404": "资源不存在",
+        "500": "服务器内部错误"
+      }
+    },
+    "message": {
+      "type": "string",
+      "description": "响应消息",
+      "example": "success"
+    },
+    "data": {
+      "type": "object",
+      "description": "响应数据（成功时）"
+    }
+  },
+  "notes": [
+    "所有接口均为公开接口，无需认证",
+    "前端会对接口进行定时轮询，建议后端实现缓存机制",
+    "时间戳必须为毫秒级Unix时间戳（13位数字）",
+    "排行榜数据应保证实时性和准确性",
+    "图片资源URL应使用HTTPS",
+    "确保后端允许前端域名进行跨域请求（CORS）"
+  ]
+}
