@@ -41,11 +41,11 @@ export const getRankings = async (
 ): Promise<RankingItem[]> => {
   try {
     const response = await apiClient.get(`/public/rankings?type=${type}&limit=${limit}`) as ApiResponse<RankingResponse>;
-    
+
     if (!response.data?.list) {
       return [];
     }
-    
+
     return response.data.list;
   } catch (error) {
     console.error("[RankingService] 获取排行榜失败:", error);
@@ -77,11 +77,11 @@ export const getLeaderboard = async (
 ): Promise<LeaderboardItem[]> => {
   try {
     const response = await apiClient.get(`/v1/game/leaderboard?type=${type}`) as ApiResponse<LeaderboardItem[]>;
-    
+
     if (!response.data) {
       return [];
     }
-    
+
     return response.data;
   } catch (error) {
     console.error("[RankingService] 获取游戏排行榜失败:", error);
@@ -111,16 +111,59 @@ export const getSmartRankings = async (
 ): Promise<RankingItem[]> => {
   // 优先尝试新接口
   const rankings = await getRankings(type, limit);
-  
+
   if (rankings.length > 0) {
     return rankings;
   }
-  
+
   // 回退到旧接口
   const leaderboardType = type === 'investment' ? 'investment_roi' : 'wealth';
   const leaderboard = await getLeaderboard(leaderboardType);
-  
+
   return convertLeaderboardToRanking(leaderboard);
+};
+
+// ============= RankingsPage 兼容服务 =============
+// 用于支持 RankingsPage.tsx 的 API 调用格式
+
+import type { RankingResponseData, RankingItem as ApiRankingItem, RankScope } from "../../types/api";
+
+/**
+ * 获取资产排行榜（兼容 RankingsPage）
+ * 与后端 /api/v1/game/rank 接口对接
+ */
+export const getAssetRankings = async (): Promise<{
+  code: number;
+  message: string;
+  data: RankingResponseData;
+}> => {
+  try {
+    const response = await apiClient.get('/v1/game/rank') as ApiResponse<RankingResponseData>;
+    return {
+      code: 0,
+      message: 'success',
+      data: response.data
+    };
+  } catch (error: any) {
+    console.error("[RankingService] 获取资产排行榜失败:", error);
+    return {
+      code: -1,
+      message: error.message || '获取排行榜失败',
+      data: {
+        rank_scope: 'USER' as RankScope,
+        list: [],
+        current_user_rank: null
+      }
+    };
+  }
+};
+
+/**
+ * 命名导出的 rankingService 对象
+ * 用于 RankingsPage.tsx 的兼容调用
+ */
+export const rankingService = {
+  getRankings: getAssetRankings
 };
 
 export default {
@@ -129,6 +172,8 @@ export default {
   getInvestmentRankings,
   getLeaderboard,
   convertLeaderboardToRanking,
-  getSmartRankings
+  getSmartRankings,
+  getAssetRankings,
+  rankingService
 };
 
