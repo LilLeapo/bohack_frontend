@@ -213,6 +213,14 @@ const RegisterPage = () => {
   };
 
   const onSubmit = async (values: RegistrationFormData) => {
+    // 过滤掉空的 pastActivities 项
+    if (values.pastActivities && values.pastActivities.length > 0) {
+      const filteredActivities = values.pastActivities.filter(
+        activity => activity.name.trim() !== "" && activity.description.trim() !== ""
+      );
+      setValue("pastActivities", filteredActivities);
+    }
+
     // 检查表单验证是否通过
     const isValid = await trigger();
     if (!isValid) {
