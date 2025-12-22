@@ -17,6 +17,8 @@ import { useAuthStore } from "../../stores/authStore";
 
 const navItems = [
   { label: "首页", path: "/" },
+  { label: "排行榜", path: "/rankings" },
+  { label: "投资面板", path: "/investment" },
   { label: "新闻公告", path: "/news" },
   { label: "活动日程", path: "/schedule" },
   { label: "常见问题", path: "/faq" },

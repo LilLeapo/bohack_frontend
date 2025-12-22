@@ -1,6 +1,9 @@
 import { Routes, Route } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 import HomePage from "../pages/HomePage";
+import RankingsPage from "../pages/RankingsPage";
+import InvestmentPanelPage from "../pages/InvestmentPanelPage";
+import ProjectInvestmentDetailPage from "../pages/ProjectInvestmentDetailPage";
 import SchedulePage from "../pages/SchedulePage";
 import NewsPage from "../pages/NewsPage";
 import NewsDetailPage from "../pages/NewsDetailPage";
@@ -28,6 +31,9 @@ const AppRoutes = () => {
 
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/rankings" element={<RankingsPage />} />
+        <Route path="/investment" element={<InvestmentPanelPage />} />
+        <Route path="/investment/projects/:projectId" element={<ProjectInvestmentDetailPage />} />
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/news" element={<NewsPage />} />
         <Route path="/news/:newsId" element={<NewsDetailPage />} />

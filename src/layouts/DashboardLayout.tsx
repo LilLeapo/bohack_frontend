@@ -8,6 +8,8 @@ const dashboardNav = [
   { label: "概览", path: "/dashboard" },
   { label: "我的报名", path: "/dashboard/registration" },
   { label: "项目提交", path: "/dashboard/project" },
+  { label: "资产与投资", path: "/investment" },
+  { label: "排行榜", path: "/rankings" },
   { label: "通知中心", path: "/dashboard/notifications" },
   { label: "个人资料", path: "/dashboard/profile" }
 ];

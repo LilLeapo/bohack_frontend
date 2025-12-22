@@ -104,13 +104,147 @@ export interface ProjectRequest {
 export interface Project {
   projectId: number;
   userId: number;
+  team_id?: number | null;
   title: string;
   description: string;
   repoUrl: string;
   demoUrl: string;
+  is_excellent: boolean;
+  progress_factor: number;
+  last_progress_update: string | null;
+  base_valuation: number;
+  total_invested: number;
+  total_shares: number;
+  available_shares: number;
+  last_trade_price: number | null;
   createdAt: string;
   updatedAt: string;
 }
+
+// Ranking types
+export type RankScope = "USER" | "TEAM";
+
+export interface RankingItem {
+  rank: number;
+  display_name: string;
+  avatar: string;
+  balance: number;
+  owner_id: number;
+}
+
+export interface CurrentUserRank {
+  rank: number;
+  display_name: string;
+  avatar: string;
+  balance: number;
+  owner_id: number;
+}
+
+export interface RankingResponseData {
+  rank_scope: RankScope;
+  list: RankingItem[];
+  current_user_rank: CurrentUserRank | null;
+}
+
+// Investment types
+export interface InvestmentPanelItem {
+  project_id: number;
+  project_title: string;
+  team_id: number;
+  team_name: string;
+  avatar: string;
+  progress_factor: number;
+  progress_percent: number;
+  base_valuation: number;
+  total_invested: number;
+  current_valuation: number;
+  stock_price: number;
+  last_trade_price: number | null;
+  last_progress_update: string | null;
+  updated_at: string;
+}
+
+export interface ProjectInvestmentDetail extends Project {
+  team?: {
+    team_id: number;
+    team_name: string;
+    leader_name: string;
+    leader_avatar: string;
+    total_bk_balance: number;
+  } | null;
+  progress_logs: Array<{
+    old_value: number | null;
+    new_value: number;
+    actor_name: string;
+    actor_type: string;
+    note: string | null;
+    created_at: string;
+  }>;
+}
+
+export interface MarketStats {
+  total_projects: number;
+  total_invested: number;
+  total_valuation: number;
+  avg_progress: number;
+  top_project: {
+    project_id: number;
+    title: string;
+    valuation: number;
+  } | null;
+}
+
+// Stock types
+export interface PlaceOrderRequest {
+  side: "BUY" | "SELL";
+  price: number;
+  quantity: number;
+}
+
+export interface StockOrder {
+  order_id: number;
+  project_id: number;
+  side: "BUY" | "SELL";
+  price: number;
+  quantity: number;
+  filled_quantity: number;
+  status: "PENDING" | "PARTIAL" | "FILLED" | "CANCELLED";
+  created_at: string;
+}
+
+export interface StockHolding {
+  project_id: number;
+  project_title: string;
+  quantity: number;
+  avg_cost: number;
+  current_price: number;
+  market_value: number;
+}
+
+export interface OrderBook {
+  project_id: number;
+  last_price: number | null;
+  bids: Array<{ price: number; quantity: number }>;
+  asks: Array<{ price: number; quantity: number }>;
+}
+
+export interface StockTrade {
+  trade_id: number;
+  price: number;
+  quantity: number;
+  created_at: string;
+}
+
+// Progress update types
+export interface ProgressUpdateRequest {
+  progress_factor: number;
+}
+
+export interface ProgressOverrideRequest {
+  progress_factor: number;
+  note: string;
+}
+
 
 // Upload types
 export interface UploadImageResponse {
