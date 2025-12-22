@@ -213,14 +213,6 @@ const RegisterPage = () => {
   };
 
   const onSubmit = async (values: RegistrationFormData) => {
-    // 过滤掉空的 pastActivities 项
-    if (values.pastActivities && values.pastActivities.length > 0) {
-      const filteredActivities = values.pastActivities.filter(
-        activity => activity.name.trim() !== "" && activity.description.trim() !== ""
-      );
-      setValue("pastActivities", filteredActivities);
-    }
-
     // 检查表单验证是否通过
     const isValid = await trigger();
     if (!isValid) {
@@ -243,6 +235,12 @@ const RegisterPage = () => {
         }
       }
 
+      // 过滤掉空的 pastActivities 项
+      const filteredActivities = values.pastActivities?.filter(
+        activity => activity.name && activity.name.trim() !== "" &&
+          activity.description && activity.description.trim() !== ""
+      ) || [];
+
       const note: RegistrationNote = {
         basicInfo: {
           nickname: values.nickname,
@@ -257,7 +255,7 @@ const RegisterPage = () => {
         },
         skills: {
           technicalSkills: values.technicalSkills,
-          pastActivities: values.pastActivities,
+          pastActivities: filteredActivities,
           portfolioLinks: values.portfolioLinks,
         },
         reflections: {

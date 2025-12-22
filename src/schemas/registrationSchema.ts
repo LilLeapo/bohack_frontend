@@ -39,8 +39,8 @@ export const skillsSchema = z.object({
   pastActivities: z
     .array(
       z.object({
-        name: z.string().min(1, "请输入活动/项目名称"),
-        description: z.string().min(1, "请输入描述"),
+        name: z.string().optional().default(""),
+        description: z.string().optional().default(""),
       })
     )
     .optional(),
