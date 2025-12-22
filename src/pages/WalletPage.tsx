@@ -17,6 +17,7 @@ import {
   type MyTeamInfo,
   type TeamMember,
 } from "../lib/api/teamService";
+import { redeemCode } from "../lib/api/redeemService";
 import apiClient from "../lib/api/client";
 import type { ApiResponse } from "../types/api";
 import "./WalletPage.css";
@@ -43,8 +44,11 @@ const WalletPage = () => {
 
   // P2P 转账状态
   const [p2pTargetUid, setP2pTargetUid] = useState<string>("");
-  const [p2pTargetUser, setP2pTargetUser] = useState<{ uid: number; username: string } | null>(null);
-  const [isSearchingUser, setIsSearchingUser] = useState(false);
+
+  // 兑换码弹窗状态
+  const [showRedeemModal, setShowRedeemModal] = useState(false);
+  const [redeemCodeInput, setRedeemCodeInput] = useState("");
+  const [isRedeeming, setIsRedeeming] = useState(false);
 
   // 加载数据
   const loadData = useCallback(async () => {
@@ -182,47 +186,25 @@ const WalletPage = () => {
     return null;
   };
 
-  // 查找用户信息
-  const searchUser = async (uid: number) => {
-    setIsSearchingUser(true);
-    setError(null);
-    setP2pTargetUser(null);
-
-    try {
-      const response = await apiClient.get(`/user/info/${uid}`) as ApiResponse<{ uid: number; username: string; avatarUrl?: string }>;
-      if (response.code === 0 && response.data) {
-        setP2pTargetUser({
-          uid: response.data.uid,
-          username: response.data.username,
-        });
-      } else {
-        setError("未找到该用户");
-      }
-    } catch (err) {
-      setError("查找用户失败");
-    } finally {
-      setIsSearchingUser(false);
-    }
-  };
-
-  // 处理输入 UID 或扫码内容
-  const handleP2pTargetInput = async (value: string) => {
+  // 处理输入 UID 或扫码内容（仅更新状态，不进行实时查找）
+  const handleP2pTargetInput = (value: string) => {
     setP2pTargetUid(value);
-    setP2pTargetUser(null);
-
-    if (!value.trim()) return;
-
-    const uid = parseQrCode(value.trim());
-    if (uid && uid !== user?.uid) {
-      await searchUser(uid);
-    } else if (uid === user?.uid) {
-      setError("不能给自己转账");
-    }
   };
 
   // P2P 转账
   const handleP2pTransfer = async () => {
-    if (!user || !p2pTargetUser || !transferAmount) return;
+    if (!user || !transferAmount) return;
+
+    // 解析目标UID
+    const targetUid = parseQrCode(p2pTargetUid.trim());
+    if (!targetUid) {
+      setError("请输入有效的用户ID");
+      return;
+    }
+    if (targetUid === user.uid) {
+      setError("不能给自己转账");
+      return;
+    }
 
     const amount = parseFloat(transferAmount);
     if (isNaN(amount) || amount <= 0) {
@@ -240,18 +222,17 @@ const WalletPage = () => {
 
     try {
       const result = await p2pTransfer({
-        to_uid: p2pTargetUser.uid,
+        to_uid: targetUid,
         amount,
         client_txn_id: generateClientTxnId("p2p", user.uid),
-        memo: transferMemo || `转账给 ${p2pTargetUser.username}`,
+        memo: transferMemo || `转账给用户 ${targetUid}`,
       });
 
       setUserBalance(result.current_balance);
-      setSuccess(`成功向 ${p2pTargetUser.username} 转账 ${amount} BOC`);
+      setSuccess(`成功转账 ${amount} BOC`);
       setTransferAmount("");
       setTransferMemo("");
       setP2pTargetUid("");
-      setP2pTargetUser(null);
 
       // 刷新流水
       loadData();
@@ -289,11 +270,36 @@ const WalletPage = () => {
     return true;
   });
 
-  // 格式化钱包地址
-  const formatWalletAddress = () => {
-    if (!user) return "0x...";
-    const uid = user.uid.toString().padStart(8, '0');
-    return `0x${uid.slice(0, 3)}...${uid.slice(-4)}`;
+  // 格式化用户UID
+  const formatUserUID = () => {
+    if (!user) return "UID: --";
+    return `UID: ${user.uid}`;
+  };
+
+  // 处理兑换码提交
+  const handleRedeemSubmit = async () => {
+    if (!redeemCodeInput.trim()) {
+      setError("请输入兑换码");
+      return;
+    }
+
+    setIsRedeeming(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const result = await redeemCode(redeemCodeInput.trim());
+      setSuccess(`兑换成功！获得 ${result.amount} BOC`);
+      setUserBalance(prev => prev + result.amount);
+      setRedeemCodeInput("");
+      setShowRedeemModal(false);
+      // 刷新数据
+      loadData();
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setIsRedeeming(false);
+    }
   };
 
   // 格式化余额
@@ -376,10 +382,7 @@ const WalletPage = () => {
 
           <div className="wallet-address-badge glass-premium">
             <div className="wallet-address-dot"></div>
-            <span className="wallet-address-text">{formatWalletAddress()}</span>
-            <svg className="wallet-address-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
+            <span className="wallet-address-text">{formatUserUID()}</span>
           </div>
         </header>
 
@@ -415,8 +418,12 @@ const WalletPage = () => {
                   <div className="wallet-currency">BoCoin (BOC)</div>
 
                   <div className="wallet-card-actions">
-                    <button className="wallet-btn-primary">充值</button>
-                    <button className="wallet-btn-secondary">提现</button>
+                    <button
+                      className="wallet-btn-primary wallet-btn-full"
+                      onClick={() => setShowRedeemModal(true)}
+                    >
+                      充值
+                    </button>
                   </div>
                 </div>
               </div>
@@ -517,37 +524,21 @@ const WalletPage = () => {
                     </div>
 
                     <div className="wallet-form-group">
-                      <label className="wallet-form-label">Recipient (User ID / Email)</label>
+                      <label className="wallet-form-label">Recipient (User ID)</label>
                       <div className="wallet-input-wrapper">
                         <input
                           type="text"
-                          placeholder="1024 或 user@bohack.top"
+                          placeholder="请输入用户ID"
                           value={p2pTargetUid}
                           onChange={(e) => handleP2pTargetInput(e.target.value)}
                           className="wallet-input"
                         />
                         <div className="wallet-input-icon">
-                          {isSearchingUser ? (
-                            <div className="wallet-spinner-small"></div>
-                          ) : (
-                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                            </svg>
-                          )}
+                          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                          </svg>
                         </div>
                       </div>
-                      {p2pTargetUser && (
-                        <div className="wallet-recipient-found">
-                          <div className="wallet-recipient-avatar">
-                            {p2pTargetUser.username.charAt(0).toUpperCase()}
-                          </div>
-                          <div className="wallet-recipient-info">
-                            <span className="wallet-recipient-name">{p2pTargetUser.username}</span>
-                            <span className="wallet-recipient-uid">UID: {p2pTargetUser.uid}</span>
-                          </div>
-                          <span className="wallet-recipient-verified">✓ 已确认</span>
-                        </div>
-                      )}
                     </div>
 
                     <div className="wallet-form-group">
@@ -589,7 +580,7 @@ const WalletPage = () => {
                     <button
                       type="submit"
                       className="wallet-submit-btn"
-                      disabled={isTransferring || !transferAmount || (!p2pTargetUser && sourceAccount === "personal")}
+                      disabled={isTransferring || !transferAmount || (!p2pTargetUid.trim() && sourceAccount === "personal")}
                     >
                       <div className="wallet-submit-overlay"></div>
                       <span>{isTransferring ? "处理中..." : "Confirm Transfer"}</span>
@@ -687,6 +678,53 @@ const WalletPage = () => {
               </div>
             </div>
           </>
+        )}
+
+        {/* 兑换码弹窗 */}
+        {showRedeemModal && (
+          <div className="wallet-modal-overlay" onClick={() => setShowRedeemModal(false)}>
+            <div className="wallet-modal glass-premium" onClick={e => e.stopPropagation()}>
+              <div className="wallet-modal-header">
+                <h3>充值兑换</h3>
+                <button
+                  className="wallet-modal-close"
+                  onClick={() => setShowRedeemModal(false)}
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="wallet-modal-body">
+                <p className="wallet-modal-desc">请输入您的兑换码进行充值</p>
+                <div className="wallet-form-group">
+                  <label className="wallet-form-label">Redeem Code</label>
+                  <input
+                    type="text"
+                    placeholder="请输入兑换码"
+                    value={redeemCodeInput}
+                    onChange={(e) => setRedeemCodeInput(e.target.value)}
+                    className="wallet-input"
+                    autoFocus
+                  />
+                </div>
+              </div>
+              <div className="wallet-modal-footer">
+                <button
+                  className="wallet-btn-secondary"
+                  onClick={() => setShowRedeemModal(false)}
+                  disabled={isRedeeming}
+                >
+                  取消
+                </button>
+                <button
+                  className="wallet-btn-primary"
+                  onClick={handleRedeemSubmit}
+                  disabled={isRedeeming || !redeemCodeInput.trim()}
+                >
+                  {isRedeeming ? "兑换中..." : "确认兑换"}
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>
