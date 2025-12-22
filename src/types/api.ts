@@ -165,6 +165,9 @@ export interface InvestmentPanelItem {
 }
 
 export interface ProjectInvestmentDetail extends Project {
+  progress_percent: number;
+  stock_price: number;
+  current_valuation: number;
   team?: {
     team_id: number;
     team_name: string;
