@@ -6,6 +6,8 @@ import {
   createTeam,
   joinTeam,
   mergeAssets,
+  kickMember,
+  updateTeamInfo,
   getMyTeam,
   extractErrorMessage,
   type MyTeamInfo,
@@ -69,6 +71,11 @@ const TeamPage = () => {
 
   // 资产合并
   const [isMerging, setIsMerging] = useState(false);
+
+  // 编辑团队信息
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTeamName, setEditTeamName] = useState("");
+  const [isUpdating, setIsUpdating] = useState(false);
 
   // 加载数据
   const loadData = useCallback(async () => {
@@ -178,6 +185,55 @@ const TeamPage = () => {
     }
   };
 
+  // 踢出成员
+  const handleKickMember = async (memberUid: number, memberName: string) => {
+    if (!myTeam) return;
+
+    if (!window.confirm(`确定要将成员"${memberName}"移出团队吗？`)) {
+      return;
+    }
+
+    try {
+      await kickMember(myTeam.team_id, memberUid);
+      setSuccess(`已将 "${memberName}" 移出团队`);
+      loadData();
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    }
+  };
+
+  // 打开编辑弹窗
+  const handleEditTeam = () => {
+    if (myTeam) {
+      setEditTeamName(myTeam.team_name);
+      setIsEditing(true);
+    }
+  };
+
+  // 更新团队信息
+  const handleUpdateTeamInfo = async () => {
+    if (!myTeam || !editTeamName.trim()) return;
+
+    if (editTeamName.trim() === myTeam.team_name) {
+      setIsEditing(false);
+      return;
+    }
+
+    setIsUpdating(true);
+    setError(null);
+
+    try {
+      await updateTeamInfo(myTeam.team_id, editTeamName.trim());
+      setSuccess("团队信息更新成功！");
+      setIsEditing(false);
+      loadData();
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
   // 检查用户是否可以创建/加入团队
   const canManageTeam = user?.role === "contestant" || user?.role === "admin";
 
@@ -249,6 +305,58 @@ const TeamPage = () => {
           )}
         </AnimatePresence>
 
+        {/* 编辑团队信息弹窗 */}
+        <AnimatePresence>
+          {isEditing && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50"
+              onClick={() => setIsEditing(false)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                className="glass-premium rounded-2xl p-6 md:p-8 border border-white/10 w-full max-w-md mx-4"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h3 className="text-xl font-medium text-white mb-6">编辑团队信息</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="form-label">团队名称</label>
+                    <input
+                      type="text"
+                      value={editTeamName}
+                      onChange={(e) => setEditTeamName(e.target.value)}
+                      className="team-input w-full"
+                      placeholder="输入团队名称"
+                      maxLength={100}
+                      autoFocus
+                    />
+                  </div>
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      onClick={() => setIsEditing(false)}
+                      className="flex-1 text-sm text-gray-400 hover:text-white transition px-4 py-3 rounded-xl border border-white/10 hover:border-white/20"
+                    >
+                      取消
+                    </button>
+                    <button
+                      onClick={handleUpdateTeamInfo}
+                      disabled={isUpdating || !editTeamName.trim()}
+                      className="flex-1 btn-primary"
+                    >
+                      {isUpdating ? "保存中..." : "保存"}
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <div className="w-12 h-12 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
@@ -299,7 +407,7 @@ const TeamPage = () => {
                     {isMerging ? "合并中..." : "合并资产"}
                   </button>
                   {myTeam.is_leader && (
-                    <button className="btn-secondary text-xs px-4 py-2">编辑信息</button>
+                    <button onClick={handleEditTeam} className="btn-secondary text-xs px-4 py-2 whitespace-nowrap">编辑信息</button>
                   )}
                 </div>
               </div>
@@ -313,7 +421,6 @@ const TeamPage = () => {
                 <div className="glass-premium rounded-2xl p-6 border border-white/10 h-full">
                   <div className="flex items-center justify-between mb-6">
                     <h3 className="text-lg font-medium text-white">团队成员</h3>
-                    <button className="text-xs text-blue-400 hover:text-blue-300 transition">+ 邀请</button>
                   </div>
 
                   <div className="space-y-4">
@@ -352,7 +459,11 @@ const TeamPage = () => {
                             {isLeader ? (
                               <DotsIcon />
                             ) : (
-                              <button className="opacity-0 group-hover:opacity-100 text-red-400 hover:bg-red-500/10 p-1.5 rounded transition">
+                              <button
+                                onClick={() => handleKickMember(member.uid, member.username)}
+                                className="opacity-0 group-hover:opacity-100 text-red-400 hover:bg-red-500/10 p-1.5 rounded transition"
+                                title="移出团队"
+                              >
                                 移除
                               </button>
                             )}
@@ -458,34 +569,6 @@ const TeamPage = () => {
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                         </svg>
                       </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Repository Activity */}
-                <div className="glass-premium rounded-2xl p-6 border border-white/10 opacity-75">
-                  <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-sm font-medium text-white">Repository Activity</h3>
-                    <span className="text-[10px] font-mono text-green-400 flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                      SYNCED
-                    </span>
-                  </div>
-                  <div className="space-y-3">
-                    <div className="commit-log">
-                      <span className="commit-hash">c4f2a1</span>
-                      <span>feat: implemented websocket connection</span>
-                      <span className="ml-auto">2m ago</span>
-                    </div>
-                    <div className="commit-log">
-                      <span className="commit-hash">8b19d2</span>
-                      <span>fix: memory leak in data buffer</span>
-                      <span className="ml-auto">1h ago</span>
-                    </div>
-                    <div className="commit-log">
-                      <span className="commit-hash">92ca1f</span>
-                      <span>init: project structure setup</span>
-                      <span className="ml-auto">4h ago</span>
                     </div>
                   </div>
                 </div>

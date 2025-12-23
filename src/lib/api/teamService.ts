@@ -44,11 +44,11 @@ export type {
  */
 export const getAllTeams = async (): Promise<TeamListItem[]> => {
   const response = await apiClient.get("/v1/game/teams") as ApiResponse<TeamListItem[]>;
-  
+
   if (!response.data) {
     return [];
   }
-  
+
   return response.data;
 };
 
@@ -58,11 +58,11 @@ export const getAllTeams = async (): Promise<TeamListItem[]> => {
  */
 export const createTeam = async (request: CreateTeamRequest): Promise<CreateTeamResponse> => {
   const response = await apiClient.post("/v1/game/teams", request) as ApiResponse<CreateTeamResponse>;
-  
+
   if (!response.data) {
     throw new Error("创建团队失败：响应数据为空");
   }
-  
+
   return response.data;
 };
 
@@ -72,11 +72,11 @@ export const createTeam = async (request: CreateTeamRequest): Promise<CreateTeam
  */
 export const joinTeam = async (teamId: number): Promise<JoinTeamResponse> => {
   const response = await apiClient.post(`/v1/game/teams/${teamId}/join`) as ApiResponse<JoinTeamResponse>;
-  
+
   if (!response.data) {
     throw new Error("加入团队失败：响应数据为空");
   }
-  
+
   return response.data;
 };
 
@@ -88,12 +88,32 @@ export const joinTeam = async (teamId: number): Promise<JoinTeamResponse> => {
  */
 export const mergeAssets = async (request: MergeAssetsRequest): Promise<MergeAssetsResponse> => {
   const response = await apiClient.post("/v1/game/teams/merge-assets", request) as ApiResponse<MergeAssetsResponse>;
-  
+
   if (!response.data) {
     throw new Error("合并资产失败：响应数据为空");
   }
-  
+
   return response.data;
+};
+
+/**
+ * 踢出团队成员
+ * 权限：只有 Team Leader 可以操作
+ */
+export const kickMember = async (teamId: number, memberUid: number): Promise<void> => {
+  await apiClient.post(`/v1/game/teams/${teamId}/kick`, {
+    member_uid: memberUid
+  });
+};
+
+/**
+ * 更新团队信息
+ * 权限：只有 Team Leader 可以操作
+ */
+export const updateTeamInfo = async (teamId: number, teamName: string): Promise<void> => {
+  await apiClient.put(`/v1/game/teams/${teamId}`, {
+    team_name: teamName
+  });
 };
 
 /**
@@ -105,11 +125,11 @@ export const mergeAssets = async (request: MergeAssetsRequest): Promise<MergeAss
 export const getMyTeamDirect = async (): Promise<MyTeamInfo | null> => {
   try {
     const response = await apiClient.get("/v1/game/teams/me") as ApiResponse<MyTeamInfo>;
-    
+
     if (!response.data) {
       return null;
     }
-    
+
     return response.data;
   } catch (error: unknown) {
     // 40011: 未加入任何团队
@@ -132,14 +152,14 @@ export const getMyTeamDirect = async (): Promise<MyTeamInfo | null> => {
 export const getMyTeamFromList = async (currentUid: number): Promise<MyTeamInfo | null> => {
   try {
     const teams = await getAllTeams();
-    
+
     // 查找当前用户所在的团队
     for (const team of teams) {
       const isMember = team.members?.some(m => m.uid === currentUid);
       if (isMember) {
         // 找到团队的 leader_uid
         const leaderUid = team.leader_uid || team.members?.find(m => m.username === team.leader_name)?.uid;
-        
+
         return {
           team_id: team.team_id,
           team_name: team.team_name,
@@ -152,7 +172,7 @@ export const getMyTeamFromList = async (currentUid: number): Promise<MyTeamInfo 
         };
       }
     }
-    
+
     return null;
   } catch (error) {
     console.error("[TeamService] 从列表获取我的团队信息失败:", error);
@@ -172,12 +192,12 @@ export const getMyTeam = async (currentUid?: number): Promise<MyTeamInfo | null>
   if (directResult !== null) {
     return directResult;
   }
-  
+
   // 如果直接 API 返回 null 且提供了 uid，尝试从列表筛选
   if (currentUid) {
     return getMyTeamFromList(currentUid);
   }
-  
+
   return null;
 };
 
@@ -214,6 +234,7 @@ export default {
   createTeam,
   joinTeam,
   mergeAssets,
+  updateTeamInfo,
   getMyTeam,
   getMyTeamDirect,
   getMyTeamFromList,
