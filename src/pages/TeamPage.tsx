@@ -12,6 +12,11 @@ import {
   extractErrorMessage,
   type MyTeamInfo,
 } from "../lib/api/teamService";
+import {
+  getTeamProject,
+  updateTeamProject,
+  type Project,
+} from "../lib/api/projectService";
 import "./TeamPage.css";
 
 // ========== SVG Icons ==========
@@ -77,6 +82,14 @@ const TeamPage = () => {
   const [editTeamName, setEditTeamName] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
+  // 项目状态
+  const [project, setProject] = useState<Project | null>(null);
+  const [projectTitle, setProjectTitle] = useState("");
+  const [projectDescription, setProjectDescription] = useState("");
+  const [projectRepoUrl, setProjectRepoUrl] = useState("");
+  const [projectDemoUrl, setProjectDemoUrl] = useState("");
+  const [isSavingProject, setIsSavingProject] = useState(false);
+
   // 加载数据
   const loadData = useCallback(async () => {
     if (!user) return;
@@ -87,6 +100,18 @@ const TeamPage = () => {
     try {
       const teamInfo = await getMyTeam(user.uid).catch(() => null);
       setMyTeam(teamInfo);
+
+      // 加载团队项目
+      if (teamInfo) {
+        const teamProject = await getTeamProject(teamInfo.team_id).catch(() => null);
+        setProject(teamProject);
+        if (teamProject) {
+          setProjectTitle(teamProject.title || "");
+          setProjectDescription(teamProject.description || "");
+          setProjectRepoUrl(teamProject.repoUrl || "");
+          setProjectDemoUrl(teamProject.demoUrl || "");
+        }
+      }
     } catch (err) {
       console.error("[TeamPage] 加载数据失败:", err);
       setError("加载数据失败，请稍后重试");
@@ -231,6 +256,36 @@ const TeamPage = () => {
       setError(extractErrorMessage(err));
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  // 保存项目
+  const handleSaveProject = async () => {
+    if (!myTeam) return;
+
+    if (!projectTitle.trim() || !projectDescription.trim()) {
+      setError("请填写项目名称和描述");
+      return;
+    }
+
+    setIsSavingProject(true);
+    setError(null);
+
+    try {
+      const projectData = {
+        title: projectTitle.trim(),
+        description: projectDescription.trim(),
+        repoUrl: projectRepoUrl.trim(),
+        demoUrl: projectDemoUrl.trim(),
+      };
+
+      await updateTeamProject(myTeam.team_id, projectData);
+      setSuccess("项目保存成功！");
+      loadData();
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setIsSavingProject(false);
     }
   };
 
@@ -493,34 +548,29 @@ const TeamPage = () => {
                       </svg>
                       项目提交
                     </h3>
-                    <span className="text-[10px] bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded border border-yellow-500/20">DRAFT SAVED</span>
+                    <span className={`text-[10px] px-2 py-1 rounded border ${project ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20'}`}>
+                      {project ? 'SAVED' : 'DRAFT'}
+                    </span>
                   </div>
 
                   <div className="space-y-5">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="form-label">Project Name</label>
-                        <input
-                          type="text"
-                          defaultValue={myTeam.team_name}
-                          className="team-input w-full"
-                        />
-                      </div>
-                      <div>
-                        <label className="form-label">Track (赛道)</label>
-                        <select className="team-input w-full appearance-none">
-                          <option>AI & LLM Application</option>
-                          <option>Web3 & Blockchain</option>
-                          <option>Smart City</option>
-                          <option>Open Innovation</option>
-                        </select>
-                      </div>
+                    <div>
+                      <label className="form-label">Project Name</label>
+                      <input
+                        type="text"
+                        value={projectTitle}
+                        onChange={(e) => setProjectTitle(e.target.value)}
+                        placeholder="输入项目名称"
+                        className="team-input w-full"
+                      />
                     </div>
 
                     <div>
                       <label className="form-label">Description</label>
                       <textarea
                         rows={3}
+                        value={projectDescription}
+                        onChange={(e) => setProjectDescription(e.target.value)}
                         className="team-input w-full resize-none"
                         placeholder="描述你的项目..."
                       ></textarea>
@@ -539,7 +589,9 @@ const TeamPage = () => {
                           </div>
                           <input
                             type="text"
-                            placeholder="github.com/your-team/project"
+                            value={projectRepoUrl}
+                            onChange={(e) => setProjectRepoUrl(e.target.value)}
+                            placeholder="https://github.com/your-team/project"
                             className="team-input flex-1 font-mono text-gray-400"
                           />
                         </div>
@@ -554,6 +606,8 @@ const TeamPage = () => {
                           </div>
                           <input
                             type="text"
+                            value={projectDemoUrl}
+                            onChange={(e) => setProjectDemoUrl(e.target.value)}
                             placeholder="https://your-demo.vercel.app"
                             className="team-input flex-1 font-mono text-blue-400"
                           />
@@ -562,9 +616,12 @@ const TeamPage = () => {
                     </div>
 
                     <div className="pt-4 flex items-center justify-end gap-3">
-                      <button className="text-sm text-gray-400 hover:text-white transition px-5 py-3">保存草稿</button>
-                      <button className="btn-gradient group">
-                        <span>最终提交</span>
+                      <button
+                        onClick={handleSaveProject}
+                        disabled={isSavingProject}
+                        className="btn-gradient group"
+                      >
+                        <span>{isSavingProject ? '保存中...' : '保存项目'}</span>
                         <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                         </svg>
