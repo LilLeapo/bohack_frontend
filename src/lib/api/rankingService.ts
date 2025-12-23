@@ -130,7 +130,7 @@ import type { RankingResponseData, RankingItem as ApiRankingItem, RankScope } fr
 
 /**
  * 获取资产排行榜（兼容 RankingsPage）
- * 与后端 /api/v1/game/rank 接口对接
+ * 与后端 /api/public/leaderboard 接口对接
  */
 export const getAssetRankings = async (): Promise<{
   code: number;
@@ -138,11 +138,24 @@ export const getAssetRankings = async (): Promise<{
   data: RankingResponseData;
 }> => {
   try {
-    const response = await apiClient.get('/v1/game/rank') as ApiResponse<RankingResponseData>;
+    const response = await apiClient.get('/public/leaderboard') as ApiResponse<{ team: { list: ApiRankingItem[] } }>;
+    
+    const list: ApiRankingItem[] = (response.data?.team?.list || []).map((item: ApiRankingItem, index: number) => ({
+      rank: item.rank ?? index + 1,
+      display_name: item.display_name || '',
+      avatar: item.avatar || '',
+      balance: item.balance || 0,
+      owner_id: item.owner_id || 0
+    }));
+
     return {
       code: 0,
       message: 'success',
-      data: response.data
+      data: {
+        rank_scope: 'USER' as RankScope,
+        list,
+        current_user_rank: null
+      }
     };
   } catch (error: any) {
     console.error("[RankingService] 获取资产排行榜失败:", error);
