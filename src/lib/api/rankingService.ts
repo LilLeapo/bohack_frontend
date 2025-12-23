@@ -156,7 +156,8 @@ export const getAssetRankings = async (scope: RankScope = 'TEAM'): Promise<{
       display_name: item.display_name || '',
       avatar: item.avatar || '',
       balance: item.balance || 0,
-      owner_id: item.owner_id || 0
+      owner_id: item.owner_id || 0,
+      role: item.role
     }));
 
     return {
@@ -210,7 +211,8 @@ export const getLeaderboardData = async (): Promise<{
       display_name: item.display_name || '',
       avatar: item.avatar || '',
       balance: item.balance || 0,
-      owner_id: item.owner_id || 0
+      owner_id: item.owner_id || 0,
+      role: item.role
     }));
 
     // 处理个人数据
@@ -219,7 +221,8 @@ export const getLeaderboardData = async (): Promise<{
       display_name: item.display_name || '',
       avatar: item.avatar || '',
       balance: item.balance || 0,
-      owner_id: item.owner_id || 0
+      owner_id: item.owner_id || 0,
+      role: item.role
     }));
 
     return {

@@ -125,7 +125,18 @@ const RankingsPage = () => {
                         scope === "USER" ? <User className="h-5 w-5 text-text-muted" /> : <Users className="h-5 w-5 text-text-muted" />
                       )}
                     </div>
-                    <span className="font-semibold text-text-head truncate">{item.display_name}</span>
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <span className="font-semibold text-text-head truncate">{item.display_name}</span>
+                      {scope === "USER" && item.role && (
+                        <span className={`px-2 py-0.5 rounded text-xs font-medium shrink-0 ${
+                          item.role === 'contestant' 
+                            ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' 
+                            : 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
+                        }`}>
+                          {item.role === 'contestant' ? '参赛者' : item.role === 'experiencer' ? '体验者' : item.role}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <div className="hidden text-sm text-text-muted sm:block font-mono">
                     #{item.owner_id}

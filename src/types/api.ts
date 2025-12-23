@@ -131,6 +131,7 @@ export interface RankingItem {
   avatar: string;
   balance: number;
   owner_id: number;
+  role?: 'contestant' | 'experiencer' | 'visitor' | 'admin';
 }
 
 export interface CurrentUserRank {
@@ -139,6 +140,7 @@ export interface CurrentUserRank {
   avatar: string;
   balance: number;
   owner_id: number;
+  role?: 'contestant' | 'experiencer' | 'visitor' | 'admin';
 }
 
 export interface RankingResponseData {
