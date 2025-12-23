@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { getSmartRankings } from '../lib/api/rankingService';
+import { getSmartRankings, rankingService } from '../lib/api/rankingService';
 import { adService } from '../lib/api/adService';
 import type { RankingItem } from '../lib/api/rankingService';
 import type { Advertisement } from '../types/ad';
@@ -86,10 +86,31 @@ const DashboardLivePage = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                // 获取财富榜（大亨榜）- 只有返回有效数据时才覆盖
-                const wealthData = await getSmartRankings('wealth', 15);
-                if (wealthData.length > 0) {
-                    setAssetsRankings(wealthData);
+                // 获取大亨榜（财富榜）- 使用新的 /api/public/leaderboard 接口
+                try {
+                    const leaderboardResponse = await rankingService.getLeaderboardData();
+                    if (leaderboardResponse.code === 0 && leaderboardResponse.data.team.list.length > 0) {
+                        // 将团队排行榜数据转换为 RankingItem 格式
+                        const teamRankings: RankingItem[] = leaderboardResponse.data.team.list
+                            .slice(0, 15)
+                            .map((item) => ({
+                                rank: item.rank,
+                                name: item.display_name,
+                                avatar: item.avatar || '',
+                                value: item.balance,
+                                trend: 'stable' as const
+                            }));
+                        if (teamRankings.length > 0) {
+                            setAssetsRankings(teamRankings);
+                        }
+                    }
+                } catch (leaderboardError) {
+                    console.warn('[DashboardLivePage] 获取大亨榜失败，尝试备用接口:', leaderboardError);
+                    // 回退到旧接口
+                    const wealthData = await getSmartRankings('wealth', 15);
+                    if (wealthData.length > 0) {
+                        setAssetsRankings(wealthData);
+                    }
                 }
 
                 // 获取投资回报率榜（慧眼榜）- 只有返回有效数据时才覆盖
@@ -257,7 +278,7 @@ const DashboardLivePage = () => {
                     {/* 大亨榜（财富榜） */}
                     <div className="panel assets-panel">
                         <div className="panel-header">
-                            <span style={{ color: 'var(--neon-gold)' }}>🏆 ASSETS // 大亨榜</span>
+                            <span style={{ color: 'var(--neon-gold)' }}>🏆 ASSETS // 团队大亨榜</span>
                         </div>
                         <div className="list-container">
                             <div className="scroll-wrapper">

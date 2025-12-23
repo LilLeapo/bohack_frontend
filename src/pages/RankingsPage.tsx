@@ -5,18 +5,19 @@ import type { RankingItem, RankScope } from "../types/api";
 import { TrendingUp, Users, User, Trophy } from "lucide-react";
 
 const RankingsPage = () => {
-  const [rankings, setRankings] = useState<RankingItem[]>([]);
-  const [scope, setScope] = useState<RankScope>("USER");
+  const [teamRankings, setTeamRankings] = useState<RankingItem[]>([]);
+  const [userRankings, setUserRankings] = useState<RankingItem[]>([]);
+  const [activeTab, setActiveTab] = useState<RankScope>("TEAM");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchRankings = async () => {
     setLoading(true);
     try {
-      const response = await rankingService.getRankings();
+      const response = await rankingService.getLeaderboardData();
       if (response.code === 0) {
-        setRankings(response.data.list);
-        setScope(response.data.rank_scope);
+        setTeamRankings(response.data.team.list);
+        setUserRankings(response.data.user.list);
       } else {
         setError(response.message);
       }
@@ -34,6 +35,9 @@ const RankingsPage = () => {
     return () => clearInterval(interval);
   }, []);
 
+  const rankings = activeTab === "TEAM" ? teamRankings : userRankings;
+  const scope = activeTab;
+
   return (
     <div className="min-h-screen bg-bg-primary py-24 sm:py-32">
       <Container>
@@ -42,13 +46,37 @@ const RankingsPage = () => {
             <Trophy className="h-8 w-8 text-accent-purple" />
           </div>
           <h1 className="text-4xl font-extrabold text-text-head sm:text-5xl">
-            {scope === "USER" ? "个人资产排行榜" : "团队资产排行榜"}
+            资产排行榜
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-text-body">
-            {scope === "USER" 
-              ? "在组队截止前，展示参赛者的个人 BK 资产排名。快去通过活动获取更多 BK 吧！" 
-              : "当前为团队赛阶段，展示各团队的总资产排名。"}
+            查看个人或团队的 BK 资产排名，实时更新。
           </p>
+          
+          {/* 切换标签 */}
+          <div className="mt-6 flex gap-2 rounded-lg bg-bg-secondary p-1">
+            <button
+              onClick={() => setActiveTab("TEAM")}
+              className={`px-6 py-2 rounded-md font-semibold transition-all ${
+                activeTab === "TEAM"
+                  ? "bg-accent-purple text-white"
+                  : "text-text-muted hover:text-text-head"
+              }`}
+            >
+              <Users className="inline-block h-4 w-4 mr-2" />
+              团队排行榜
+            </button>
+            <button
+              onClick={() => setActiveTab("USER")}
+              className={`px-6 py-2 rounded-md font-semibold transition-all ${
+                activeTab === "USER"
+                  ? "bg-accent-purple text-white"
+                  : "text-text-muted hover:text-text-head"
+              }`}
+            >
+              <User className="inline-block h-4 w-4 mr-2" />
+              个人排行榜
+            </button>
+          </div>
         </header>
 
         {loading && rankings.length === 0 ? (
@@ -123,9 +151,9 @@ const RankingsPage = () => {
             排名规则
           </h3>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-text-body">
-            <li>资产排名实时更新，同余额情况下，先达到该余额的选手/团队排名靠前。</li>
-            <li>当前阶段：{scope === "USER" ? "个人赛" : "团队赛"}。</li>
-            <li>组队阶段结束后，将自动切换为团队排行榜。</li>
+            <li>资产排名实时更新，同余额情况下，先达到该余额的{scope === "USER" ? "选手" : "团队"}排名靠前。</li>
+            <li>当前查看：{scope === "USER" ? "个人资产排行榜" : "团队资产排行榜"}。</li>
+            <li>可以随时切换查看个人或团队的排行榜。</li>
           </ul>
         </div>
       </Container>

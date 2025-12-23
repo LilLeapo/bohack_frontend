@@ -131,16 +131,27 @@ import type { RankingResponseData, RankingItem as ApiRankingItem, RankScope } fr
 /**
  * 获取资产排行榜（兼容 RankingsPage）
  * 与后端 /api/public/leaderboard 接口对接
+ * 返回格式：{ code: 0, data: { team: { list, current_user_rank }, user: { list, current_user_rank } } }
  */
-export const getAssetRankings = async (): Promise<{
+export const getAssetRankings = async (scope: RankScope = 'TEAM'): Promise<{
   code: number;
   message: string;
   data: RankingResponseData;
 }> => {
   try {
-    const response = await apiClient.get('/public/leaderboard') as ApiResponse<{ team: { list: ApiRankingItem[] } }>;
+    const response = await apiClient.get('/public/leaderboard') as ApiResponse<{ 
+      team: { list: ApiRankingItem[]; current_user_rank: any | null };
+      user: { list: ApiRankingItem[]; current_user_rank: any | null };
+    }>;
     
-    const list: ApiRankingItem[] = (response.data?.team?.list || []).map((item: ApiRankingItem, index: number) => ({
+    if (!response.data) {
+      throw new Error('未获取到排行榜数据');
+    }
+
+    // 根据scope选择团队或个人数据
+    const selectedData = scope === 'TEAM' ? response.data.team : response.data.user;
+    
+    const list: ApiRankingItem[] = (selectedData?.list || []).map((item: ApiRankingItem, index: number) => ({
       rank: item.rank ?? index + 1,
       display_name: item.display_name || '',
       avatar: item.avatar || '',
@@ -152,9 +163,9 @@ export const getAssetRankings = async (): Promise<{
       code: 0,
       message: 'success',
       data: {
-        rank_scope: 'USER' as RankScope,
+        rank_scope: scope,
         list,
-        current_user_rank: null
+        current_user_rank: selectedData?.current_user_rank || null
       }
     };
   } catch (error: any) {
@@ -163,9 +174,86 @@ export const getAssetRankings = async (): Promise<{
       code: -1,
       message: error.message || '获取排行榜失败',
       data: {
-        rank_scope: 'USER' as RankScope,
+        rank_scope: scope,
         list: [],
         current_user_rank: null
+      }
+    };
+  }
+};
+
+/**
+ * 获取完整排行榜数据（包含团队和个人）
+ * 与后端 /api/public/leaderboard 接口对接
+ */
+export const getLeaderboardData = async (): Promise<{
+  code: number;
+  message: string;
+  data: {
+    team: RankingResponseData;
+    user: RankingResponseData;
+  };
+}> => {
+  try {
+    const response = await apiClient.get('/public/leaderboard') as ApiResponse<{ 
+      team: { list: ApiRankingItem[]; current_user_rank: any | null };
+      user: { list: ApiRankingItem[]; current_user_rank: any | null };
+    }>;
+    
+    if (!response.data) {
+      throw new Error('未获取到排行榜数据');
+    }
+
+    // 处理团队数据
+    const teamList: ApiRankingItem[] = (response.data.team?.list || []).map((item: ApiRankingItem, index: number) => ({
+      rank: item.rank ?? index + 1,
+      display_name: item.display_name || '',
+      avatar: item.avatar || '',
+      balance: item.balance || 0,
+      owner_id: item.owner_id || 0
+    }));
+
+    // 处理个人数据
+    const userList: ApiRankingItem[] = (response.data.user?.list || []).map((item: ApiRankingItem, index: number) => ({
+      rank: item.rank ?? index + 1,
+      display_name: item.display_name || '',
+      avatar: item.avatar || '',
+      balance: item.balance || 0,
+      owner_id: item.owner_id || 0
+    }));
+
+    return {
+      code: 0,
+      message: 'success',
+      data: {
+        team: {
+          rank_scope: 'TEAM' as RankScope,
+          list: teamList,
+          current_user_rank: response.data.team?.current_user_rank || null
+        },
+        user: {
+          rank_scope: 'USER' as RankScope,
+          list: userList,
+          current_user_rank: response.data.user?.current_user_rank || null
+        }
+      }
+    };
+  } catch (error: any) {
+    console.error("[RankingService] 获取排行榜数据失败:", error);
+    return {
+      code: -1,
+      message: error.message || '获取排行榜失败',
+      data: {
+        team: {
+          rank_scope: 'TEAM' as RankScope,
+          list: [],
+          current_user_rank: null
+        },
+        user: {
+          rank_scope: 'USER' as RankScope,
+          list: [],
+          current_user_rank: null
+        }
       }
     };
   }
@@ -176,7 +264,8 @@ export const getAssetRankings = async (): Promise<{
  * 用于 RankingsPage.tsx 的兼容调用
  */
 export const rankingService = {
-  getRankings: getAssetRankings
+  getRankings: getAssetRankings,
+  getLeaderboardData
 };
 
 export default {
@@ -187,6 +276,7 @@ export default {
   convertLeaderboardToRanking,
   getSmartRankings,
   getAssetRankings,
+  getLeaderboardData,
   rankingService
 };
 
