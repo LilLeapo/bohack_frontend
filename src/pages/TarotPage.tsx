@@ -5,6 +5,7 @@ import {
   DEFAULT_TAROT_CARDS,
   DEFAULT_SPIN_COST,
   getTarotConfig,
+  getTarotHistory,
   drawTarotCard
 } from "../lib/api/tarotService";
 import type { TarotCard, TarotHistoryItem, TarotCardConfig } from "../types/tarot";
@@ -16,7 +17,7 @@ const TRACK_CARDS = 60;
 
 // ========== 开发调试模式 ==========
 // 设置为 false 关闭调试模式
-const DEV_MODE = true;
+const DEV_MODE = false;
 
 // 入场引言文本
 const INTRO_TEXT = `从水下第一个生命的萌芽，到硅基世界的智慧涌现。
@@ -201,10 +202,16 @@ const TarotPage = () => {
       if (!isAuthenticated) return;
 
       try {
-        const config = await getTarotConfig();
+        // 并行请求配置和历史记录
+        const [config, historyData] = await Promise.all([
+          getTarotConfig(),
+          getTarotHistory()
+        ]);
+
         setSpinCost(config.spinCost);
         setBalance(config.userBalance);
         setCodex(new Set(config.unlockedCards));
+        setHistory(historyData.history);
         setUseBackendDraw(true);
 
         // 更新卡牌权重
@@ -225,8 +232,8 @@ const TarotPage = () => {
           });
           setCards(updatedCards);
         }
-      } catch {
-        console.log("[Tarot] 使用本地模式");
+      } catch (error) {
+        console.error("[Tarot] API连接失败，使用本地模式", error);
         setUseBackendDraw(false);
       }
     };
@@ -328,10 +335,10 @@ const TarotPage = () => {
     }
 
     setIsDrawing(true);
-    
+
     // 保存扣费前的余额，用于错误恢复
     const previousBalance = balance;
-    
+
     // 乐观更新：先扣费显示
     setBalance((prev) => prev - spinCost);
 
@@ -342,26 +349,26 @@ const TarotPage = () => {
     // 尝试使用后端抽卡
     if (useBackendDraw && isAuthenticated) {
       try {
-        const result = await drawTarotCard();
-        
+        const result = await drawTarotCard({ cost: spinCost });
+
         // 校验后端返回的cardId
         if (typeof result.cardId !== "number" || result.cardId < 0 || result.cardId >= cards.length) {
           throw new Error(`无效的卡牌ID: ${result.cardId}`);
         }
-        
+
         finalCardIndex = result.cardId;
         finalCard = cards[finalCardIndex];
-        
+
         // 使用后端返回的真实余额（保证数据一致性）
         if (typeof result.newBalance === "number") {
           setBalance(result.newBalance);
         }
-        
+
         backendSuccess = true;
         console.log("[Tarot] 后端抽卡成功:", { cardId: finalCardIndex, newBalance: result.newBalance });
       } catch (error) {
         console.error("[Tarot] 后端抽卡失败:", error);
-        
+
         // 错误恢复：恢复扣除的余额
         setBalance(previousBalance);
         showWarning("抽卡失败，请稍后重试");
