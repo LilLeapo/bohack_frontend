@@ -34,13 +34,31 @@ export type {
  */
 export const getTeamProject = async (teamId: number): Promise<Project | null> => {
     try {
-        const response = await apiClient.get(`/v1/game/teams/${teamId}/project`) as ApiResponse<Project>;
+        // apiClient 的响应拦截器已经返回 response.data，所以这里的 response 就是 { code, message, data }
+        const response = await apiClient.get(`/v1/game/teams/${teamId}/project`) as unknown as ApiResponse<Project>;
 
-        if (!response.data) {
+        console.log("[ProjectService] 获取团队项目响应:", response);
+
+        if (response.code !== 0 || !response.data) {
+            console.warn("[ProjectService] 获取团队项目响应异常:", response);
             return null;
         }
 
-        return response.data;
+        // 将后端字段映射到前端 Project 类型
+        const projectData = response.data as unknown as Record<string, unknown>;
+        const project: Project = {
+            id: (projectData.projectId as number) || (projectData.id as number) || 0,
+            title: (projectData.title as string) || "",
+            description: (projectData.description as string) || "",
+            repoUrl: (projectData.repoUrl as string) || (projectData.repo_url as string) || "",
+            demoUrl: (projectData.demoUrl as string) || (projectData.demo_url as string) || "",
+            teamId: (projectData.team_id as number) || (projectData.teamId as number),
+            createdAt: projectData.createdAt as string,
+            updatedAt: projectData.updatedAt as string,
+        };
+
+        console.log("[ProjectService] 映射后的项目数据:", project);
+        return project;
     } catch (error: unknown) {
         const err = error as { code?: number };
         // 项目不存在时返回 null
