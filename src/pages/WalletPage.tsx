@@ -50,6 +50,19 @@ const WalletPage = () => {
   const [redeemCodeInput, setRedeemCodeInput] = useState("");
   const [isRedeeming, setIsRedeeming] = useState(false);
 
+  // 向队员转账弹窗状态（队长专用）
+  const [showTeamTransferModal, setShowTeamTransferModal] = useState(false);
+  const [teamTransferToMember, setTeamTransferToMember] = useState<TeamMember | null>(null);
+  const [teamTransferAmount, setTeamTransferAmount] = useState("");
+  const [teamTransferMemo, setTeamTransferMemo] = useState("");
+  const [isTeamTransferring, setIsTeamTransferring] = useState(false);
+
+  // 向团队转账弹窗状态（非队长用，个人→团队）
+  const [showDepositToTeamModal, setShowDepositToTeamModal] = useState(false);
+  const [depositToTeamAmount, setDepositToTeamAmount] = useState("");
+  const [depositToTeamMemo, setDepositToTeamMemo] = useState("");
+  const [isDepositingToTeam, setIsDepositingToTeam] = useState(false);
+
   // 加载数据
   const loadData = useCallback(async () => {
     if (!user) return;
@@ -69,7 +82,23 @@ const WalletPage = () => {
         setUserBalance(configRes.userBalance || 0);
       }
 
-      setMyTeam(teamInfo);
+      // 设置团队信息，并通过 leader_uid 和当前 user.uid 双重验证 is_leader
+      if (teamInfo) {
+        const isActuallyLeader = teamInfo.leader_uid === user.uid;
+        console.log("[WalletPage] 团队信息:", {
+          team_name: teamInfo.team_name,
+          leader_uid: teamInfo.leader_uid,
+          user_uid: user.uid,
+          api_is_leader: teamInfo.is_leader,
+          calculated_is_leader: isActuallyLeader
+        });
+        setMyTeam({
+          ...teamInfo,
+          is_leader: isActuallyLeader // 使用计算的值，而非仅依赖API返回
+        });
+      } else {
+        setMyTeam(null);
+      }
       setTransactions(historyRes?.list || []);
     } catch (err) {
       console.error("[WalletPage] 加载数据失败:", err);
@@ -168,6 +197,115 @@ const WalletPage = () => {
       setError(extractErrorMessage(err));
     } finally {
       setIsTransferring(false);
+    }
+  };
+
+  // 打开向队员转账弹窗（队长专用）
+  const handleOpenTeamTransferModal = () => {
+    if (!myTeam?.is_leader) {
+      setError("只有队长才能向队员转账");
+      return;
+    }
+    setTeamTransferToMember(null);
+    setTeamTransferAmount("");
+    setTeamTransferMemo("");
+    setShowTeamTransferModal(true);
+  };
+
+  // 打开向团队转账弹窗（非队长用）
+  const handleOpenDepositToTeamModal = () => {
+    setDepositToTeamAmount("");
+    setDepositToTeamMemo("");
+    setShowDepositToTeamModal(true);
+  };
+
+  // 向团队转账提交（个人→团队）
+  const handleDepositToTeamSubmit = async () => {
+    if (!user || !myTeam) return;
+
+    const amount = parseFloat(depositToTeamAmount);
+    if (isNaN(amount) || amount <= 0) {
+      setError("请输入有效的转账金额");
+      return;
+    }
+    if (amount > userBalance) {
+      setError("余额不足");
+      return;
+    }
+
+    setIsDepositingToTeam(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const result = await userToTeamTransfer({
+        team_id: myTeam.team_id,
+        amount,
+        client_txn_id: generateClientTxnId("team_deposit", user.uid),
+        memo: depositToTeamMemo || "向团队转账",
+      });
+
+      setUserBalance(result.user_balance);
+      setMyTeam(prev => prev ? { ...prev, total_bk_balance: result.team_balance } : null);
+      setSuccess(`成功向团队转账 ${amount} BOC`);
+      setShowDepositToTeamModal(false);
+      setDepositToTeamAmount("");
+      setDepositToTeamMemo("");
+
+      // 刷新流水
+      loadData();
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setIsDepositingToTeam(false);
+    }
+  };
+
+  // 向队员转账提交
+  const handleTeamTransferSubmit = async () => {
+    if (!user || !myTeam || !teamTransferToMember) return;
+
+    if (!myTeam.is_leader) {
+      setError("只有队长才能向队员转账");
+      return;
+    }
+
+    const amount = parseFloat(teamTransferAmount);
+    if (isNaN(amount) || amount <= 0) {
+      setError("请输入有效的转账金额");
+      return;
+    }
+    if (amount > myTeam.total_bk_balance) {
+      setError("团队余额不足");
+      return;
+    }
+
+    setIsTeamTransferring(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const result = await teamToUserTransfer({
+        team_id: myTeam.team_id,
+        to_uid: teamTransferToMember.uid,
+        amount,
+        client_txn_id: generateClientTxnId("team_withdraw", myTeam.team_id),
+        memo: teamTransferMemo || "团队发放",
+      });
+
+      setMyTeam(prev => prev ? { ...prev, total_bk_balance: result.team_balance } : null);
+      setSuccess(`成功向 ${teamTransferToMember.username} 转账 ${amount} BOC`);
+      setShowTeamTransferModal(false);
+      setTeamTransferToMember(null);
+      setTeamTransferAmount("");
+      setTeamTransferMemo("");
+
+      // 刷新流水
+      loadData();
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setIsTeamTransferring(false);
     }
   };
 
@@ -456,16 +594,31 @@ const WalletPage = () => {
                       <div className="wallet-currency">BoCoin (BOC)</div>
 
                       <div className="wallet-card-actions">
-                        <button
-                          className="wallet-btn-team"
-                          onClick={handleDepositToTeam}
-                          disabled={isTransferring}
-                        >
-                          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                          </svg>
-                          申请报销
-                        </button>
+                        {myTeam.is_leader ? (
+                          <button
+                            className="wallet-btn-team"
+                            onClick={handleOpenTeamTransferModal}
+                            disabled={isTeamTransferring}
+                            title="向队员转账"
+                          >
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                            向队员转账
+                          </button>
+                        ) : (
+                          <button
+                            className="wallet-btn-team"
+                            onClick={handleOpenDepositToTeamModal}
+                            disabled={isDepositingToTeam}
+                            title="向团队转账"
+                          >
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m0-16l-4 4m4-4l4 4" />
+                            </svg>
+                            向团队转账
+                          </button>
+                        )}
                       </div>
                     </>
                   ) : (
@@ -498,31 +651,6 @@ const WalletPage = () => {
                   </div>
 
                   <form onSubmit={handleTransferSubmit} className="wallet-form">
-                    <div className="wallet-form-group">
-                      <label className="wallet-form-label">From Account</label>
-                      <div className="wallet-account-toggle">
-                        <label className="wallet-toggle-option">
-                          <input
-                            type="radio"
-                            name="source"
-                            checked={sourceAccount === "personal"}
-                            onChange={() => setSourceAccount("personal")}
-                          />
-                          <div className="wallet-toggle-btn">个人账户</div>
-                        </label>
-                        <label className="wallet-toggle-option">
-                          <input
-                            type="radio"
-                            name="source"
-                            checked={sourceAccount === "team"}
-                            onChange={() => setSourceAccount("team")}
-                            disabled={!myTeam?.is_leader}
-                          />
-                          <div className="wallet-toggle-btn">团队账户</div>
-                        </label>
-                      </div>
-                    </div>
-
                     <div className="wallet-form-group">
                       <label className="wallet-form-label">Recipient (User ID)</label>
                       <div className="wallet-input-wrapper">
@@ -721,6 +849,193 @@ const WalletPage = () => {
                   disabled={isRedeeming || !redeemCodeInput.trim()}
                 >
                   {isRedeeming ? "兑换中..." : "确认兑换"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 向队员转账弹窗 */}
+        {showTeamTransferModal && myTeam && (
+          <div className="wallet-modal-overlay" onClick={() => setShowTeamTransferModal(false)}>
+            <div className="wallet-modal glass-premium wallet-modal-lg" onClick={e => e.stopPropagation()}>
+              <div className="wallet-modal-header">
+                <h3>向队员转账</h3>
+                <button
+                  className="wallet-modal-close"
+                  onClick={() => setShowTeamTransferModal(false)}
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="wallet-modal-body">
+                <p className="wallet-modal-desc">从团队钱包向队员转账</p>
+                <div className="wallet-team-balance-info">
+                  <span>团队余额：</span>
+                  <span className="wallet-team-balance-value">{myTeam.total_bk_balance.toFixed(2)} BOC</span>
+                </div>
+
+                {/* 选择队员 */}
+                <div className="wallet-form-group">
+                  <label className="wallet-form-label">选择队员</label>
+                  <div className="wallet-member-list">
+                    {myTeam.members && myTeam.members.length > 0 ? (
+                      myTeam.members
+                        .filter(member => member.uid !== user?.uid) // 排除自己
+                        .map(member => (
+                          <div
+                            key={member.uid}
+                            className={`wallet-member-item ${teamTransferToMember?.uid === member.uid ? 'selected' : ''}`}
+                            onClick={() => setTeamTransferToMember(member)}
+                          >
+                            <div className="wallet-member-avatar">
+                              {member.username.charAt(0).toUpperCase()}
+                            </div>
+                            <div className="wallet-member-info">
+                              <div className="wallet-member-name">{member.username}</div>
+                              <div className="wallet-member-uid">UID: {member.uid}</div>
+                            </div>
+                            {teamTransferToMember?.uid === member.uid && (
+                              <div className="wallet-member-check">✓</div>
+                            )}
+                          </div>
+                        ))
+                    ) : (
+                      <div className="wallet-empty-members">暂无其他队员</div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 转账金额 */}
+                <div className="wallet-form-group">
+                  <label className="wallet-form-label">转账金额</label>
+                  <div className="wallet-input-wrapper wallet-amount-input">
+                    <input
+                      type="number"
+                      placeholder="0.00"
+                      value={teamTransferAmount}
+                      onChange={(e) => setTeamTransferAmount(e.target.value)}
+                      className="wallet-input wallet-input-large"
+                      min="0"
+                      step="0.01"
+                    />
+                    <div className="wallet-amount-suffix">
+                      <span className="wallet-amount-currency">BOC</span>
+                      <button
+                        type="button"
+                        className="wallet-max-btn"
+                        onClick={() => setTeamTransferAmount(myTeam.total_bk_balance.toFixed(2))}
+                      >
+                        MAX
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 备注 */}
+                <div className="wallet-form-group">
+                  <label className="wallet-form-label">备注 (可选)</label>
+                  <input
+                    type="text"
+                    placeholder="例如：报销、奖励、分红..."
+                    value={teamTransferMemo}
+                    onChange={(e) => setTeamTransferMemo(e.target.value)}
+                    className="wallet-input"
+                  />
+                </div>
+              </div>
+              <div className="wallet-modal-footer">
+                <button
+                  className="wallet-btn-secondary"
+                  onClick={() => setShowTeamTransferModal(false)}
+                  disabled={isTeamTransferring}
+                >
+                  取消
+                </button>
+                <button
+                  className="wallet-btn-primary"
+                  onClick={handleTeamTransferSubmit}
+                  disabled={isTeamTransferring || !teamTransferToMember || !teamTransferAmount}
+                >
+                  {isTeamTransferring ? "转账中..." : "确认转账"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 向团队转账弹窗（非队长用，个人→团队） */}
+        {showDepositToTeamModal && myTeam && (
+          <div className="wallet-modal-overlay" onClick={() => setShowDepositToTeamModal(false)}>
+            <div className="wallet-modal glass-premium" onClick={e => e.stopPropagation()}>
+              <div className="wallet-modal-header">
+                <h3>向团队转账</h3>
+                <button
+                  className="wallet-modal-close"
+                  onClick={() => setShowDepositToTeamModal(false)}
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="wallet-modal-body">
+                <p className="wallet-modal-desc">将个人余额转入团队账户</p>
+                <div className="wallet-team-balance-info">
+                  <span>个人余额：</span>
+                  <span className="wallet-team-balance-value">{userBalance.toFixed(2)} BOC</span>
+                </div>
+
+                {/* 转账金额 */}
+                <div className="wallet-form-group">
+                  <label className="wallet-form-label">转账金额</label>
+                  <div className="wallet-input-wrapper wallet-amount-input">
+                    <input
+                      type="number"
+                      placeholder="0.00"
+                      value={depositToTeamAmount}
+                      onChange={(e) => setDepositToTeamAmount(e.target.value)}
+                      className="wallet-input wallet-input-large"
+                      min="0"
+                      step="0.01"
+                    />
+                    <div className="wallet-amount-suffix">
+                      <span className="wallet-amount-currency">BOC</span>
+                      <button
+                        type="button"
+                        className="wallet-max-btn"
+                        onClick={() => setDepositToTeamAmount(userBalance.toFixed(2))}
+                      >
+                        MAX
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 备注 */}
+                <div className="wallet-form-group">
+                  <label className="wallet-form-label">备注 (可选)</label>
+                  <input
+                    type="text"
+                    placeholder="例如：团队资金、活动经费..."
+                    value={depositToTeamMemo}
+                    onChange={(e) => setDepositToTeamMemo(e.target.value)}
+                    className="wallet-input"
+                  />
+                </div>
+              </div>
+              <div className="wallet-modal-footer">
+                <button
+                  className="wallet-btn-secondary"
+                  onClick={() => setShowDepositToTeamModal(false)}
+                  disabled={isDepositingToTeam}
+                >
+                  取消
+                </button>
+                <button
+                  className="wallet-btn-primary"
+                  onClick={handleDepositToTeamSubmit}
+                  disabled={isDepositingToTeam || !depositToTeamAmount}
+                >
+                  {isDepositingToTeam ? "转账中..." : "确认转账"}
                 </button>
               </div>
             </div>
