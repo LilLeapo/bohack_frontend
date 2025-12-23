@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
-    <footer data-scroll-section className="bg-black text-white relative overflow-hidden">
+    <footer className="bg-black text-white relative overflow-hidden">
       {/* Top gradient line */}
       <div className="absolute top-0 left-1/4 right-1/4 h-[1px] bg-gradient-to-r from-transparent via-blue-500/60 to-transparent blur-sm"></div>
       <div className="absolute top-0 left-0 right-0 h-px bg-gray-800/50"></div>
