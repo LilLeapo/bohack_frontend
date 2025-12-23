@@ -239,7 +239,7 @@ const DashboardProfilePage = () => {
                 {/* Quick Actions - 展板、钱包、团队入口 */}
                 <div className="mt-4 space-y-3">
                   <div className="w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 gap-3">
                     <button
                       onClick={() => navigate('/live')}
                       className="py-3 px-4 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded-xl text-sm text-white transition-all duration-300 hover:scale-[1.02] flex flex-col items-center justify-center gap-2 group"
@@ -266,6 +266,15 @@ const DashboardProfilePage = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                       </svg>
                       <span>团队</span>
+                    </button>
+                    <button
+                      onClick={() => navigate('/tarot')}
+                      className="py-3 px-4 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded-xl text-sm text-white transition-all duration-300 hover:scale-[1.02] flex flex-col items-center justify-center gap-2 group"
+                    >
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 3.214L13 21l-2.286-6.857L5 12l5.714-3.214L13 3z" />
+                      </svg>
+                      <span>塔罗牌</span>
                     </button>
                   </div>
                 </div>
