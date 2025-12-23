@@ -5,6 +5,7 @@ import { useAuthStore } from "../stores/authStore";
 import {
   createTeam,
   joinTeam,
+  mergeAssets,
   getMyTeam,
   extractErrorMessage,
   type MyTeamInfo,
@@ -66,6 +67,9 @@ const TeamPage = () => {
   const [inviteCode, setInviteCode] = useState("");
   const [isJoining, setIsJoining] = useState(false);
 
+  // 资产合并
+  const [isMerging, setIsMerging] = useState(false);
+
   // 加载数据
   const loadData = useCallback(async () => {
     if (!user) return;
@@ -100,7 +104,12 @@ const TeamPage = () => {
 
     try {
       const result = await createTeam({ team_name: newTeamName.trim() });
-      setSuccess(`团队 "${result.team_name}" 创建成功！`);
+      setSuccess(`团队 "${result.team_name}" 创建成功！正在自动加入...`);
+
+      // 自动加入创建的团队
+      await joinTeam(result.team_id);
+      setSuccess(`团队 "${result.team_name}" 创建并加入成功！`);
+
       setNewTeamName("");
       loadData();
     } catch (err) {
@@ -144,6 +153,28 @@ const TeamPage = () => {
       navigator.clipboard.writeText(code);
       setSuccess("邀请码已复制！");
       setTimeout(() => setSuccess(null), 2000);
+    }
+  };
+
+  // 合并资产
+  const handleMergeAssets = async () => {
+    if (!myTeam) return;
+
+    if (!window.confirm("确定要将个人 BK 余额全部合并到团队账户吗？此操作不可撤销，个人余额将清零。")) {
+      return;
+    }
+
+    setIsMerging(true);
+    setError(null);
+
+    try {
+      const result = await mergeAssets({ team_id: myTeam.team_id });
+      setSuccess(`成功合并 ${result.amount} BK 到团队账户！`);
+      loadData();
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setIsMerging(false);
     }
   };
 
@@ -259,8 +290,17 @@ const TeamPage = () => {
                   </div>
                 </div>
                 <div className="flex gap-3">
-                  <button className="btn-danger">退出队伍</button>
-                  <button className="btn-secondary text-xs px-4 py-2">编辑信息</button>
+                  {/* <button className="btn-danger">退出队伍</button> */}
+                  <button
+                    onClick={handleMergeAssets}
+                    disabled={isMerging}
+                    className="btn-primary text-xs px-4 py-2"
+                  >
+                    {isMerging ? "合并中..." : "合并资产"}
+                  </button>
+                  {myTeam.is_leader && (
+                    <button className="btn-secondary text-xs px-4 py-2">编辑信息</button>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -549,8 +589,8 @@ const TeamPage = () => {
             </motion.div>
           </div>
         )}
-      </div>
-    </div>
+      </div >
+    </div >
   );
 };
 

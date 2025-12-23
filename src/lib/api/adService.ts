@@ -5,7 +5,7 @@ import { ApiResponse } from '../../types/api';
 export const adService = {
   // Get current active ads
   getCurrentAds: async () => {
-    return client.get<unknown, ApiResponse<Advertisement[]>>('/game/advertisements/current');
+    return client.get<unknown, ApiResponse<Advertisement[]>>('v1/game/advertisements/current');
   },
 
   // Get ad quote (price check)
@@ -28,9 +28,9 @@ export const adService = {
     // Usually this is done via a separate beacon or POST request.
     return client.post(`/game/advertisements/${adId}/impression`);
   },
-  
+
   // Report click (analytics)
   reportClick: async (adId: number) => {
-      return client.post(`/game/advertisements/${adId}/click`);
+    return client.post(`/game/advertisements/${adId}/click`);
   }
 };

@@ -18,7 +18,7 @@ export interface RedeemResult {
  * @returns 兑换结果
  */
 export async function redeemCode(code: string): Promise<RedeemResult> {
-    const response = await apiClient.post("/user/redeem", { code }) as ApiResponse<RedeemResult>;
+    const response = await apiClient.post("/breaker/redeem", { code }) as ApiResponse<RedeemResult>;
 
     if (response.code !== 0) {
         throw new Error(response.message || "兑换失败");
