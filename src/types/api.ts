@@ -379,6 +379,25 @@ export interface BreakerConfig {
   max_sessions_per_user: number;
 }
 
+// Round information (v2.0)
+export interface RoundInfo {
+  round_id: number;
+  round_number: number;
+  initial_pool: number;
+  remaining_pool: number;
+  multiplier: number;
+  status: 'active' | 'finished';
+}
+
+export interface RoundInfoResponse {
+  round_id: number;
+  round_number: number;
+  initial_pool: number;
+  remaining_pool: number;
+  multiplier: number;
+  status: 'active' | 'finished';
+}
+
 export interface BreakerSession {
   session_id: string;
   user_id?: number;
@@ -388,6 +407,10 @@ export interface BreakerSession {
   pending_redemption_level?: number;
   created_at: string;
   updated_at?: string;
+  // v2.0 fields
+  round_id?: number;
+  conversation_round?: number;
+  is_first_conversation_free?: boolean;
 }
 
 export interface BreakerMessage {
@@ -420,7 +443,9 @@ export interface BreakerChatResponse {
   score_received: number;
   redemption_code?: RedemptionCode | null;
   is_blocked: boolean;
-  session_finished?: boolean;
+  session_finished: boolean;
+  // v2.0 fields
+  is_180_winner?: boolean;
 }
 
 export interface CreateSessionResponse {
@@ -430,6 +455,10 @@ export interface CreateSessionResponse {
   current_bk_level: number;
   status: string;
   created_at: string;
+  // v2.0 fields
+  round_id?: number;
+  conversation_round?: number;
+  is_first_conversation_free?: boolean;
 }
 
 export interface SessionListResponse {

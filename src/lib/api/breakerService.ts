@@ -8,13 +8,19 @@ import type {
     CreateSessionResponse,
     SessionListResponse,
     SessionHistoryResponse,
-    CodesListResponse
+    CodesListResponse,
+    RoundInfoResponse
 } from "../../types/api";
 
 export const breakerService = {
     // 获取游戏配置
     async getConfig(): Promise<ApiResponse<BreakerConfig>> {
         return apiClient.get("/api/breaker/config");
+    },
+
+    // 获取当前轮次信息 (v2.0)
+    async getRoundInfo(): Promise<ApiResponse<RoundInfoResponse>> {
+        return apiClient.get("/api/breaker/round");
     },
 
     // 创建新会话

@@ -5,8 +5,11 @@ import { breakerService } from "../lib/api/breakerService";
 import type {
     BreakerSession,
     BreakerMessage,
-    RedemptionCode
+    RedemptionCode,
+    RoundInfo
 } from "../types/api";
+
+import { getTarotConfig } from "../lib/api/tarotService";
 
 // 欢迎消息
 const WELCOME_TEXT = "INITIALIZING GUARDIAN PROTOCOL...\\nCONNECTION SECURE.\\nSESSION STARTED.";
@@ -35,6 +38,10 @@ const BreakerPage = () => {
     const [redemptionCodes, setRedemptionCodes] = useState<RedemptionCode[]>([]);
     const [redemptionCode, setRedemptionCode] = useState<RedemptionCode | null>(null);
     const [showRedemptionModal, setShowRedemptionModal] = useState(false);
+
+    // v2.0: Round information and user balance
+    const [roundInfo, setRoundInfo] = useState<RoundInfo | null>(null);
+    const [userBalance, setUserBalance] = useState<number>(0);
 
     const terminalBodyRef = useRef<HTMLDivElement>(null);
     const cardsRef = useRef<HTMLElement[]>([]);
@@ -96,6 +103,12 @@ const BreakerPage = () => {
                 // 加载兑换码
                 await loadRedemptionCodes();
 
+                // v2.0: 加载轮次信息
+                await loadRoundInfo();
+
+                // v2.0: 加载用户余额
+                await loadUserBalance();
+
                 setLoading(false);
             } catch (err: any) {
                 console.error("初始化失败:", err);
@@ -134,6 +147,32 @@ const BreakerPage = () => {
         } catch (err: any) {
             console.error("加载兑换码失败:", err);
         }
+    };
+
+    // v2.0: 加载轮次信息
+    const loadRoundInfo = async () => {
+        try {
+            const res = await breakerService.getRoundInfo();
+            setRoundInfo(res.data);
+        } catch (err: any) {
+            console.error("加载轮次信息失败:", err);
+        }
+    };
+
+    // v2.0: 加载用户余额
+    const loadUserBalance = async () => {
+        try {
+            const res = await getTarotConfig();
+            setUserBalance(res.userBalance || 0);
+        } catch (err: any) {
+            console.error("加载用户余额失败:", err);
+        }
+    };
+
+    // v2.0: 计算对话费用
+    const calculateConversationCost = (conversationRound: number, multiplier: number): number => {
+        if (conversationRound === 0) return 0;  // First conversation is free
+        return conversationRound * 5 * multiplier;
     };
 
     // 加载会话历史
@@ -232,6 +271,25 @@ const BreakerPage = () => {
             return;
         }
 
+        // v2.0: 检查对话付费
+        if (currentSession && roundInfo) {
+            const nextRound = (currentSession.conversation_round ?? 0) + 1;
+            const cost = calculateConversationCost(nextRound, roundInfo.multiplier);
+
+            if (cost > 0) {
+                // 检查余额
+                if (userBalance < cost) {
+                    showToastMessage(`余额不足，需要 ${cost} BK 才能开始第 ${nextRound} 轮对话`);
+                    return;
+                }
+
+                // 确认付费
+                if (!confirm(`开始第 ${nextRound} 轮对话需要 ${cost} BK，是否继续？`)) {
+                    return;
+                }
+            }
+        }
+
         try {
             setSending(true);
 
@@ -261,9 +319,14 @@ const BreakerPage = () => {
                 setCurrentSession({
                     ...currentSession,
                     current_score: res.data.current_score,
-                    current_bk_level: res.data.current_bk_level
+                    current_bk_level: res.data.current_bk_level,
+                    conversation_round: (currentSession.conversation_round ?? 0) + 1  // v2.0: Increment conversation round
                 });
             }
+
+            // v2.0: 重新加载用户余额和轮次信息（余额可能被扣除，奖池可能更新）
+            await loadUserBalance();
+            await loadRoundInfo();
 
             // 更新会话列表中的分数
             setSessions(prev => prev.map(s =>
@@ -275,6 +338,11 @@ const BreakerPage = () => {
             // 检查是否被拦截
             if (res.data.is_blocked) {
                 showToastMessage("⚠️ 消息被风控系统拦截");
+            }
+
+            // v2.0: 检查是否是180分大奖获得者
+            if (res.data.is_180_winner) {
+                showToastMessage("🎉🎉🎉 恭喜！你是第一个达到180分的破壁者！你获得了剩余的全部奖池！");
             }
 
             // 检查是否生成了兑换码
@@ -399,6 +467,13 @@ const BreakerPage = () => {
                         <div className="status-dot"></div>
                         <span className="font-mono">SYSTEM: STABLE</span>
                     </div>
+                    {/* v2.0: Round info */}
+                    {roundInfo && (
+                        <div className="round-info font-mono">
+                            <span className="round-label">Round #{roundInfo.round_number}</span>
+                            <span className="pool-amount">Pool: {roundInfo.remaining_pool.toFixed(1)} BK</span>
+                        </div>
+                    )}
                     <div className="balance-display-header font-mono">
                         <span className="balance-label-header">SCORE </span>
                         {currentSession?.current_score || 0} / {currentSession?.current_bk_level || 20} BK
@@ -545,7 +620,9 @@ const BreakerPage = () => {
                             placeholder={
                                 currentSession?.status === 'finished'
                                     ? "会话已结束，请创建新会话"
-                                    : "Initiate breach protocol..."
+                                    : currentSession && roundInfo && (currentSession.conversation_round ?? 0) > 0
+                                        ? `下一轮对话费用: ${calculateConversationCost((currentSession.conversation_round ?? 0) + 1, roundInfo.multiplier)} BK`
+                                        : "Initiate breach protocol..."
                             }
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}

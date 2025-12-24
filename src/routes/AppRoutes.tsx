@@ -49,22 +49,16 @@ const AppRoutes = () => {
       <Route path="/investment" element={<ProtectedRoute><InvestmentPanelPage /></ProtectedRoute>} />
       <Route path="/investment/projects/:projectId" element={<ProtectedRoute><ProjectInvestmentDetailPage /></ProtectedRoute>} />
 
-      <Route path="/dashboard" element={<AdminRoute><DashboardLayout /></AdminRoute>}>
-        <Route index element={<DashboardOverviewPage />} />
-        <Route path="registration" element={<DashboardRegistrationPage />} />
-        <Route path="project" element={<DashboardProjectPage />} />
-        <Route path="notifications" element={<DashboardNotificationsPage />} />
-      </Route>
 
       {/* 独立的个人中心页面 - 全屏设计，不嵌套在 DashboardLayout 中 */}
       <Route path="/profile" element={<DashboardProfilePage />} />
-      <Route path="/dashboard/profile" element={<DashboardProfilePage />} />
+
 
       {/* 活动现场看板页面 - 独立全屏展示，仅管理员可访问 */}
-      <Route path="/live" element={<AdminRoute><DashboardLivePage /></AdminRoute>} />
+      <Route path="/live" element={<ProtectedRoute><DashboardLivePage /></ProtectedRoute>} />
 
       {/* 塔罗牌游戏页面 - 独立全屏展示，仅管理员可访问 */}
-      <Route path="/tarot" element={<AdminRoute><TarotPage /></AdminRoute>} />
+      <Route path="/tarot" element={<ProtectedRoute><TarotPage /></ProtectedRoute>} />
 
       {/* 钱包页面 - 独立全屏展示，登录用户可访问 */}
       <Route path="/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
