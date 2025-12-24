@@ -2,7 +2,7 @@ import Container from "../components/ui/Container";
 
 const ContactPage = () => {
   return (
-    <section data-scroll-section className="noise-texture min-h-screen pt-32 pb-24 sm:pt-36 sm:pb-32 lg:pt-40 lg:pb-40">
+    <section data-scroll-section className="noise-texture pt-32 pb-24 sm:pt-36 sm:pb-32 lg:pt-40 lg:pb-40 min-h-screen">
       <Container>
         {/* Header */}
         <div className="text-center mb-16">

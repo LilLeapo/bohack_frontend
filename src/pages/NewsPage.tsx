@@ -20,7 +20,7 @@ const newsList = [
 
 const NewsPage = () => {
   return (
-    <section data-scroll-section className="noise-texture min-h-screen pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 lg:pb-24">
+    <section data-scroll-section className="noise-texture pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 lg:pb-24 min-h-screen">
       <Container>
         {/* Header */}
         <div className="intro-grid mb-16">

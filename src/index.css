@@ -4,7 +4,7 @@
 
 :root {
   color: theme("colors.text-body");
-  background-color: theme("colors.bg-primary");
+  background-color: #000000;
   font-family: theme("fontFamily.sans");
   line-height: 1.6;
 
@@ -16,7 +16,8 @@
 }
 
 body {
-  min-height: 100vh;
+  margin: 0;
+  padding: 0;
 }
 
 .font-display {
@@ -41,9 +42,11 @@ html.has-scroll-smooth body {
   overflow: hidden;
 }
 
+/* 核心布局修复 - 确保页脚在底部，无多余空间 */
 [data-scroll-container] {
   min-height: 100vh;
-  height: auto;
+  display: flex;
+  flex-direction: column;
   transform: translateZ(0);
   will-change: transform;
   -webkit-overflow-scrolling: touch;
@@ -58,8 +61,14 @@ html.has-scroll-smooth body {
   will-change: transform;
 }
 
+/* main 元素填充剩余空间 */
 main {
-  min-height: 100vh;
+  flex: 1 0 auto;
+}
+
+/* footer 固定在底部 */
+footer {
+  flex-shrink: 0;
 }
 
 .scroll-optimized {

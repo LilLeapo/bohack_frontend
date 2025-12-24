@@ -186,14 +186,16 @@ const MainLayout = ({ children }: PropsWithChildren) => {
     <div
       ref={scrollContainerRef}
       data-scroll-container
-      className="text-text-body"
+      className="text-text-body min-h-screen flex flex-col"
     >
       <Navbar />
-      <main className="bg-bg-primary">
+      <main className="bg-bg-primary flex-1">
         <Outlet />
         {children}
       </main>
-      <Footer />
+      <div data-scroll-section>
+        <Footer />
+      </div>
     </div>
   );
 };
