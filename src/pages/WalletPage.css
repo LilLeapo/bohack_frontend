@@ -102,6 +102,20 @@
     }
 }
 
+/* 返回按钮 - 固定在右上角 */
+.wallet-back-button {
+    position: absolute;
+    top: 2rem;
+    right: 1rem;
+    z-index: 20;
+}
+
+@media (min-width: 768px) {
+    .wallet-back-button {
+        top: 3rem;
+    }
+}
+
 /* 加载状态 */
 .wallet-loading {
     display: flex;

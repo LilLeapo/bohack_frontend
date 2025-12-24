@@ -515,6 +515,17 @@ const WalletPage = () => {
 
       {/* 主要内容 */}
       <div className="wallet-container">
+        {/* 返回按钮 - 固定在右上角 */}
+        <div className="wallet-back-button">
+          <Link
+            to="/profile"
+            className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors text-xs text-gray-300"
+            style={{ textDecoration: 'none', display: 'inline-block' }}
+          >
+            返回个人中心
+          </Link>
+        </div>
+
         {/* 消息提示 */}
         {(error || success) && (
           <div className={`wallet-alert ${error ? 'wallet-alert-error' : 'wallet-alert-success'}`}>
@@ -525,32 +536,23 @@ const WalletPage = () => {
 
         {/* 页头 */}
         <header className="wallet-header">
-          <div className="flex justify-between items-start mb-4">
-            <div className="flex items-center gap-3 opacity-70">
+          <div>
+            <div className="wallet-header-status">
               <div className="wallet-status-dot">
                 <span className="wallet-status-ping"></span>
                 <span className="wallet-status-core"></span>
               </div>
               <span className="wallet-status-text">Financial Network</span>
             </div>
-            <div className="flex gap-3">
-              <Link
-                to="/profile"
-                className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors text-xs text-gray-300"
-                style={{ textDecoration: 'none', display: 'inline-block' }}
-              >
-                返回个人中心
-              </Link>
-            </div>
+            <h1 className="wallet-title">
+              资产中心 <span className="wallet-title-accent">Wallet</span>
+            </h1>
+            <p className="wallet-subtitle">
+              管理您的个人与团队数字资产，支持链上实时转账。
+            </p>
           </div>
-          <h1 className="wallet-title">
-            资产中心 <span className="wallet-title-accent">Wallet</span>
-          </h1>
-          <p className="wallet-subtitle">
-            管理您的个人与团队数字资产，支持链上实时转账。
-          </p>
 
-          <div className="wallet-address-badge glass-premium" style={{ marginTop: '1rem' }}>
+          <div className="wallet-address-badge glass-premium">
             <div className="wallet-address-dot"></div>
             <span className="wallet-address-text">{formatUserUID()}</span>
           </div>
