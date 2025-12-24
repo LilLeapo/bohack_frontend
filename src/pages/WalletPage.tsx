@@ -881,7 +881,6 @@ const WalletPage = () => {
                   <div className="wallet-member-list">
                     {myTeam.members && myTeam.members.length > 0 ? (
                       myTeam.members
-                        .filter(member => member.uid !== user?.uid) // 排除自己
                         .map(member => (
                           <div
                             key={member.uid}

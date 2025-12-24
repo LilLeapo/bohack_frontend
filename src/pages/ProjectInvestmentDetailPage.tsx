@@ -56,6 +56,7 @@ const ProjectInvestmentDetailPage = () => {
   const [trades, setTrades] = useState<StockTrade[]>([]);
   const [myOrders, setMyOrders] = useState<StockOrder[]>([]);
   const [myHolding, setMyHolding] = useState<StockHolding | null>(null);
+  const [realtimePrice, setRealtimePrice] = useState<number | null>(null);
 
   const [orderQty, setOrderQty] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,12 +68,13 @@ const ProjectInvestmentDetailPage = () => {
     const pid = parseInt(projectId);
 
     try {
-      const [projRes, bookRes, tradeRes, ordersRes, holdingRes] = await Promise.allSettled([
+      const [projRes, bookRes, tradeRes, ordersRes, holdingRes, priceRes] = await Promise.allSettled([
         investmentService.getProjectDetail(pid),
         investmentService.getOrderBook(pid),
         investmentService.getTradeHistory(pid),
         investmentService.getTransactions(pid),
-        investmentService.getMyHoldings(pid)
+        investmentService.getMyHoldings(pid),
+        investmentService.getPublicStockPrices()
       ]);
 
       if (projRes.status === 'fulfilled' && projRes.value.code === 0) setProject(projRes.value.data);
@@ -81,6 +83,12 @@ const ProjectInvestmentDetailPage = () => {
       if (ordersRes.status === 'fulfilled' && ordersRes.value.code === 0) setMyOrders(ordersRes.value.data);
       if (holdingRes.status === 'fulfilled' && holdingRes.value.code === 0) {
         setMyHolding(holdingRes.value.data[0] || null);
+      }
+      if (priceRes.status === 'fulfilled' && priceRes.value.code === 0) {
+        const priceData = priceRes.value.data.find(p => p.project_id === pid);
+        if (priceData) {
+          setRealtimePrice(priceData.current_price);
+        }
       }
     } catch (err: any) {
       console.error("Fetch failed", err);
@@ -250,7 +258,7 @@ const ProjectInvestmentDetailPage = () => {
                 }}>
                   <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--invest-text-dim)', marginBottom: '0.25rem' }}>当前股价</div>
                   <div style={{ fontSize: '2.5rem', fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace', fontWeight: 700, color: '#c084fc' }}>
-                    {project.stock_price.toFixed(2)}
+                    {(realtimePrice ?? project.stock_price).toFixed(2)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--invest-text-dim)', marginTop: '0.25rem' }}>
                     市值: {project.current_valuation.toLocaleString()} BK
