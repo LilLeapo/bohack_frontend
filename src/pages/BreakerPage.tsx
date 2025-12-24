@@ -663,10 +663,10 @@ const BreakerPage = () => {
                                 className="btn-primary"
                                 onClick={() => {
                                     setShowRedemptionModal(false);
-                                    navigate("/dashboard");
+                                    navigate("/wallet");
                                 }}
                             >
-                                前往个人中心
+                                前往钱包
                             </button>
                         </div>
                         <button
