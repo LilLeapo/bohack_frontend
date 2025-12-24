@@ -57,7 +57,6 @@ const ProjectInvestmentDetailPage = () => {
   const [myOrders, setMyOrders] = useState<StockOrder[]>([]);
   const [myHolding, setMyHolding] = useState<StockHolding | null>(null);
 
-  const [orderPrice, setOrderPrice] = useState<string>("");
   const [orderQty, setOrderQty] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -72,7 +71,7 @@ const ProjectInvestmentDetailPage = () => {
         investmentService.getProjectDetail(pid),
         investmentService.getOrderBook(pid),
         investmentService.getTradeHistory(pid),
-        investmentService.getMyOrders(pid, "PENDING"),
+        investmentService.getTransactions(pid),
         investmentService.getMyHoldings(pid)
       ]);
 
@@ -97,20 +96,22 @@ const ProjectInvestmentDetailPage = () => {
   }, [projectId]);
 
   const handlePlaceOrder = async (side: "BUY" | "SELL") => {
-    if (!projectId || !orderPrice || !orderQty) return;
+    if (!projectId || !orderQty) return;
 
     setIsSubmitting(true);
     setTradeMessage(null);
     try {
-      const response = await investmentService.placeOrder(parseInt(projectId), {
-        side,
-        price: parseFloat(orderPrice),
-        quantity: parseInt(orderQty)
-      });
+      let response;
+      const qty = parseFloat(orderQty); // Support decimals? Doc says quantity: 10.5 so yes
+
+      if (side === "BUY") {
+        response = await investmentService.buyStock(parseInt(projectId), qty);
+      } else {
+        response = await investmentService.sellStock(parseInt(projectId), qty);
+      }
 
       if (response.code === 0) {
-        setTradeMessage({ type: 'success', text: "下单成功！" });
-        setOrderPrice("");
+        setTradeMessage({ type: 'success', text: `${side === 'BUY' ? '买入' : '卖出'}成功！` });
         setOrderQty("");
         fetchData();
       } else {
@@ -391,27 +392,7 @@ const ProjectInvestmentDetailPage = () => {
                   <h3 style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'white', marginBottom: '1.25rem' }}>建立新订单</h3>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--invest-text-dim)', marginBottom: '0.5rem' }}>委托价格 (BK)</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={orderPrice}
-                        onChange={(e) => setOrderPrice(e.target.value)}
-                        placeholder="0.00"
-                        style={{
-                          width: '100%',
-                          background: '#0A0A0C',
-                          border: '1px solid rgba(255, 255, 255, 0.1)',
-                          borderRadius: '0.75rem',
-                          padding: '0.75rem 1rem',
-                          fontSize: '0.875rem',
-                          color: 'white',
-                          fontFamily: 'monospace',
-                          boxSizing: 'border-box'
-                        }}
-                      />
-                    </div>
+
                     <div>
                       <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--invest-text-dim)', marginBottom: '0.5rem' }}>委托数量 (股)</label>
                       <input
@@ -534,12 +515,12 @@ const ProjectInvestmentDetailPage = () => {
                   </div>
                 </div>
 
-                {/* 我的未成交订单 */}
+                {/* 我的交易记录 */}
                 {myOrders.length > 0 && (
                   <div>
-                    <h3 style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--invest-text-dim)', marginBottom: '0.75rem' }}>当前委托</h3>
+                    <h3 style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--invest-text-dim)', marginBottom: '0.75rem' }}>我的交易记录</h3>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                      {myOrders.map((o) => (
+                      {myOrders.slice(0, 5).map((o) => (
                         <div key={o.order_id} className="glass-premium" style={{
                           borderRadius: '0.5rem',
                           padding: '0.75rem',
@@ -550,24 +531,11 @@ const ProjectInvestmentDetailPage = () => {
                           fontFamily: 'monospace'
                         }}>
                           <div>
-                            <span style={{ color: o.side === 'BUY' ? '#4ade80' : '#f87171' }}>{o.side}</span> {o.price.toFixed(2)} BK / {o.quantity} 股
-                            <div style={{ fontSize: '10px', color: 'var(--invest-text-dim)' }}>已成交: {o.filled_quantity}</div>
+                            <span style={{ color: o.side === 'BUY' ? '#4ade80' : '#f87171' }}>{o.side === 'BUY' ? '买入' : '卖出'}</span> {o.price.toFixed(2)} BK / {o.quantity} 股
+                            <div style={{ fontSize: '10px', color: 'var(--invest-text-dim)' }}>
+                              状态: {o.status} | {new Date(o.created_at).toLocaleTimeString()}
+                            </div>
                           </div>
-                          <button
-                            onClick={() => handleCancelOrder(o.order_id)}
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              color: 'var(--invest-text-dim)',
-                              cursor: 'pointer',
-                              padding: '0.25rem',
-                              transition: 'color 0.2s'
-                            }}
-                            onMouseOver={(e) => (e.currentTarget.style.color = '#f87171')}
-                            onMouseOut={(e) => (e.currentTarget.style.color = 'var(--invest-text-dim)')}
-                          >
-                            <XCircleIcon />
-                          </button>
                         </div>
                       ))}
                     </div>

@@ -207,6 +207,26 @@ export interface PlaceOrderRequest {
   quantity: number;
 }
 
+export interface BuyStockResponse {
+  order_id: number;
+  trade_id: number;
+  quantity: number;
+  cost: number;
+  avg_price: number;
+  current_price: number;
+}
+
+export interface SellStockResponse {
+  order_id: number;
+  trade_id: number;
+  quantity: number;
+  gross_value: number;
+  fee: number;
+  net_income: number;
+  avg_price: number;
+  current_price: number;
+}
+
 export interface StockOrder {
   order_id: number;
   project_id: number;
