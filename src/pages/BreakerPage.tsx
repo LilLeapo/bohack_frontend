@@ -138,7 +138,7 @@ const BreakerPage = () => {
     // 加载会话列表
     const loadSessions = async () => {
         try {
-            const res = await breakerService.getSessions("active");
+            const res = await breakerService.getSessions();
             const activeSessions = res.data.sessions;
             setSessions(activeSessions);
 
@@ -279,6 +279,7 @@ const BreakerPage = () => {
 
     // 切换会话
     const handleSwitchSession = (sessionId: string) => {
+        if (sessionId === currentSessionId) return;
         setCurrentSessionId(sessionId);
         setMessages([]);
     };
