@@ -117,6 +117,16 @@ export const updateTeamInfo = async (teamId: number, teamName: string): Promise<
 };
 
 /**
+ * 解散团队
+ * 权限：只有 Team Leader 可以操作
+ * 条件：团队中只剩队长一人时才能解散
+ * 效果：解散后队长的 team_id 设为 None，可以加入新团队
+ */
+export const deleteTeam = async (teamId: number): Promise<void> => {
+  await apiClient.delete(`/v1/game/teams/${teamId}`);
+};
+
+/**
  * 获取当前用户的团队信息（直接调用后端 API）
  * 新增接口：GET /api/v1/game/teams/me
  * 
@@ -234,7 +244,9 @@ export default {
   createTeam,
   joinTeam,
   mergeAssets,
+  kickMember,
   updateTeamInfo,
+  deleteTeam,
   getMyTeam,
   getMyTeamDirect,
   getMyTeamFromList,

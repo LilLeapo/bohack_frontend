@@ -8,6 +8,7 @@ import {
   mergeAssets,
   kickMember,
   updateTeamInfo,
+  deleteTeam,
   getMyTeam,
   extractErrorMessage,
   type MyTeamInfo,
@@ -289,6 +290,34 @@ const TeamPage = () => {
     }
   };
 
+  // 解散团队
+  const handleDeleteTeam = async () => {
+    if (!myTeam) return;
+
+    // 检查是否只有队长一人
+    if (myTeam.members.length > 1) {
+      setError("团队中还有其他成员，请先移除所有成员后再解散团队");
+      return;
+    }
+
+    if (!window.confirm(
+      `确定要解散团队"${myTeam.team_name}"吗？\n\n⚠️ 此操作不可撤销！\n解散后您将失去团队成员身份，但可以重新创建或加入其他团队。`
+    )) {
+      return;
+    }
+
+    setError(null);
+
+    try {
+      await deleteTeam(myTeam.team_id);
+      setSuccess("团队已解散！");
+      // 刷新数据以显示未组队状态
+      loadData();
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    }
+  };
+
   // 检查用户是否可以创建/加入团队
   const canManageTeam = user?.role === "contestant" || user?.role === "admin";
 
@@ -452,8 +481,8 @@ const TeamPage = () => {
                     </span>
                   </div>
                 </div>
-                <div className="flex gap-3">
-                  {/* <button className="btn-danger">退出队伍</button> */}
+                <div className="flex gap-3 flex-wrap">
+                  {/* 合并资产 */}
                   <button
                     onClick={handleMergeAssets}
                     disabled={isMerging}
@@ -461,8 +490,22 @@ const TeamPage = () => {
                   >
                     {isMerging ? "合并中..." : "合并资产"}
                   </button>
+
+                  {/* 编辑信息 - 仅队长可见 */}
                   {myTeam.is_leader && (
                     <button onClick={handleEditTeam} className="btn-secondary text-xs px-4 py-2 whitespace-nowrap">编辑信息</button>
+                  )}
+
+                  {/* 解散团队 - 仅队长可见 */}
+                  {myTeam.is_leader && (
+                    <button
+                      onClick={handleDeleteTeam}
+                      disabled={myTeam.members.length > 1}
+                      className="text-xs px-4 py-2 rounded-xl border transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20 hover:border-red-500/30"
+                      title={myTeam.members.length > 1 ? "请先移除所有成员" : "解散团队"}
+                    >
+                      解散团队
+                    </button>
                   )}
                 </div>
               </div>
