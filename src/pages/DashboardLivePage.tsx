@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useMemo } from 'react';
-import { getSmartRankings, rankingService } from '../lib/api/rankingService';
+import { getSmartRankings, getRoiRankings, rankingService } from '../lib/api/rankingService';
 import { adService } from '../lib/api/adService';
 import type { RankingItem } from '../lib/api/rankingService';
 import type { Advertisement } from '../types/ad';
@@ -45,63 +45,63 @@ const mockRoiRankings: RankingItem[] = [
 
 // Mock广告数据 - 包含队伍名称、介绍和图片
 const mockAdvertisements = [
-    { 
-        id: 1, 
-        teamName: "BLOCKCHAIN LABS", 
+    {
+        id: 1,
+        teamName: "BLOCKCHAIN LABS",
         description: "Building the future of Web3 infrastructure",
         imageUrl: "https://picsum.photos/seed/team1/200/200"
     },
-    { 
-        id: 2, 
-        teamName: "CRYPTO VENTURE", 
+    {
+        id: 2,
+        teamName: "CRYPTO VENTURE",
         description: "Revolutionizing DeFi with innovative solutions",
         imageUrl: "https://picsum.photos/seed/team2/200/200"
     },
-    { 
-        id: 3, 
-        teamName: "WEB3 STUDIO", 
+    {
+        id: 3,
+        teamName: "WEB3 STUDIO",
         description: "Creating immersive blockchain experiences",
         imageUrl: "https://picsum.photos/seed/team3/200/200"
     },
-    { 
-        id: 4, 
-        teamName: "DEFI PROTOCOL", 
+    {
+        id: 4,
+        teamName: "DEFI PROTOCOL",
         description: "Next-gen decentralized finance platform",
         imageUrl: "https://picsum.photos/seed/team4/200/200"
     },
-    { 
-        id: 5, 
-        teamName: "NFT MARKETPLACE", 
+    {
+        id: 5,
+        teamName: "NFT MARKETPLACE",
         description: "Digital art meets blockchain technology",
         imageUrl: "https://picsum.photos/seed/team5/200/200"
     },
-    { 
-        id: 6, 
-        teamName: "METAVERSE INC", 
+    {
+        id: 6,
+        teamName: "METAVERSE INC",
         description: "Bridging reality and virtual worlds",
         imageUrl: "https://picsum.photos/seed/team6/200/200"
     },
-    { 
-        id: 7, 
-        teamName: "TOKEN FUND", 
+    {
+        id: 7,
+        teamName: "TOKEN FUND",
         description: "Smart investment strategies for crypto",
         imageUrl: "https://picsum.photos/seed/team7/200/200"
     },
-    { 
-        id: 8, 
-        teamName: "CHAIN CAPITAL", 
+    {
+        id: 8,
+        teamName: "CHAIN CAPITAL",
         description: "Empowering blockchain entrepreneurs",
         imageUrl: "https://picsum.photos/seed/team8/200/200"
     },
-    { 
-        id: 9, 
-        teamName: "SMART CONTRACT", 
+    {
+        id: 9,
+        teamName: "SMART CONTRACT",
         description: "Automated trust through code excellence",
         imageUrl: "https://picsum.photos/seed/team9/200/200"
     },
-    { 
-        id: 10, 
-        teamName: "LAYER2 NETWORK", 
+    {
+        id: 10,
+        teamName: "LAYER2 NETWORK",
         description: "Scaling Ethereum for mass adoption",
         imageUrl: "https://picsum.photos/seed/team10/200/200"
     },
@@ -172,10 +172,10 @@ const DashboardLivePage = () => {
                     }
                 }
 
-                // 获取投资回报率榜（慧眼榜）- 只有返回有效数据时才覆盖
-                const investmentData = await getSmartRankings('investment', 15);
-                if (investmentData.length > 0) {
-                    setRoiRankings(investmentData);
+                // 获取投资回报率榜（慧眼榜）- 使用新的 /api/public/roi-rankings 接口
+                const roiData = await getRoiRankings(15);
+                if (roiData.length > 0) {
+                    setRoiRankings(roiData);
                 }
 
                 // 获取广告/赞助商
@@ -401,10 +401,10 @@ const DashboardLivePage = () => {
                         <div className="ad-grid">
                             {isLoadingAds ? (
                                 // Loading 状态
-                                <div style={{ 
-                                    display: 'flex', 
-                                    alignItems: 'center', 
-                                    justifyContent: 'center', 
+                                <div style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
                                     height: '100%',
                                     color: 'var(--premium-gold)',
                                     fontSize: '0.9rem',
@@ -430,8 +430,8 @@ const DashboardLivePage = () => {
                                         </div>
                                         {/* 右侧：队伍图片 */}
                                         <div className="partner-image-wrapper">
-                                            <img 
-                                                src={ad.imageUrl} 
+                                            <img
+                                                src={ad.imageUrl}
                                                 alt={ad.teamName}
                                                 className="partner-image"
                                                 loading="lazy"

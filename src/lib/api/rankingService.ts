@@ -5,7 +5,9 @@ import type {
   RankingResponse,
   RankingType,
   RankingParams,
-  LeaderboardItem
+  LeaderboardItem,
+  RoiRankingItem,
+  RoiRankingResponse
 } from "../../types/ranking";
 
 // 重新导出类型
@@ -14,7 +16,9 @@ export type {
   RankingResponse,
   RankingType,
   RankingParams,
-  LeaderboardItem
+  LeaderboardItem,
+  RoiRankingItem,
+  RoiRankingResponse
 };
 
 /**
@@ -65,6 +69,32 @@ export const getWealthRankings = async (limit: number = 20): Promise<RankingItem
  */
 export const getInvestmentRankings = async (limit: number = 20): Promise<RankingItem[]> => {
   return getRankings('investment', limit);
+};
+
+/**
+ * 获取ROI排行榜（新接口 /api/public/roi-rankings）
+ * 返回用户ROI数据
+ */
+export const getRoiRankings = async (limit: number = 20): Promise<RankingItem[]> => {
+  try {
+    const response = await apiClient.get(`/public/roi-rankings?limit=${limit}`) as ApiResponse<RoiRankingResponse>;
+
+    if (!response.data?.list) {
+      return [];
+    }
+
+    // 将ROI排行榜数据转换为通用RankingItem格式
+    return response.data.list.map(item => ({
+      rank: item.rank,
+      name: item.username,
+      avatar: item.avatar,
+      value: item.roi,  // ROI percentage as value
+      trend: 'stable' as const
+    }));
+  } catch (error) {
+    console.error("[RankingService] 获取ROI排行榜失败:", error);
+    return [];
+  }
 };
 
 /**
@@ -139,18 +169,18 @@ export const getAssetRankings = async (scope: RankScope = 'TEAM'): Promise<{
   data: RankingResponseData;
 }> => {
   try {
-    const response = await apiClient.get('/public/leaderboard') as ApiResponse<{ 
+    const response = await apiClient.get('/public/leaderboard') as ApiResponse<{
       team: { list: ApiRankingItem[]; current_user_rank: any | null };
       user: { list: ApiRankingItem[]; current_user_rank: any | null };
     }>;
-    
+
     if (!response.data) {
       throw new Error('未获取到排行榜数据');
     }
 
     // 根据scope选择团队或个人数据
     const selectedData = scope === 'TEAM' ? response.data.team : response.data.user;
-    
+
     const list: ApiRankingItem[] = (selectedData?.list || []).map((item: ApiRankingItem, index: number) => ({
       rank: item.rank ?? index + 1,
       display_name: item.display_name || '',
@@ -196,11 +226,11 @@ export const getLeaderboardData = async (): Promise<{
   };
 }> => {
   try {
-    const response = await apiClient.get('/public/leaderboard') as ApiResponse<{ 
+    const response = await apiClient.get('/public/leaderboard') as ApiResponse<{
       team: { list: ApiRankingItem[]; current_user_rank: any | null };
       user: { list: ApiRankingItem[]; current_user_rank: any | null };
     }>;
-    
+
     if (!response.data) {
       throw new Error('未获取到排行榜数据');
     }
@@ -275,6 +305,7 @@ export default {
   getRankings,
   getWealthRankings,
   getInvestmentRankings,
+  getRoiRankings,
   getLeaderboard,
   convertLeaderboardToRanking,
   getSmartRankings,

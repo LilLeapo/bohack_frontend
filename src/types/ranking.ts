@@ -50,6 +50,30 @@ export interface LeaderboardItem {
   value: number;
 }
 
+// ============= ROI Rankings (New API) =============
+
+/**
+ * ROI排行榜项（新接口 GET /api/public/roi-rankings）
+ */
+export interface RoiRankingItem {
+  rank: number;
+  user_id: number;
+  username: string;
+  avatar: string;
+  role: 'contestant' | 'experiencer' | 'visitor' | 'admin';
+  roi: number;  // ROI percentage
+  invested: number;  // Total invested amount
+  returns: number;  // Total returns/gains
+}
+
+/**
+ * ROI排行榜响应
+ */
+export interface RoiRankingResponse {
+  list: RoiRankingItem[];
+  current_user_rank: RoiRankingItem | null;
+}
+
 // ============= 查询参数 =============
 
 /**
