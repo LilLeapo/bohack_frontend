@@ -305,7 +305,7 @@ const DashboardLivePage = () => {
             : `+${item.value.toFixed(1)}%`;
 
         return (
-            <div key={`${type}-${item.rank}-${index}`} className="rank-item">
+            <div key={`${type}-${index}`} className="rank-item">
                 <span className="rank-num">{item.rank}</span>
                 <div className="user-info">
                     <div className="avatar"></div>
@@ -379,8 +379,8 @@ const DashboardLivePage = () => {
 
                         {/* 流程时间轴 - Simplified or kept as is, but now below the new section */}
                         <div className="timeline-container">
-                            {scheduleData.map((item) => (
-                                <div key={item.time} className={`timeline-item ${item.status}`}>
+                            {scheduleData.map((item, index) => (
+                                <div key={`${item.time}-${index}`} className={`timeline-item ${item.status}`}>
                                     <div className="timeline-dot"></div>
                                     <div className="t-time">{item.time}</div>
                                     <div className="t-content">
@@ -415,10 +415,15 @@ const DashboardLivePage = () => {
                             ) : (
                                 displayedAds.map((ad, index) => (
                                     <div
+<<<<<<< HEAD
                                         key={ad.id}
                                         className={`partner-card ${index === activeAdIndex ? 'active' : ''} ${ad.projectUrl ? 'clickable' : ''}`}
                                         onClick={() => handleAdClick(ad)}
                                         style={{ cursor: ad.projectUrl ? 'pointer' : 'default' }}
+=======
+                                        key={`${ad.id}-${index}`}
+                                        className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
+>>>>>>> a49c4c36debb6e07d75970adfcfc814423c95b34
                                     >
                                         {/* 左侧：队伍信息 */}
                                         <div className="partner-info">
@@ -437,6 +442,22 @@ const DashboardLivePage = () => {
                                         </div>
                                     </div>
                                 ))
+<<<<<<< HEAD
+=======
+                            ) : (
+                                // 降级展示：使用mock数据显示10个占位符
+                                <>
+                                    {mockAdvertisements.map((ad, index) => (
+                                        <div
+                                            key={`${ad.id}-${index}`}
+                                            className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
+                                        >
+                                            <div className="partner-logo">🔳</div>
+                                            <div style={{ color: 'var(--neon-pink)', letterSpacing: '1px' }}>{ad.title}</div>
+                                        </div>
+                                    ))}
+                                </>
+>>>>>>> a49c4c36debb6e07d75970adfcfc814423c95b34
                             )}
                         </div>
                     </div>
