@@ -38,14 +38,16 @@ const AppRoutes = () => {
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/rankings" element={<RankingsPage />} />
-        <Route path="/investment" element={<InvestmentPanelPage />} />
-        <Route path="/investment/projects/:projectId" element={<ProjectInvestmentDetailPage />} />
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/news" element={<NewsPage />} />
         <Route path="/news/:newsId" element={<NewsDetailPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/contact" element={<ContactPage />} />
       </Route>
+
+      {/* 投资页面 - 独立全屏展示，登录用户可访问 */}
+      <Route path="/investment" element={<ProtectedRoute><InvestmentPanelPage /></ProtectedRoute>} />
+      <Route path="/investment/projects/:projectId" element={<ProtectedRoute><ProjectInvestmentDetailPage /></ProtectedRoute>} />
 
       <Route path="/dashboard" element={<AdminRoute><DashboardLayout /></AdminRoute>}>
         <Route index element={<DashboardOverviewPage />} />
