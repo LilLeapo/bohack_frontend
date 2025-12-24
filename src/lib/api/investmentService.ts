@@ -52,41 +52,41 @@ export const investmentService = {
 
   /** 下单买入 */
   buyStock: async (projectId: number, quantity: number): Promise<ApiResponse<BuyStockResponse>> => {
-    return apiClient.post("/trade/buy", { project_id: projectId, quantity });
+    return apiClient.post("/api/trade/buy", { project_id: projectId, quantity });
   },
 
   /** 下单卖出 */
   sellStock: async (projectId: number, quantity: number): Promise<ApiResponse<SellStockResponse>> => {
-    return apiClient.post("/trade/sell", { project_id: projectId, quantity });
+    return apiClient.post("/api/trade/sell", { project_id: projectId, quantity });
   },
 
   /** 撤销订单 */
   cancelOrder: async (orderId: number): Promise<ApiResponse<any>> => {
-    return apiClient.delete(`/game/stocks/orders/${orderId}`);
+    return apiClient.delete(`/api/game/stocks/orders/${orderId}`);
   },
 
   /** 获取交易记录 */
   getTransactions: async (projectId?: number, limit: number = 50): Promise<ApiResponse<StockOrder[]>> => {
-    return apiClient.get("/trade/transactions", {
+    return apiClient.get("/api/trade/transactions", {
       params: { project_id: projectId, limit }
     });
   },
 
   /** 获取我的持仓 */
   getMyHoldings: async (projectId?: number): Promise<ApiResponse<StockHolding[]>> => {
-    return apiClient.get("/trade/holdings", {
+    return apiClient.get("/api/trade/holdings", {
       params: { project_id: projectId }
     });
   },
 
   /** 直接投资项目 */
   investInProject: async (projectId: number, amount: number): Promise<ApiResponse<any>> => {
-    return apiClient.post(`/game/projects/${projectId}/invest`, { amount });
+    return apiClient.post(`/api/game/projects/${projectId}/invest`, { amount });
   },
 
   /** 选手上报进度 */
   updateProgress: async (projectId: number, progressFactor: number): Promise<ApiResponse<any>> => {
-    return apiClient.post(`/game/projects/${projectId}/progress`, { progress_factor: progressFactor });
+    return apiClient.post(`/api/game/projects/${projectId}/progress`, { progress_factor: progressFactor });
   }
 };
 
