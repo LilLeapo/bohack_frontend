@@ -994,3 +994,181 @@
   font-size: 0.8rem;
   padding: 20px;
 }
+
+/* ---------------- Create Session Modal ---------------- */
+.create-session-modal {
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 420px;
+  position: relative;
+  animation: slideUp 0.3s ease;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #222;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.modal-header h2 {
+  font-size: 1.1rem;
+  margin: 0;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: none;
+  color: #666;
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  transition: color 0.2s;
+  width: auto;
+  height: auto;
+  display: block;
+}
+
+.modal-close-btn:hover {
+  color: #fff;
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.session-count-text {
+  text-align: center;
+  margin-bottom: 24px;
+  color: #888;
+  font-size: 0.95rem;
+}
+
+.session-count-text .highlight {
+  color: var(--accent-blue);
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.cost-balance-container {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid #222;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.info-row:first-child {
+  border-bottom: 1px solid #222;
+  margin-bottom: 8px;
+  padding-bottom: 16px;
+}
+
+.info-row .label {
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.value-group {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.value-group .value {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.value-group .unit {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.value-group .value.text-error {
+  color: var(--accent-error);
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 69, 0, 0.1);
+  border: 1px solid rgba(255, 69, 0, 0.2);
+  padding: 10px 14px;
+  border-radius: 6px;
+  color: var(--accent-error);
+  font-size: 0.85rem;
+  animation: fadeIn 0.3s;
+}
+
+.modal-footer {
+  padding: 20px 24px;
+  border-top: 1px solid #222;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.btn-cancel {
+  background: transparent;
+  border: 1px solid #333;
+  color: #ccc;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+
+.btn-cancel:hover {
+  border-color: #666;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.btn-confirm {
+  background: var(--accent-blue);
+  border: none;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+
+.btn-confirm:hover {
+  background: #0060df;
+}
+
+.btn-confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #333;
+  color: #666;
+}

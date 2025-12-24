@@ -572,8 +572,8 @@ const BreakerPage = () => {
                                     onClick={() => handleSwitchSession(session.session_id)}
                                 >
                                     <div className="history-meta">
-                                        <span>SESSION #{session.session_id.slice(0, 8)}</span>
-                                        <span>{formatDate(session.created_at)}</span>
+                                        <span title={session.session_id}>{session.session_id}</span>
+
                                         {session.status === 'active' && (
                                             <button
                                                 className="delete-session-btn"
@@ -722,45 +722,60 @@ const BreakerPage = () => {
             {/* Session Creation Confirmation Modal */}
             {showCreateSessionConfirm && (
                 <div className="modal-overlay" onClick={() => setShowCreateSessionConfirm(false)}>
-                    <div className="redemption-modal" onClick={(e) => e.stopPropagation()}>
-                        <h2>💰 创建新会话</h2>
-                        <p className="redemption-amount">
-                            即将创建 <strong>第 {nextSessionNumber} 个会话</strong>
-                        </p>
-                        <div className="session-cost-info">
-                            <div className="cost-item">
-                                <span className="cost-label">需支付：</span>
-                                <span className="cost-value">{nextSessionCost} BK</span>
+                    <div className="create-session-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h2>💰 创建新会话</h2>
+                            <button className="modal-close-btn" onClick={() => setShowCreateSessionConfirm(false)}>×</button>
+                        </div>
+
+                        <div className="modal-body">
+                            <p className="session-count-text">
+                                即将创建 <span className="highlight">第 {nextSessionNumber} 个会话</span>
+                            </p>
+
+                            <div className="cost-balance-container">
+                                <div className="info-row cost-row">
+                                    <span className="label">所需费用</span>
+                                    <div className="value-group">
+                                        <span className="value">{nextSessionCost}</span>
+                                        <span className="unit">BK</span>
+                                    </div>
+                                </div>
+
+                                <div className="info-row balance-row">
+                                    <span className="label">当前余额</span>
+                                    <div className="value-group">
+                                        <span className={`value ${userBalance < nextSessionCost ? 'text-error' : ''}`}>
+                                            {userBalance}
+                                        </span>
+                                        <span className="unit">BK</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="cost-item">
-                                <span className="cost-label">当前余额：</span>
-                                <span className="cost-value">{userBalance} BK</span>
-                            </div>
+
                             {userBalance < nextSessionCost && (
-                                <div className="cost-warning">⚠️ 余额不足</div>
+                                <div className="error-message">
+                                    <span className="error-icon">⚠️</span>
+                                    <span>您的余额不足以支付本次费用</span>
+                                </div>
                             )}
                         </div>
-                        <div className="modal-actions">
+
+                        <div className="modal-footer">
                             <button
-                                className="btn-copy"
+                                className="btn-cancel"
                                 onClick={() => setShowCreateSessionConfirm(false)}
                             >
                                 取消
                             </button>
                             <button
-                                className="btn-primary"
+                                className="btn-confirm"
                                 onClick={() => handleCreateSession()}
                                 disabled={userBalance < nextSessionCost}
                             >
-                                确认创建
+                                确认支付并创建
                             </button>
                         </div>
-                        <button
-                            className="modal-close"
-                            onClick={() => setShowCreateSessionConfirm(false)}
-                        >
-                            ×
-                        </button>
                     </div>
                 </div>
             )}
