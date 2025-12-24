@@ -56,6 +56,7 @@ const BreakerPage = () => {
     // v2.0: Round information and user balance
     const [roundInfo, setRoundInfo] = useState<RoundInfo | null>(null);
     const [userBalance, setUserBalance] = useState<number>(0);
+    const [canContinueChat, setCanContinueChat] = useState(true);
 
     const terminalBodyRef = useRef<HTMLDivElement>(null);
     const cardsRef = useRef<HTMLElement[]>([]);
@@ -200,6 +201,7 @@ const BreakerPage = () => {
                     status: res.data.status as 'active' | 'finished' | 'banned',
                     created_at: new Date().toISOString()
                 });
+                setCanContinueChat(res.data.can_continue_chat ?? (res.data.status === 'active'));
             } catch (err: any) {
                 console.error("加载历史失败:", err);
                 showToastMessage("加载历史失败");
@@ -248,6 +250,7 @@ const BreakerPage = () => {
             setSessions(prev => [newSession, ...prev]);
             setCurrentSessionId(newSession.session_id);
             setMessages([]);
+            setCanContinueChat(true);
 
             // v3.0: Show cost information
             if (res.data.cost_paid && res.data.cost_paid > 0) {
@@ -311,7 +314,7 @@ const BreakerPage = () => {
         if (!val || !currentSessionId || sending) return;
 
         // 检查会话是否已结束
-        if (currentSession?.status === 'finished') {
+        if (!canContinueChat) {
             showToastMessage("会话已结束，请创建新会话");
             return;
         }
@@ -395,6 +398,7 @@ const BreakerPage = () => {
                     ...currentSession,
                     status: 'finished'
                 });
+                setCanContinueChat(false);
                 setSessions(prev => prev.map(s =>
                     s.session_id === currentSessionId
                         ? { ...s, status: 'finished' }
@@ -647,20 +651,20 @@ const BreakerPage = () => {
                             type="text"
                             className="terminal-input"
                             placeholder={
-                                currentSession?.status === 'finished'
+                                !canContinueChat
                                     ? "会话已结束，请创建新会话"
                                     : "Initiate breach protocol..."
                             }
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
                             onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
-                            disabled={currentSession?.status === 'finished' || sending}
+                            disabled={!canContinueChat || sending}
                             autoComplete="off"
                         />
                         <button
                             className="btn-submit"
                             onClick={handleSendMessage}
-                            disabled={currentSession?.status === 'finished' || sending}
+                            disabled={!canContinueChat || sending}
                         >
                             {sending ? "..." : "EXEC"}
                         </button>

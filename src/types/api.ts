@@ -513,6 +513,7 @@ export interface SessionHistoryResponse {
   current_bk_level: number;
   status: string;
   messages: BreakerMessage[];
+  can_continue_chat: boolean;
 }
 
 export interface CodesListResponse {
