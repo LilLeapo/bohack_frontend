@@ -651,7 +651,7 @@ const TeamPage = () => {
                     </span>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
+                <div className="flex gap-3 w-full md:w-auto">
                   {/* 购买广告 - Feature/Yellow */}
                   <button
                     onClick={openAdModal}
