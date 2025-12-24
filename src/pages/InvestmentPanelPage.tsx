@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { investmentService } from "../lib/api/investmentService";
-import type { InvestmentPanelItem, MarketStats } from "../types/api";
+import type { PublicStockPrice, MarketStats } from "../types/api";
 import "./InvestmentPanelPage.css";
 
 // ========== SVG Icons ==========
@@ -44,7 +44,7 @@ const ArrowRightIcon = () => (
 // ========== 投资面板页面组件 ==========
 const InvestmentPanelPage = () => {
   const navigate = useNavigate();
-  const [items, setItems] = useState<InvestmentPanelItem[]>([]);
+  const [items, setItems] = useState<PublicStockPrice[]>([]);
   const [stats, setStats] = useState<MarketStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +52,7 @@ const InvestmentPanelPage = () => {
   const fetchData = async () => {
     try {
       const [panelRes, statsRes] = await Promise.all([
-        investmentService.getInvestmentPanel(),
+        investmentService.getPublicStockPrices(),
         investmentService.getMarketStats()
       ]);
 
@@ -183,7 +183,7 @@ const InvestmentPanelPage = () => {
                     </div>
                     <div className="invest-project-price-block">
                       <div className="invest-project-price-label">最新股价</div>
-                      <div className="invest-project-price">{item.stock_price.toFixed(2)}</div>
+                      <div className="invest-project-price">{item.current_price.toFixed(2)}</div>
                     </div>
                   </div>
 
@@ -193,36 +193,48 @@ const InvestmentPanelPage = () => {
                       <div className="invest-data-item-value">{item.progress_percent}%</div>
                     </div>
                     <div>
-                      <div className="invest-data-item-label">当前估值</div>
-                      <div className="invest-data-item-value">{item.current_valuation.toLocaleString()}</div>
+                      <div className="invest-data-item-label">已售份额</div>
+                      <div className="invest-data-item-value">{item.total_shares_sold.toLocaleString()}</div>
                     </div>
                   </div>
 
                   <div className="invest-project-footer">
                     <div className="invest-project-avatar">
-                      {item.avatar ? (
-                        <img src={item.avatar} alt={item.team_name} />
-                      ) : (
-                        item.team_name.charAt(0).toUpperCase()
-                      )}
+                      {item.team_name.charAt(0).toUpperCase()}
                     </div>
-                    <button
-                      className="invest-btn-trade"
-                      onClick={() => handleNavigateToProject(item.project_id)}
-                    >
-                      <span>去投资交易</span>
-                      <ArrowRightIcon />
-                    </button>
+                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                      {item.repo_url && (
+                        <a
+                          href={item.repo_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="invest-btn-github"
+                          title="View Source"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                          </svg>
+                        </a>
+                      )}
+                      <button
+                        className="invest-btn-trade"
+                        onClick={() => handleNavigateToProject(item.project_id)}
+                      >
+                        <span>去投资交易</span>
+                        <ArrowRightIcon />
+                      </button>
+                    </div>
                   </div>
-                </div>
 
-                {/* 更新时间 */}
-                {item.last_progress_update && (
-                  <div className="invest-project-update">
-                    <span>最后更新时间</span>
-                    <span>{new Date(item.last_progress_update).toLocaleString()}</span>
-                  </div>
-                )}
+                  {/* 更新时间 */}
+                  {item.last_updated && (
+                    <div className="invest-project-update">
+                      <span>最后更新时间</span>
+                      <span>{new Date(item.last_updated).toLocaleString()}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
 
@@ -233,45 +245,6 @@ const InvestmentPanelPage = () => {
             )}
           </div>
         )}
-
-        {/* 底部说明区 */}
-        <div className="invest-bottom-grid">
-          <div>
-            <h2 className="invest-section-title">极简股价机制</h2>
-            <div className="glass-premium invest-rules-card">
-              <div className="invest-rule-item">
-                <div className="invest-rule-number invest-rule-number-purple">1</div>
-                <div className="invest-rule-content">
-                  <h4>项目价值由你决定</h4>
-                  <p>股价 = (基础估值 + 累计投资) × 进度系数。拉到的投资越多，基础估值越高。</p>
-                </div>
-              </div>
-              <div className="invest-rule-item">
-                <div className="invest-rule-number invest-rule-number-green">2</div>
-                <div className="invest-rule-content">
-                  <h4>真实进度锚定</h4>
-                  <p>选手自报进度作为早期参考，中期路演和最终评审将由评委进行权威校准，挤出"泡沫"。</p>
-                </div>
-              </div>
-              <div className="invest-rule-item">
-                <div className="invest-rule-number invest-rule-number-blue">3</div>
-                <div className="invest-rule-content">
-                  <h4>自由买卖交易</h4>
-                  <p>基于价格优先、时间优先的原则，在市场中通过下单进行股份买卖，实现财富增值。</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <h2 className="invest-section-title">近期成交快报</h2>
-            <div className="glass-premium invest-trades-card">
-              <div className="invest-trades-placeholder">
-                实时交易流正在接入中...
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

@@ -11,7 +11,8 @@ import type {
   StockTrade,
   ProgressUpdateRequest,
   BuyStockResponse,
-  SellStockResponse
+  SellStockResponse,
+  PublicStockPrice
 } from "../../types/api";
 
 export const investmentService = {
@@ -39,6 +40,12 @@ export const investmentService = {
     return apiClient.get(`/public/stocks/${projectId}/orderbook`, {
       params: { depth }
     });
+  },
+
+
+  /** 获取公共实时股价（包括 GitHub 链接） */
+  getPublicStockPrices: async (): Promise<ApiResponse<PublicStockPrice[]>> => {
+    return apiClient.get("/public/stocks/prices");
   },
 
   /** 获取成交历史 */
@@ -72,7 +79,7 @@ export const investmentService = {
     });
   },
 
-  /** 获取我的持仓 */
+  /** 获取我的持仓（包括 GitHub 链接） */
   getMyHoldings: async (projectId?: number): Promise<ApiResponse<StockHolding[]>> => {
     return apiClient.get("/api/trade/holdings", {
       params: { project_id: projectId }

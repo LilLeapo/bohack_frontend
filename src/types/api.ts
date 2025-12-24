@@ -109,6 +109,7 @@ export interface Project {
   title: string;
   description: string;
   repoUrl: string;
+  repo_url?: string;
   demoUrl: string;
   is_excellent: boolean;
   progress_factor: number;
@@ -165,6 +166,7 @@ export interface InvestmentPanelItem {
   last_trade_price: number | null;
   last_progress_update: string | null;
   updated_at: string;
+  repo_url?: string;
 }
 
 export interface ProjectInvestmentDetail extends Project {
@@ -245,6 +247,7 @@ export interface StockHolding {
   avg_cost: number;
   current_price: number;
   market_value: number;
+  repo_url?: string;
 }
 
 export interface OrderBook {
@@ -254,11 +257,33 @@ export interface OrderBook {
   asks: Array<{ price: number; quantity: number }>;
 }
 
+
 export interface StockTrade {
   trade_id: number;
   price: number;
   quantity: number;
   created_at: string;
+}
+
+export interface PricingParams {
+  base_price: number;
+  progress_coefficient: number;
+  slope_k: number;
+}
+
+export interface PublicStockPrice {
+  project_id: number;
+  project_title: string;
+  team_id: number;
+  team_name: string;
+  current_price: number;
+  last_trade_price: number | null;
+  total_shares_sold: number;
+  progress_factor: number;
+  progress_percent: number;
+  pricing_params: PricingParams;
+  last_updated: string;
+  repo_url?: string;
 }
 
 // Progress update types
