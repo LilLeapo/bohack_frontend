@@ -9,6 +9,13 @@
     --neon-gold: #ffd700;
     --neon-green: #0aff00;
     --neon-red: #ff2a2a;
+    /* Premium Amber Theme */
+    --premium-gold: #FFD700; /* Bright Gold for titles */
+    --premium-gold-alt: #FFC125; /* Alternative gold */
+    --pure-orange: #FFA500; /* Pure orange for accents only */
+    --neutral-gray: #E0E0E0; /* Light gray for descriptions */
+    --neutral-gray-dark: #B0B0B0; /* Darker gray alternative */
+    --deep-dark-bg: #1A1A1A; /* Deep dark background */
     --bg-color: #050510;
     /* 极度透明 - 让背景KV图完全可见 */
     --glass-bg: rgba(16, 16, 32, 0.5);
@@ -479,36 +486,139 @@
 }
 
 .partner-card {
-    flex: 1;
-    min-height: 0;
-    background: rgba(255, 255, 255, 0.005);
-    border: 1px solid rgba(188, 19, 254, 0.2);
+    /* 固定高度，确保10个广告平均分配空间 */
+    height: calc((100% - 72px) / 10); /* 72px = 9个gap * 8px */
+    min-height: 60px;
+    flex-shrink: 0;
+    /* Premium dark background with 60% opacity */
+    background: rgba(26, 26, 26, 0.6);
+    /* Thin pure orange border (1px) */
+    border: 1px solid var(--pure-orange);
     display: flex;
     flex-direction: row;
-    justify-content: flex-start;
+    justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    padding: 0 12px;
-    transition: all 0.5s;
+    gap: 12px;
+    padding: 8px 12px;
+    /* 优化过渡，只对必要属性 */
+    transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
     border-radius: 4px;
+    overflow: hidden;
+    /* 性能优化 */
+    will-change: transform, border-color;
+    contain: layout style paint;
 }
 
+/* 可点击卡片的hover效果 */
+.partner-card.clickable:hover {
+    background: rgba(26, 26, 26, 0.75);
+    border-color: var(--premium-gold);
+    transform: translateX(4px);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+/* 左侧队伍信息区域 */
+.partner-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0; /* 允许文本截断 */
+}
+
+/* 队伍名称 - Premium Gold Title */
+.partner-name {
+    color: var(--premium-gold); /* Bright Gold - must pop */
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: 'Orbitron', monospace;
+    /* Subtle shadow for depth, NO strong glow */
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* 队伍介绍 - Neutral Gray for readability */
+.partner-desc {
+    color: var(--neutral-gray); /* Light Gray - NO orange */
+    font-size: 0.7rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: 'Share Tech Mono', monospace;
+    /* Subtle shadow for readability */
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* 右侧图片容器 - 强制1:1比例 */
+.partner-image-wrapper {
+    flex-shrink: 0;
+    width: 50px;
+    height: 50px;
+    border-radius: 4px;
+    overflow: hidden;
+    /* Thin pure orange border */
+    border: 1px solid var(--pure-orange);
+    background: rgba(0, 0, 0, 0.5);
+    /* Subtle shadow, no strong glow */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    /* 性能优化 */
+    contain: strict;
+    will-change: border-color, box-shadow;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* 图片样式 - 强制1:1并居中裁剪 */
+.partner-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    /* GPU加速 */
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+/* 激活状态效果 - Clean and Professional */
 .partner-card.active {
-    background: rgba(188, 19, 254, 0.15);
-    border-color: var(--neon-pink);
-    box-shadow: 0 0 20px rgba(188, 19, 254, 0.3);
+    /* Slightly lighter dark background */
+    background: rgba(26, 26, 26, 0.85);
+    /* Pure orange border for active state */
+    border-color: var(--pure-orange);
+    border-width: 2px;
+    /* Clean shadow, no excessive bloom */
+    box-shadow: 0 0 20px rgba(255, 165, 0, 0.4), 
+                inset 0 0 15px rgba(255, 215, 0, 0.05);
     transform: scale(1.02);
 }
 
-.partner-logo {
-    font-size: 1.2rem;
-    margin-bottom: 0;
-    filter: grayscale(1);
-    transition: filter 0.5s;
+.partner-card.active .partner-name {
+    /* Brighter gold on active */
+    color: #FFC125;
+    /* Sharp text, minimal glow */
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9),
+                 0 0 8px rgba(255, 215, 0, 0.3);
 }
 
-.partner-card.active .partner-logo {
-    filter: grayscale(0) drop-shadow(0 0 5px var(--neon-pink));
+.partner-card.active .partner-desc {
+    /* Slightly brighter gray on active */
+    color: #F5F5F5;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.partner-card.active .partner-image-wrapper {
+    /* Pure orange border on active */
+    border-color: var(--pure-orange);
+    border-width: 2px;
+    /* Clean shadow */
+    box-shadow: 0 0 15px rgba(255, 165, 0, 0.5),
+                0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
 /* ===================================

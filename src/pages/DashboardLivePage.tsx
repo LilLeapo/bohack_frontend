@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { getSmartRankings, rankingService } from '../lib/api/rankingService';
 import { adService } from '../lib/api/adService';
 import type { RankingItem } from '../lib/api/rankingService';
@@ -43,18 +43,68 @@ const mockRoiRankings: RankingItem[] = [
     { rank: 15, name: "PatientHolder", value: 154.7, trend: "down" },
 ];
 
-// Mock广告数据
+// Mock广告数据 - 包含队伍名称、介绍和图片
 const mockAdvertisements = [
-    { id: 1, title: "BLOCKCHAIN LABS" },
-    { id: 2, title: "CRYPTO VENTURE" },
-    { id: 3, title: "WEB3 STUDIO" },
-    { id: 4, title: "DEFI PROTOCOL" },
-    { id: 5, title: "NFT MARKETPLACE" },
-    { id: 6, title: "METAVERSE INC" },
-    { id: 7, title: "TOKEN FUND" },
-    { id: 8, title: "CHAIN CAPITAL" },
-    { id: 9, title: "SMART CONTRACT" },
-    { id: 10, title: "LAYER2 NETWORK" },
+    { 
+        id: 1, 
+        teamName: "BLOCKCHAIN LABS", 
+        description: "Building the future of Web3 infrastructure",
+        imageUrl: "https://picsum.photos/seed/team1/200/200"
+    },
+    { 
+        id: 2, 
+        teamName: "CRYPTO VENTURE", 
+        description: "Revolutionizing DeFi with innovative solutions",
+        imageUrl: "https://picsum.photos/seed/team2/200/200"
+    },
+    { 
+        id: 3, 
+        teamName: "WEB3 STUDIO", 
+        description: "Creating immersive blockchain experiences",
+        imageUrl: "https://picsum.photos/seed/team3/200/200"
+    },
+    { 
+        id: 4, 
+        teamName: "DEFI PROTOCOL", 
+        description: "Next-gen decentralized finance platform",
+        imageUrl: "https://picsum.photos/seed/team4/200/200"
+    },
+    { 
+        id: 5, 
+        teamName: "NFT MARKETPLACE", 
+        description: "Digital art meets blockchain technology",
+        imageUrl: "https://picsum.photos/seed/team5/200/200"
+    },
+    { 
+        id: 6, 
+        teamName: "METAVERSE INC", 
+        description: "Bridging reality and virtual worlds",
+        imageUrl: "https://picsum.photos/seed/team6/200/200"
+    },
+    { 
+        id: 7, 
+        teamName: "TOKEN FUND", 
+        description: "Smart investment strategies for crypto",
+        imageUrl: "https://picsum.photos/seed/team7/200/200"
+    },
+    { 
+        id: 8, 
+        teamName: "CHAIN CAPITAL", 
+        description: "Empowering blockchain entrepreneurs",
+        imageUrl: "https://picsum.photos/seed/team8/200/200"
+    },
+    { 
+        id: 9, 
+        teamName: "SMART CONTRACT", 
+        description: "Automated trust through code excellence",
+        imageUrl: "https://picsum.photos/seed/team9/200/200"
+    },
+    { 
+        id: 10, 
+        teamName: "LAYER2 NETWORK", 
+        description: "Scaling Ethereum for mass adoption",
+        imageUrl: "https://picsum.photos/seed/team10/200/200"
+    },
 ];
 
 // 活动日程数据（从SchedulePage迁移）
@@ -74,13 +124,22 @@ const DashboardLivePage = () => {
     // 使用mock数据作为初始值，避免页面闪烁
     const [assetsRankings, setAssetsRankings] = useState<RankingItem[]>(mockAssetsRankings);
     const [roiRankings, setRoiRankings] = useState<RankingItem[]>(mockRoiRankings);
-    const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
+    // 初始状态为空，等待API返回数据
+    const [advertisements, setAdvertisements] = useState<any[]>([]);
+    const [isLoadingAds, setIsLoadingAds] = useState<boolean>(true);
     const [currentTime, setCurrentTime] = useState(new Date());
     const [activeAdIndex, setActiveAdIndex] = useState(0);
     const [nextStage, setNextStage] = useState<{ title: string; time: string } | null>(null);
     const [countdown, setCountdown] = useState<string>('');
 
     const clockRef = useRef<HTMLDivElement>(null);
+
+    // 处理广告卡片点击跳转
+    const handleAdClick = (ad: any) => {
+        if (ad.projectUrl) {
+            window.open(ad.projectUrl, '_blank', 'noopener,noreferrer');
+        }
+    };
 
     // 初始化数据获取
     useEffect(() => {
@@ -119,10 +178,21 @@ const DashboardLivePage = () => {
                     setRoiRankings(investmentData);
                 }
 
-                // 获取广告/赞助商 - 只有返回有效数据时才覆盖
-                const adsResponse = await adService.getCurrentAds();
-                if (adsResponse.data && adsResponse.data.length > 0) {
-                    setAdvertisements(adsResponse.data);
+                // 获取广告/赞助商
+                try {
+                    const adsResponse = await adService.getCurrentAds();
+                    if (adsResponse.data && adsResponse.data.length > 0) {
+                        setAdvertisements(adsResponse.data);
+                    } else {
+                        // API返回为空时，使用mock数据降级
+                        console.log('[DashboardLivePage] 广告数据为空，使用mock数据');
+                        setAdvertisements(mockAdvertisements);
+                    }
+                } catch (adError) {
+                    console.error('[DashboardLivePage] 获取广告失败，使用mock数据:', adError);
+                    setAdvertisements(mockAdvertisements);
+                } finally {
+                    setIsLoadingAds(false);
                 }
             } catch (error) {
                 console.error('[DashboardLivePage] 数据加载失败，继续使用mock数据:', error);
@@ -207,6 +277,11 @@ const DashboardLivePage = () => {
 
         return () => clearInterval(adInterval);
     }, [advertisements.length]);
+
+    // 使用 useMemo 缓存广告列表，减少不必要的重渲染
+    const displayedAds = useMemo(() => {
+        return advertisements.slice(0, 10);
+    }, [advertisements]);
 
 
 
@@ -321,34 +396,47 @@ const DashboardLivePage = () => {
                 <div className="column">
                     <div className="panel right-panel">
                         <div className="panel-header">
-                            <span style={{ color: 'var(--neon-pink)' }}>🤝 PARTNERS // 赞助商</span>
+                            <span style={{ color: 'var(--premium-gold)' }}>🤝 PARTNERS // 赞助商</span>
                         </div>
                         <div className="ad-grid">
-                            {advertisements.length > 0 ? (
-                                advertisements.map((ad, index) => (
+                            {isLoadingAds ? (
+                                // Loading 状态
+                                <div style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center', 
+                                    justifyContent: 'center', 
+                                    height: '100%',
+                                    color: 'var(--premium-gold)',
+                                    fontSize: '0.9rem',
+                                    fontFamily: 'Orbitron, monospace'
+                                }}>
+                                    LOADING PARTNERS...
+                                </div>
+                            ) : (
+                                displayedAds.map((ad, index) => (
                                     <div
                                         key={ad.id}
-                                        className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
+                                        className={`partner-card ${index === activeAdIndex ? 'active' : ''} ${ad.projectUrl ? 'clickable' : ''}`}
+                                        onClick={() => handleAdClick(ad)}
+                                        style={{ cursor: ad.projectUrl ? 'pointer' : 'default' }}
                                     >
-                                        <div className="partner-logo">🔳</div>
-                                        <div style={{ color: 'var(--neon-pink)', letterSpacing: '1px' }}>
-                                            {ad.title}
+                                        {/* 左侧：队伍信息 */}
+                                        <div className="partner-info">
+                                            <div className="partner-name">{ad.teamName}</div>
+                                            <div className="partner-desc">{ad.description}</div>
+                                        </div>
+                                        {/* 右侧：队伍图片 */}
+                                        <div className="partner-image-wrapper">
+                                            <img 
+                                                src={ad.imageUrl} 
+                                                alt={ad.teamName}
+                                                className="partner-image"
+                                                loading="lazy"
+                                                decoding="async"
+                                            />
                                         </div>
                                     </div>
                                 ))
-                            ) : (
-                                // 降级展示：使用mock数据显示10个占位符
-                                <>
-                                    {mockAdvertisements.map((ad, index) => (
-                                        <div
-                                            key={ad.id}
-                                            className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
-                                        >
-                                            <div className="partner-logo">🔳</div>
-                                            <div style={{ color: 'var(--neon-pink)', letterSpacing: '1px' }}>{ad.title}</div>
-                                        </div>
-                                    ))}
-                                </>
                             )}
                         </div>
                     </div>
