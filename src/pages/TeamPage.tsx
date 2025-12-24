@@ -5,7 +5,6 @@ import { useAuthStore } from "../stores/authStore";
 import {
   createTeam,
   joinTeam,
-  mergeAssets,
   kickMember,
   updateTeamInfo,
   deleteTeam,
@@ -20,6 +19,7 @@ import {
 } from "../lib/api/projectService";
 import { adService } from "../lib/api/adService";
 import { AdQuoteResponse } from "../types/ad";
+import { uploadService } from "../lib/api/uploadService";
 import "./TeamPage.css";
 
 // ========== SVG Icons ==========
@@ -83,9 +83,6 @@ const TeamPage = () => {
   const [inviteCode, setInviteCode] = useState("");
   const [isJoining, setIsJoining] = useState(false);
 
-  // 资产合并
-  const [isMerging, setIsMerging] = useState(false);
-
   // 编辑团队信息
   const [isEditing, setIsEditing] = useState(false);
   const [editTeamName, setEditTeamName] = useState("");
@@ -102,9 +99,10 @@ const TeamPage = () => {
   // 广告购买
   const [isBuyingAd, setIsBuyingAd] = useState(false);
   const [adContent, setAdContent] = useState("");
-  const [adImageUrl, setAdImageUrl] = useState("");
+  const [adImageFile, setAdImageFile] = useState<File | null>(null);
   const [adProjectUrl, setAdProjectUrl] = useState(""); // Additional project URL for ad
   const [isSubmittingAd, setIsSubmittingAd] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false); // 图片上传状态
   const [adQuote, setAdQuote] = useState<AdQuoteResponse | null>(null);
 
   // 加载数据
@@ -205,27 +203,7 @@ const TeamPage = () => {
     }
   };
 
-  // 合并资产
-  const handleMergeAssets = async () => {
-    if (!myTeam) return;
 
-    if (!window.confirm("确定要将个人 BK 余额全部合并到团队账户吗？此操作不可撤销，个人余额将清零。")) {
-      return;
-    }
-
-    setIsMerging(true);
-    setError(null);
-
-    try {
-      const result = await mergeAssets({ team_id: myTeam.team_id });
-      setSuccess(`成功合并 ${result.amount} BK 到团队账户！`);
-      loadData();
-    } catch (err) {
-      setError(extractErrorMessage(err));
-    } finally {
-      setIsMerging(false);
-    }
-  };
 
   // 踢出成员
   const handleKickMember = async (memberUid: number, memberName: string) => {
@@ -365,9 +343,25 @@ const TeamPage = () => {
     setError(null);
 
     try {
+      let imageUrl: string | undefined = undefined;
+
+      // 如果用户选择了文件，先上传到 R2
+      if (adImageFile) {
+        setIsUploadingImage(true);
+        try {
+          const uploadResult = await uploadService.uploadToR2(adImageFile, "project");
+          imageUrl = uploadResult.data.url;
+        } catch (uploadErr) {
+          setIsUploadingImage(false);
+          throw new Error("图片上传失败，请重试");
+        } finally {
+          setIsUploadingImage(false);
+        }
+      }
+
       await adService.buyAd({
         content_text: adContent.trim(),
-        content_image_url: adImageUrl.trim() || undefined,
+        content_image_url: imageUrl,
         project_url: adProjectUrl.trim() || undefined
       });
 
@@ -375,7 +369,7 @@ const TeamPage = () => {
       setIsBuyingAd(false);
       // Clean up form
       setAdContent("");
-      setAdImageUrl("");
+      setAdImageFile(null);
       setAdProjectUrl("");
     } catch (err: any) {
       // Handle specific error codes
@@ -387,6 +381,7 @@ const TeamPage = () => {
       }
     } finally {
       setIsSubmittingAd(false);
+      setIsUploadingImage(false);
     }
   };
 
@@ -556,14 +551,29 @@ const TeamPage = () => {
                   </div>
 
                   <div>
-                    <label className="form-label">图片 URL (可选)</label>
+                    <label className="form-label">图片上传 (可选)</label>
                     <input
-                      type="text"
-                      value={adImageUrl}
-                      onChange={(e) => setAdImageUrl(e.target.value)}
-                      className="team-input w-full"
-                      placeholder="https://..."
+                      type="file"
+                      accept="image/jpeg,image/png,image/gif,image/webp"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          // 检查文件大小 (10MB)
+                          if (file.size > 10 * 1024 * 1024) {
+                            setError("图片文件不能超过 10MB");
+                            e.target.value = '';
+                            return;
+                          }
+                          setAdImageFile(file);
+                        } else {
+                          setAdImageFile(null);
+                        }
+                      }}
+                      className="team-input w-full file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-500/10 file:text-blue-400 hover:file:bg-blue-500/20 file:cursor-pointer"
                     />
+                    {adImageFile && (
+                      <p className="text-xs text-green-400 mt-1">已选择: {adImageFile.name}</p>
+                    )}
                   </div>
 
                   <div>
@@ -589,7 +599,7 @@ const TeamPage = () => {
                       disabled={isSubmittingAd || !adContent.trim()}
                       className="flex-1 btn-primary bg-gradient-to-r from-yellow-500 to-orange-500 border-none text-black font-semibold"
                     >
-                      {isSubmittingAd ? "支付中..." : "支付 20 BK 购买"}
+                      {isUploadingImage ? "正在上传图片..." : isSubmittingAd ? "支付中..." : "支付 20 BK 购买"}
                     </button>
                   </div>
                   <p className="text-xs text-gray-500 text-center mt-2">
@@ -642,15 +652,6 @@ const TeamPage = () => {
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
-                  {/* 合并资产 - Primary */}
-                  <button
-                    onClick={handleMergeAssets}
-                    disabled={isMerging}
-                    className="btn-secondary text-xs px-4 py-2.5 flex items-center justify-center gap-2 shadow-lg shadow-blue-500/10 bg-blue-500/10 text-blue-400 border-blue-500/20 hover:bg-blue-500/20 hover:border-blue-500/30"
-                  >
-                    {isMerging ? "合并中..." : "合并资产"}
-                  </button>
-
                   {/* 购买广告 - Feature/Yellow */}
                   <button
                     onClick={openAdModal}
