@@ -415,15 +415,10 @@ const DashboardLivePage = () => {
                             ) : (
                                 displayedAds.map((ad, index) => (
                                     <div
-<<<<<<< HEAD
                                         key={ad.id}
                                         className={`partner-card ${index === activeAdIndex ? 'active' : ''} ${ad.projectUrl ? 'clickable' : ''}`}
                                         onClick={() => handleAdClick(ad)}
                                         style={{ cursor: ad.projectUrl ? 'pointer' : 'default' }}
-=======
-                                        key={`${ad.id}-${index}`}
-                                        className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
->>>>>>> a49c4c36debb6e07d75970adfcfc814423c95b34
                                     >
                                         {/* 左侧：队伍信息 */}
                                         <div className="partner-info">
@@ -442,22 +437,6 @@ const DashboardLivePage = () => {
                                         </div>
                                     </div>
                                 ))
-<<<<<<< HEAD
-=======
-                            ) : (
-                                // 降级展示：使用mock数据显示10个占位符
-                                <>
-                                    {mockAdvertisements.map((ad, index) => (
-                                        <div
-                                            key={`${ad.id}-${index}`}
-                                            className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
-                                        >
-                                            <div className="partner-logo">🔳</div>
-                                            <div style={{ color: 'var(--neon-pink)', letterSpacing: '1px' }}>{ad.title}</div>
-                                        </div>
-                                    ))}
-                                </>
->>>>>>> a49c4c36debb6e07d75970adfcfc814423c95b34
                             )}
                         </div>
                     </div>
