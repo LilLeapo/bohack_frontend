@@ -208,26 +208,7 @@ const DashboardLivePage = () => {
         return () => clearInterval(adInterval);
     }, [advertisements.length]);
 
-    // 榜单数值跳动效果
-    useEffect(() => {
-        const jumpInterval = setInterval(() => {
-            const randomRows = document.querySelectorAll('.assets-panel .value-display');
-            if (randomRows.length > 0) {
-                const randomRow = randomRows[Math.floor(Math.random() * Math.min(10, randomRows.length))] as HTMLElement;
-                if (randomRow) {
-                    const currentValue = parseInt(randomRow.innerText.replace(/[$,]/g, ''));
-                    const newValue = currentValue + Math.floor(Math.random() * 500);
-                    randomRow.innerText = '$' + newValue.toLocaleString();
-                    randomRow.style.color = '#fff';
-                    setTimeout(() => {
-                        randomRow.style.color = 'var(--neon-gold)';
-                    }, 200);
-                }
-            }
-        }, 800);
 
-        return () => clearInterval(jumpInterval);
-    }, [assetsRankings]);
 
     // 格式化时间
     const formatTime = (date: Date) => {
