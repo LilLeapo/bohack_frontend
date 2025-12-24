@@ -501,6 +501,11 @@ export interface CreateSessionResponse {
   cost_paid?: number;
 }
 
+export interface NextSessionCostResponse {
+  cost: number;
+  session_number?: number;
+}
+
 export interface SessionListResponse {
   sessions: BreakerSession[];
   page: number;

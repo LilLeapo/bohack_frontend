@@ -14,14 +14,7 @@ import { getTarotConfig } from "../lib/api/tarotService";
 // 欢迎消息
 const WELCOME_TEXT = "INITIALIZING GUARDIAN PROTOCOL...\\nCONNECTION SECURE.\\nSESSION STARTED.";
 
-// Session创建费用计算函数
-const calculateSessionCost = (sessionNumber: number): number => {
-    if (sessionNumber === 1) return 0;
-    if (sessionNumber === 2) return 20;
-    if (sessionNumber === 3) return 50;
-    if (sessionNumber === 4) return 100;
-    return 150; // 第5个及以上
-};
+
 
 const BreakerPage = () => {
     const navigate = useNavigate();
@@ -212,19 +205,28 @@ const BreakerPage = () => {
     }, [currentSessionId]);
 
     // 显示创建会话确认对话框
-    const showCreateSessionConfirmDialog = () => {
-        const nextNumber = sessions.length + 1;
-        const cost = calculateSessionCost(nextNumber);
+    const showCreateSessionConfirmDialog = async () => {
+        try {
+            setLoading(true);
+            const res = await breakerService.getNextSessionCost();
+            const cost = res.data.cost;
+            const nextNumber = res.data.session_number || sessions.length + 1;
 
-        setNextSessionNumber(nextNumber);
-        setNextSessionCost(cost);
+            setNextSessionNumber(nextNumber);
+            setNextSessionCost(cost);
+            setLoading(false);
 
-        // 如果是免费的（第一个），直接创建
-        if (cost === 0) {
-            handleCreateSession();
-        } else {
-            // 需要付费，显示确认对话框
-            setShowCreateSessionConfirm(true);
+            // 如果是免费的，直接创建
+            if (cost === 0) {
+                handleCreateSession();
+            } else {
+                // 需要付费，显示确认对话框
+                setShowCreateSessionConfirm(true);
+            }
+        } catch (err: any) {
+            console.error("获取会话费用失败:", err);
+            setLoading(false);
+            showToastMessage("无法获取会话费用，请稍后重试");
         }
     };
 

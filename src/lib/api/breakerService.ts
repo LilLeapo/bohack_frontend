@@ -9,7 +9,8 @@ import type {
     SessionListResponse,
     SessionHistoryResponse,
     CodesListResponse,
-    RoundInfoResponse
+    RoundInfoResponse,
+    NextSessionCostResponse
 } from "../../types/api";
 
 export const breakerService = {
@@ -72,5 +73,10 @@ export const breakerService = {
     // 删除会话（软删除）
     async deleteSession(sessionId: string): Promise<ApiResponse<null>> {
         return apiClient.delete(`/api/breaker/sessions/${sessionId}`);
+    },
+
+    // 获取创建新会话的费用
+    async getNextSessionCost(): Promise<ApiResponse<NextSessionCostResponse>> {
+        return apiClient.get("/api/breaker/sessions/next-cost");
     }
 };
