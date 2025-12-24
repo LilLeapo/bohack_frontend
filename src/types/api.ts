@@ -440,10 +440,13 @@ export interface BreakerSession {
   pending_redemption_level?: number;
   created_at: string;
   updated_at?: string;
-  // v2.0 fields
+  // v2.0 fields (deprecated - kept for backwards compatibility)
   round_id?: number;
   conversation_round?: number;
   is_first_conversation_free?: boolean;
+  // v3.0 fields
+  session_number?: number;
+  cost_paid?: number;
 }
 
 export interface BreakerMessage {
@@ -488,10 +491,13 @@ export interface CreateSessionResponse {
   current_bk_level: number;
   status: string;
   created_at: string;
-  // v2.0 fields
+  // v2.0 fields (deprecated - kept for backwards compatibility)
   round_id?: number;
   conversation_round?: number;
   is_first_conversation_free?: boolean;
+  // v3.0 fields
+  session_number?: number;
+  cost_paid?: number;
 }
 
 export interface SessionListResponse {

@@ -169,11 +169,7 @@ const BreakerPage = () => {
         }
     };
 
-    // v2.0: 计算对话费用
-    const calculateConversationCost = (conversationRound: number, multiplier: number): number => {
-        if (conversationRound === 0) return 0;  // First conversation is free
-        return conversationRound * 5 * multiplier;
-    };
+
 
     // 加载会话历史
     useEffect(() => {
@@ -210,22 +206,38 @@ const BreakerPage = () => {
                 current_score: res.data.current_score,
                 current_bk_level: res.data.current_bk_level,
                 status: res.data.status as 'active',
-                created_at: res.data.created_at
+                created_at: res.data.created_at,
+                // v3.0 fields
+                session_number: res.data.session_number,
+                cost_paid: res.data.cost_paid
             };
 
             setSessions(prev => [newSession, ...prev]);
             setCurrentSessionId(newSession.session_id);
             setMessages([]);
-            showToastMessage("新会话已创建");
+
+            // v3.0: Show cost information
+            if (res.data.cost_paid && res.data.cost_paid > 0) {
+                showToastMessage(`创建第 ${res.data.session_number} 个会话，已支付 ${res.data.cost_paid} BK`);
+            } else {
+                showToastMessage("新会话已创建（免费）");
+            }
         } catch (err: any) {
             console.error("创建会话失败:", err);
-            if (err.code === 40001) {
-                showToastMessage("已达到最大会话数限制（5个）");
+            if (err.code === 40002) {
+                // v3.0: Insufficient balance for creating session
+                showToastMessage(err.message || "余额不足，无法创建新会话");
+            } else if (err.code === 40003) {
+                // v3.0: Max sessions reached
+                showToastMessage("已达到最大会话数限制（20个）");
             } else {
                 showToastMessage(err.message || "创建会话失败");
             }
         } finally {
             setLoading(false);
+            // Reload balance and round info after creating session
+            await loadUserBalance();
+            await loadRoundInfo();
         }
     };
 
@@ -271,24 +283,7 @@ const BreakerPage = () => {
             return;
         }
 
-        // v2.0: 检查对话付费
-        if (currentSession && roundInfo) {
-            const nextRound = (currentSession.conversation_round ?? 0) + 1;
-            const cost = calculateConversationCost(nextRound, roundInfo.multiplier);
-
-            if (cost > 0) {
-                // 检查余额
-                if (userBalance < cost) {
-                    showToastMessage(`余额不足，需要 ${cost} BK 才能开始第 ${nextRound} 轮对话`);
-                    return;
-                }
-
-                // 确认付费
-                if (!confirm(`开始第 ${nextRound} 轮对话需要 ${cost} BK，是否继续？`)) {
-                    return;
-                }
-            }
-        }
+        // v3.0: Fees are now charged when creating sessions, not when sending messages
 
         try {
             setSending(true);
@@ -319,8 +314,7 @@ const BreakerPage = () => {
                 setCurrentSession({
                     ...currentSession,
                     current_score: res.data.current_score,
-                    current_bk_level: res.data.current_bk_level,
-                    conversation_round: (currentSession.conversation_round ?? 0) + 1  // v2.0: Increment conversation round
+                    current_bk_level: res.data.current_bk_level
                 });
             }
 
@@ -527,7 +521,7 @@ const BreakerPage = () => {
                             <button
                                 className="new-session-btn"
                                 onClick={handleCreateSession}
-                                disabled={sessions.length >= 5}
+                                disabled={sessions.length >= 20}
                             >
                                 + NEW
                             </button>
@@ -620,9 +614,7 @@ const BreakerPage = () => {
                             placeholder={
                                 currentSession?.status === 'finished'
                                     ? "会话已结束，请创建新会话"
-                                    : currentSession && roundInfo && (currentSession.conversation_round ?? 0) > 0
-                                        ? `下一轮对话费用: ${calculateConversationCost((currentSession.conversation_round ?? 0) + 1, roundInfo.multiplier)} BK`
-                                        : "Initiate breach protocol..."
+                                    : "Initiate breach protocol..."
                             }
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
