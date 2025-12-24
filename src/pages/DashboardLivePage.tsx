@@ -422,7 +422,10 @@ const DashboardLivePage = () => {
                                     >
                                         {/* 左侧：队伍信息 */}
                                         <div className="partner-info">
-                                            <div className="partner-name">{ad.teamName}</div>
+                                            <div className="partner-name">
+                                                {ad.teamName}
+                                                {ad.team_id && <span style={{ opacity: 0.6, marginLeft: '8px' }}>#{ad.team_id}</span>}
+                                            </div>
                                             <div className="partner-desc">{ad.description}</div>
                                         </div>
                                         {/* 右侧：队伍图片 */}
