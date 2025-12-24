@@ -14,6 +14,15 @@ import { getTarotConfig } from "../lib/api/tarotService";
 // 欢迎消息
 const WELCOME_TEXT = "INITIALIZING GUARDIAN PROTOCOL...\\nCONNECTION SECURE.\\nSESSION STARTED.";
 
+// Session创建费用计算函数
+const calculateSessionCost = (sessionNumber: number): number => {
+    if (sessionNumber === 1) return 0;
+    if (sessionNumber === 2) return 20;
+    if (sessionNumber === 3) return 50;
+    if (sessionNumber === 4) return 100;
+    return 150; // 第5个及以上
+};
+
 const BreakerPage = () => {
     const navigate = useNavigate();
 
@@ -38,6 +47,11 @@ const BreakerPage = () => {
     const [redemptionCodes, setRedemptionCodes] = useState<RedemptionCode[]>([]);
     const [redemptionCode, setRedemptionCode] = useState<RedemptionCode | null>(null);
     const [showRedemptionModal, setShowRedemptionModal] = useState(false);
+
+    // Session creation confirmation state
+    const [showCreateSessionConfirm, setShowCreateSessionConfirm] = useState(false);
+    const [nextSessionNumber, setNextSessionNumber] = useState(1);
+    const [nextSessionCost, setNextSessionCost] = useState(0);
 
     // v2.0: Round information and user balance
     const [roundInfo, setRoundInfo] = useState<RoundInfo | null>(null);
@@ -195,10 +209,29 @@ const BreakerPage = () => {
         loadHistory();
     }, [currentSessionId]);
 
-    // 创建新会话
+    // 显示创建会话确认对话框
+    const showCreateSessionConfirmDialog = () => {
+        const nextNumber = sessions.length + 1;
+        const cost = calculateSessionCost(nextNumber);
+
+        setNextSessionNumber(nextNumber);
+        setNextSessionCost(cost);
+
+        // 如果是免费的（第一个），直接创建
+        if (cost === 0) {
+            handleCreateSession();
+        } else {
+            // 需要付费，显示确认对话框
+            setShowCreateSessionConfirm(true);
+        }
+    };
+
+    // 创建新会话（实际执行）
     const handleCreateSession = async () => {
         try {
             setLoading(true);
+            setShowCreateSessionConfirm(false); // 关闭确认对话框
+
             const res = await breakerService.createSession();
             const newSession: BreakerSession = {
                 session_id: res.data.session_id,
@@ -520,7 +553,7 @@ const BreakerPage = () => {
                             <span>Session Logs</span>
                             <button
                                 className="new-session-btn"
-                                onClick={handleCreateSession}
+                                onClick={showCreateSessionConfirmDialog}
                                 disabled={sessions.length >= 20}
                             >
                                 + NEW
@@ -550,7 +583,9 @@ const BreakerPage = () => {
                                         )}
                                     </div>
                                     <div className="history-snippet">
+                                        {session.session_number && `#${session.session_number} `}
                                         Score: {session.current_score} → {session.current_bk_level} BK
+                                        {session.cost_paid !== undefined && session.cost_paid > 0 && ` (${session.cost_paid} BK)`}
                                         {session.status !== 'active' && ` (${session.status})`}
                                     </div>
                                 </div>
@@ -672,6 +707,52 @@ const BreakerPage = () => {
                         <button
                             className="modal-close"
                             onClick={() => setShowRedemptionModal(false)}
+                        >
+                            ×
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* Session Creation Confirmation Modal */}
+            {showCreateSessionConfirm && (
+                <div className="modal-overlay" onClick={() => setShowCreateSessionConfirm(false)}>
+                    <div className="redemption-modal" onClick={(e) => e.stopPropagation()}>
+                        <h2>💰 创建新会话</h2>
+                        <p className="redemption-amount">
+                            即将创建 <strong>第 {nextSessionNumber} 个会话</strong>
+                        </p>
+                        <div className="session-cost-info">
+                            <div className="cost-item">
+                                <span className="cost-label">需支付：</span>
+                                <span className="cost-value">{nextSessionCost} BK</span>
+                            </div>
+                            <div className="cost-item">
+                                <span className="cost-label">当前余额：</span>
+                                <span className="cost-value">{userBalance} BK</span>
+                            </div>
+                            {userBalance < nextSessionCost && (
+                                <div className="cost-warning">⚠️ 余额不足</div>
+                            )}
+                        </div>
+                        <div className="modal-actions">
+                            <button
+                                className="btn-copy"
+                                onClick={() => setShowCreateSessionConfirm(false)}
+                            >
+                                取消
+                            </button>
+                            <button
+                                className="btn-primary"
+                                onClick={() => handleCreateSession()}
+                                disabled={userBalance < nextSessionCost}
+                            >
+                                确认创建
+                            </button>
+                        </div>
+                        <button
+                            className="modal-close"
+                            onClick={() => setShowCreateSessionConfirm(false)}
                         >
                             ×
                         </button>
