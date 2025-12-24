@@ -12,7 +12,8 @@ import type {
   ProgressUpdateRequest,
   BuyStockResponse,
   SellStockResponse,
-  PublicStockPrice
+  PublicStockPrice,
+  PriceTrendResponse
 } from "../../types/api";
 
 export const investmentService = {
@@ -53,6 +54,11 @@ export const investmentService = {
     return apiClient.get(`/public/stocks/${projectId}/trades`, {
       params: { limit }
     });
+  },
+
+  /** 获取项目价格趋势 */
+  getProjectPriceTrend: async (projectId: number): Promise<ApiResponse<PriceTrendResponse>> => {
+    return apiClient.get(`/public/stocks/${projectId}/price-trend`);
   },
 
   // --- 游戏/交易接口 (需登录) ---

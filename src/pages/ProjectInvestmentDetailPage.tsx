@@ -9,6 +9,7 @@ import type {
   StockHolding
 } from "../types/api";
 import "./InvestmentPanelPage.css";
+import PriceTrendChart from "../components/investment/PriceTrendChart";
 
 // ========== SVG Icons ==========
 const ArrowLeftIcon = () => (
@@ -29,8 +30,8 @@ const LayersIcon = () => (
   </svg>
 );
 
-const ChartIcon = () => (
-  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" width="48" height="48">
+const ChartIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" width="48" height="48" {...props}>
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
   </svg>
 );
@@ -57,6 +58,7 @@ const ProjectInvestmentDetailPage = () => {
   const [myOrders, setMyOrders] = useState<StockOrder[]>([]);
   const [myHolding, setMyHolding] = useState<StockHolding | null>(null);
   const [realtimePrice, setRealtimePrice] = useState<number | null>(null);
+  const [trendData, setTrendData] = useState<any[]>([]);
 
   const [orderQty, setOrderQty] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -68,13 +70,14 @@ const ProjectInvestmentDetailPage = () => {
     const pid = parseInt(projectId);
 
     try {
-      const [projRes, bookRes, tradeRes, ordersRes, holdingRes, priceRes] = await Promise.allSettled([
+      const [projRes, bookRes, tradeRes, ordersRes, holdingRes, priceRes, trendRes] = await Promise.allSettled([
         investmentService.getProjectDetail(pid),
         investmentService.getOrderBook(pid),
         investmentService.getTradeHistory(pid),
         investmentService.getTransactions(pid),
         investmentService.getMyHoldings(pid),
-        investmentService.getPublicStockPrices()
+        investmentService.getPublicStockPrices(),
+        investmentService.getProjectPriceTrend(pid)
       ]);
 
       if (projRes.status === 'fulfilled' && projRes.value.code === 0) setProject(projRes.value.data);
@@ -89,6 +92,9 @@ const ProjectInvestmentDetailPage = () => {
         if (priceData) {
           setRealtimePrice(priceData.current_price);
         }
+      }
+      if (trendRes.status === 'fulfilled' && trendRes.value.code === 0) {
+        setTrendData(trendRes.value.data.data_points);
       }
     } catch (err: any) {
       console.error("Fetch failed", err);
@@ -283,18 +289,21 @@ const ProjectInvestmentDetailPage = () => {
                 {/* 图表占位 */}
                 <div className="glass-premium" style={{
                   borderRadius: '1rem',
-                  padding: '2rem',
-                  height: '200px',
+                  padding: '1.5rem',
+                  height: '300px',
                   display: 'flex',
                   flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
                   gap: '1rem'
                 }}>
-                  <ChartIcon />
-                  <p style={{ color: 'var(--invest-text-dim)', fontFamily: 'monospace', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.15em' }}>
-                    价格趋势图表模块加载中...
-                  </p>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'white', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <ChartIcon style={{ width: 18, height: 18 }} /> 价格趋势
+                    </h3>
+                    {/* Time range selector placeholder - can be implemented later */}
+                  </div>
+                  <div style={{ flex: 1, minHeight: 0 }}>
+                    <PriceTrendChart data={trendData} isLoading={loading} />
+                  </div>
                 </div>
 
                 {/* 成交历史 & 进度日志 */}

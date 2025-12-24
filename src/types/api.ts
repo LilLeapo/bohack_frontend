@@ -286,6 +286,39 @@ export interface PublicStockPrice {
   repo_url?: string;
 }
 
+export interface PriceTrendTimeRange {
+  start: string;
+  end: string;
+}
+
+export interface PriceTrendDataPoint {
+  timestamp: string;
+  price: number;
+  quantity: number;
+  trade_count: number;
+  trade_ids: number[];
+}
+
+export interface PriceTrendStatistics {
+  avg_price: number;
+  price_volatility: number;
+}
+
+export interface PriceTrendResponse {
+  project_id: number;
+  time_range: PriceTrendTimeRange;
+  data_points: PriceTrendDataPoint[];
+  current_price: number;
+  first_price: number;
+  last_price: number;
+  min_price: number;
+  max_price: number;
+  price_change: number;
+  price_change_percent: number;
+  total_trades: number;
+  statistics: PriceTrendStatistics;
+}
+
 // Progress update types
 export interface ProgressUpdateRequest {
   progress_factor: number;
