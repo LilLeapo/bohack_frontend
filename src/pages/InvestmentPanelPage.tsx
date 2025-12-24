@@ -144,14 +144,28 @@ const InvestmentPanelPage = () => {
             </div>
           </div>
 
-          <div className="glass-premium invest-stat-card">
+          <div
+            className="glass-premium invest-stat-card"
+            onClick={() => stats?.top_project && handleNavigateToProject(stats.top_project.project_id)}
+            style={{ cursor: stats?.top_project ? 'pointer' : 'default' }}
+          >
             <div className="invest-stat-header">
               <BarChartIcon />
-              <span className="invest-stat-label">活跃项目</span>
+              <span className="invest-stat-label">最高市值项目</span>
             </div>
-            <div className="invest-stat-value">
-              {stats?.total_projects ?? '--'}
+            <div className="invest-stat-value" style={{
+              fontSize: stats?.top_project?.title && stats.top_project.title.length > 6 ? '1.25rem' : '1.5rem',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}>
+              {stats?.top_project?.title ?? (stats?.total_projects ? `${stats.total_projects} Projects` : '--')}
             </div>
+            {stats?.top_project && (
+              <div className="invest-stat-unit" style={{ color: '#c084fc' }}>
+                {stats.top_project.valuation.toLocaleString()} BK
+              </div>
+            )}
           </div>
         </div>
 
