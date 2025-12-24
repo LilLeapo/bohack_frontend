@@ -121,12 +121,31 @@ const DashboardProfilePage = () => {
 
         {/* Header */}
         <header className="mb-8 md:mb-12">
-          <div className="flex items-center gap-3 mb-4 opacity-70">
-            <div className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+          <div className="flex justify-between items-start mb-4">
+            <div className="flex items-center gap-3 opacity-70">
+              <div className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+              </div>
+              <span className="text-[10px] font-mono tracking-[0.2em] uppercase">System Live</span>
             </div>
-            <span className="text-[10px] font-mono tracking-[0.2em] uppercase">System Live</span>
+            <div className="flex gap-3">
+              <button 
+                onClick={() => navigate('/dashboard/scan')}
+                className="flex items-center gap-2 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors text-xs text-gray-300"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                </svg>
+                <span>Scan</span>
+              </button>
+              <button 
+                onClick={() => navigate('/dashboard')}
+                className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors text-xs text-gray-300"
+              >
+                Back to Dashboard
+              </button>
+            </div>
           </div>
           <h1 className="text-4xl md:text-5xl font-light tracking-tight text-white mb-3">
             个人中心 <span className="font-medium bg-gradient-to-br from-white to-gray-400 bg-clip-text text-transparent">Profile</span>
@@ -175,6 +194,27 @@ const DashboardProfilePage = () => {
                   {profile?.bio && (
                     <p className="text-sm text-gray-400 mt-2 max-w-xs mx-auto">{profile.bio}</p>
                   )}
+                </div>
+
+                {/* Wallet Balance Card */}
+                <div className="glass-premium rounded-2xl p-6 border border-white/10 relative overflow-hidden group mb-6">
+                    <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div className="relative z-10 flex justify-between items-center">
+                        <div>
+                            <p className="text-[10px] text-gray-500 font-mono uppercase tracking-widest mb-1">Wallet Balance</p>
+                            <div className="flex items-baseline gap-1">
+                                <span className="text-3xl font-mono font-medium text-white">
+                                    {profile?.bk_balance !== undefined ? profile.bk_balance : '--'}
+                                </span>
+                                <span className="text-sm text-yellow-500 font-bold">BK</span>
+                            </div>
+                        </div>
+                        <div className="w-10 h-10 rounded-full bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-yellow-500">
+                             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                             </svg>
+                        </div>
+                    </div>
                 </div>
 
                 {/* QR Code - Dynamic with uid and 10-min interval */}
