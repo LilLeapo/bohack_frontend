@@ -28,7 +28,7 @@ export const adService = {
   // Get current active ads
   getCurrentAds: async () => {
     const response = await client.get<unknown, ApiResponse<AdApiResponse[]>>('v1/game/advertisements/current');
-    
+
     // 转换数据格式
     if (response.data && Array.isArray(response.data)) {
       return {
@@ -36,18 +36,18 @@ export const adService = {
         data: response.data.map(transformAdData)
       };
     }
-    
+
     return response as ApiResponse<Advertisement[]>;
   },
 
   // Get ad quote (price check)
   getQuote: async () => {
-    return client.get<unknown, ApiResponse<AdQuoteResponse>>('/game/advertisements/quote');
+    return client.get<unknown, ApiResponse<AdQuoteResponse>>('v1/game/advertisements/quote');
   },
 
   // Purchase an ad
   buyAd: async (data: BuyAdRequest) => {
-    return client.post<unknown, ApiResponse<BuyAdResponse>>('/game/advertisements', data);
+    return client.post<unknown, ApiResponse<BuyAdResponse>>('v1/game/advertisements', data);
   },
 
   // Report impression (analytics)

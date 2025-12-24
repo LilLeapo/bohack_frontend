@@ -18,6 +18,8 @@ import {
   updateTeamProject,
   type Project,
 } from "../lib/api/projectService";
+import { adService } from "../lib/api/adService";
+import { AdQuoteResponse } from "../types/ad";
 import "./TeamPage.css";
 
 // ========== SVG Icons ==========
@@ -57,6 +59,12 @@ const SmallPlusIcon = () => (
   </svg>
 );
 
+const MegaphoneIcon = () => (
+  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+  </svg>
+);
+
 // ========== 团队页面组件 ==========
 const TeamPage = () => {
   const { user, isAuthenticated } = useAuthStore();
@@ -90,6 +98,14 @@ const TeamPage = () => {
   const [projectRepoUrl, setProjectRepoUrl] = useState("");
   const [projectDemoUrl, setProjectDemoUrl] = useState("");
   const [isSavingProject, setIsSavingProject] = useState(false);
+
+  // 广告购买
+  const [isBuyingAd, setIsBuyingAd] = useState(false);
+  const [adContent, setAdContent] = useState("");
+  const [adImageUrl, setAdImageUrl] = useState("");
+  const [adProjectUrl, setAdProjectUrl] = useState(""); // Additional project URL for ad
+  const [isSubmittingAd, setIsSubmittingAd] = useState(false);
+  const [adQuote, setAdQuote] = useState<AdQuoteResponse | null>(null);
 
   // 加载数据
   const loadData = useCallback(async () => {
@@ -318,6 +334,62 @@ const TeamPage = () => {
     }
   };
 
+  // 打开广告购买弹窗
+  const openAdModal = async () => {
+    setIsBuyingAd(true);
+    // 预填充
+    if (project) {
+      setAdContent(project.description || "");
+      setAdProjectUrl(project.demoUrl || project.repoUrl || "");
+    }
+
+    // 获取报价
+    try {
+      const quote = await adService.getQuote();
+      setAdQuote(quote.data);
+    } catch (err) {
+      console.error("Failed to get ad quote:", err);
+      // Fallback to default if quote fails (though backend specs say 20BK)
+      setAdQuote({ unit_price: 1, fixed_duration: 20, total_cost: 20 });
+    }
+  };
+
+  // 提交广告购买
+  const handleBuyAd = async () => {
+    if (!adContent.trim()) {
+      setError("请输入广告文案");
+      return;
+    }
+
+    setIsSubmittingAd(true);
+    setError(null);
+
+    try {
+      await adService.buyAd({
+        content_text: adContent.trim(),
+        content_image_url: adImageUrl.trim() || undefined,
+        project_url: adProjectUrl.trim() || undefined
+      });
+
+      setSuccess("广告购买成功！");
+      setIsBuyingAd(false);
+      // Clean up form
+      setAdContent("");
+      setAdImageUrl("");
+      setAdProjectUrl("");
+    } catch (err: any) {
+      // Handle specific error codes
+      const errorMsg = extractErrorMessage(err);
+      if (typeof err === 'object' && err?.code === 40201) {
+        setError("购买失败：团队余额不足 (需 20 BK)");
+      } else {
+        setError(errorMsg);
+      }
+    } finally {
+      setIsSubmittingAd(false);
+    }
+  };
+
   // 检查用户是否可以创建/加入团队
   const canManageTeam = user?.role === "contestant" || user?.role === "admin";
 
@@ -441,6 +513,94 @@ const TeamPage = () => {
           )}
         </AnimatePresence>
 
+        {/* 广告购买弹窗 */}
+        <AnimatePresence>
+          {isBuyingAd && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50"
+              onClick={() => setIsBuyingAd(false)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                className="glass-premium rounded-2xl p-6 md:p-8 border border-white/10 w-full max-w-lg mx-4"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-medium text-white flex items-center gap-2">
+                    <MegaphoneIcon />
+                    购买团队广告
+                  </h3>
+                  <div className="text-right">
+                    <div className="text-2xl font-bold text-yellow-400">20 BK</div>
+                    <div className="text-xs text-gray-500">20 分钟展示时长</div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="form-label">广告文案 (项目介绍)</label>
+                    <textarea
+                      rows={3}
+                      value={adContent}
+                      onChange={(e) => setAdContent(e.target.value)}
+                      className="team-input w-full resize-none"
+                      placeholder="简短介绍你们的超棒项目..."
+                      maxLength={200}
+                      autoFocus
+                    />
+                  </div>
+
+                  <div>
+                    <label className="form-label">图片 URL (可选)</label>
+                    <input
+                      type="text"
+                      value={adImageUrl}
+                      onChange={(e) => setAdImageUrl(e.target.value)}
+                      className="team-input w-full"
+                      placeholder="https://..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="form-label">跳转链接 (可选)</label>
+                    <input
+                      type="text"
+                      value={adProjectUrl}
+                      onChange={(e) => setAdProjectUrl(e.target.value)}
+                      className="team-input w-full"
+                      placeholder="https://..."
+                    />
+                  </div>
+
+                  <div className="flex gap-3 pt-4">
+                    <button
+                      onClick={() => setIsBuyingAd(false)}
+                      className="flex-1 text-sm text-gray-400 hover:text-white transition px-4 py-3 rounded-xl border border-white/10 hover:border-white/20"
+                    >
+                      取消
+                    </button>
+                    <button
+                      onClick={handleBuyAd}
+                      disabled={isSubmittingAd || !adContent.trim()}
+                      className="flex-1 btn-primary bg-gradient-to-r from-yellow-500 to-orange-500 border-none text-black font-semibold"
+                    >
+                      {isSubmittingAd ? "支付中..." : "支付 20 BK 购买"}
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-500 text-center mt-2">
+                    购买后广告将立即在首页展示。费用将从团队钱包扣除。
+                  </p>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <div className="w-12 h-12 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
@@ -481,27 +641,41 @@ const TeamPage = () => {
                     </span>
                   </div>
                 </div>
-                <div className="flex gap-3 flex-wrap">
-                  {/* 合并资产 */}
+                <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
+                  {/* 合并资产 - Primary */}
                   <button
                     onClick={handleMergeAssets}
                     disabled={isMerging}
-                    className="btn-primary text-xs px-4 py-2"
+                    className="btn-secondary text-xs px-4 py-2.5 flex items-center justify-center gap-2 shadow-lg shadow-blue-500/10 bg-blue-500/10 text-blue-400 border-blue-500/20 hover:bg-blue-500/20 hover:border-blue-500/30"
                   >
                     {isMerging ? "合并中..." : "合并资产"}
                   </button>
 
-                  {/* 编辑信息 - 仅队长可见 */}
+                  {/* 购买广告 - Feature/Yellow */}
+                  <button
+                    onClick={openAdModal}
+                    className="btn-secondary text-xs px-4 py-2.5 whitespace-nowrap bg-yellow-500/10 text-yellow-400 border-yellow-500/20 hover:bg-yellow-500/20 hover:border-yellow-500/30 flex items-center justify-center gap-1.5 shadow-lg shadow-yellow-500/10"
+                  >
+                    <MegaphoneIcon />
+                    宣传团队
+                  </button>
+
+                  {/* 编辑信息 - Secondary */}
                   {myTeam.is_leader && (
-                    <button onClick={handleEditTeam} className="btn-secondary text-xs px-4 py-2 whitespace-nowrap">编辑信息</button>
+                    <button
+                      onClick={handleEditTeam}
+                      className="btn-secondary text-xs px-4 py-2.5 whitespace-nowrap flex items-center justify-center gap-2 hover:bg-white/10"
+                    >
+                      编辑信息
+                    </button>
                   )}
 
-                  {/* 解散团队 - 仅队长可见 */}
+                  {/* 解散团队 - Danger */}
                   {myTeam.is_leader && (
                     <button
                       onClick={handleDeleteTeam}
                       disabled={myTeam.members.length > 1}
-                      className="text-xs px-4 py-2 rounded-xl border transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20 hover:border-red-500/30"
+                      className="text-xs px-4 py-2.5 rounded-xl border transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20 hover:border-red-500/30 flex items-center justify-center gap-2"
                       title={myTeam.members.length > 1 ? "请先移除所有成员" : "解散团队"}
                     >
                       解散团队

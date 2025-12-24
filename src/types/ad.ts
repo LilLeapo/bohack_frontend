@@ -43,6 +43,7 @@ export interface AdQuoteResponse {
 export interface BuyAdRequest {
   content_text: string;
   content_image_url?: string;
+  project_url?: string;
   // duration is fixed to 20min on backend, no need to send
 }
 
