@@ -51,14 +51,9 @@ const AppRoutes = () => {
       <Route path="/investment" element={<ProtectedRoute><InvestmentPanelPage /></ProtectedRoute>} />
       <Route path="/investment/projects/:projectId" element={<ProtectedRoute><ProjectInvestmentDetailPage /></ProtectedRoute>} />
 
-      <Route path="/dashboard" element={<AdminRoute><DashboardLayout /></AdminRoute>}>
-        <Route index element={<DashboardOverviewPage />} />
-        <Route path="registration" element={<DashboardRegistrationPage />} />
-        <Route path="project" element={<DashboardProjectPage />} />
-        <Route path="notifications" element={<DashboardNotificationsPage />} />
-        <Route path="scan" element={<ScanPage />} />
-        <Route path="transfer" element={<TransferPage />} />
-      </Route>
+      {/* Scan and Transfer pages - 独立全屏展示 */}
+      <Route path="/dashboard/scan" element={<ProtectedRoute><ScanPage /></ProtectedRoute>} />
+      <Route path="/dashboard/transfer" element={<ProtectedRoute><TransferPage /></ProtectedRoute>} />
 
       {/* 独立的个人中心页面 - 全屏设计，不嵌套在 DashboardLayout 中 */}
       <Route path="/profile" element={<DashboardProfilePage />} />

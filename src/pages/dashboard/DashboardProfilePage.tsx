@@ -14,10 +14,7 @@ const DashboardProfilePage = () => {
   const [registrationStatus, setRegistrationStatus] = useState<string | null>(null);
   const [qrTimestamp, setQrTimestamp] = useState<number>(Date.now());
 
-  // Toast helper for placeholder actions
-  const showWaitingToast = () => {
-    alert('请等待活动开始');
-  };
+
 
   // Generate QR code content with uid and 10-minute interval timestamp
   const qrCodeContent = useMemo(() => {
@@ -130,7 +127,7 @@ const DashboardProfilePage = () => {
               <span className="text-[10px] font-mono tracking-[0.2em] uppercase">System Live</span>
             </div>
             <div className="flex gap-3">
-              <button 
+              <button
                 onClick={() => navigate('/dashboard/scan')}
                 className="flex items-center gap-2 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors text-xs text-gray-300"
               >
@@ -139,11 +136,11 @@ const DashboardProfilePage = () => {
                 </svg>
                 <span>Scan</span>
               </button>
-              <button 
-                onClick={() => navigate('/dashboard')}
+              <button
+                onClick={() => navigate('/')}
                 className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors text-xs text-gray-300"
               >
-                Back to Dashboard
+                返回到主页
               </button>
             </div>
           </div>
@@ -196,26 +193,7 @@ const DashboardProfilePage = () => {
                   )}
                 </div>
 
-                {/* Wallet Balance Card */}
-                <div className="glass-premium rounded-2xl p-6 border border-white/10 relative overflow-hidden group mb-6">
-                    <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    <div className="relative z-10 flex justify-between items-center">
-                        <div>
-                            <p className="text-[10px] text-gray-500 font-mono uppercase tracking-widest mb-1">Wallet Balance</p>
-                            <div className="flex items-baseline gap-1">
-                                <span className="text-3xl font-mono font-medium text-white">
-                                    {profile?.bk_balance !== undefined ? profile.bk_balance : '--'}
-                                </span>
-                                <span className="text-sm text-yellow-500 font-bold">BK</span>
-                            </div>
-                        </div>
-                        <div className="w-10 h-10 rounded-full bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-yellow-500">
-                             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                             </svg>
-                        </div>
-                    </div>
-                </div>
+
 
                 {/* QR Code - Dynamic with uid and 10-min interval */}
                 <div
@@ -289,7 +267,7 @@ const DashboardProfilePage = () => {
 
               {/* Scan Pay */}
               <button
-                onClick={showWaitingToast}
+                onClick={() => navigate('/dashboard/scan')}
                 className="glass-premium p-4 rounded-xl border border-white/10 hover:border-blue-500/50 hover:bg-blue-500/10 transition-all duration-300 group flex flex-col items-center gap-3 relative overflow-hidden"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -450,25 +428,19 @@ const DashboardProfilePage = () => {
                   <div className="text-sm text-white font-mono">BoHack_Secure</div>
                 </div>
                 <div
-                  className="bg-black/30 p-4 rounded-xl border border-white/5 cursor-pointer hover:bg-white/5 transition"
-                  onClick={showWaitingToast}
+                  className="bg-black/30 p-4 rounded-xl border border-white/5"
                 >
                   <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Password</div>
-                  <div className="text-sm text-blue-400 font-mono hover:underline">Click2Reveal</div>
+                  <div className="text-sm text-white font-mono">********</div>
                 </div>
                 <div className="bg-black/30 p-4 rounded-xl border border-white/5">
                   <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Support Desk</div>
                   <div className="text-sm text-white font-mono">Booth #3 - Main Hall</div>
                 </div>
-                <button
-                  onClick={showWaitingToast}
-                  className="w-full bg-white/5 p-4 rounded-xl border border-white/10 hover:bg-white/10 hover:border-white/20 transition flex items-center justify-center gap-2"
-                >
-                  <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                  </svg>
-                  <span className="text-sm text-gray-400">查看导视图</span>
-                </button>
+                <div className="bg-black/30 p-4 rounded-xl border border-white/5">
+                  <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Support Desk</div>
+                  <div className="text-sm text-white font-mono">Booth #3 - Main Hall</div>
+                </div>
               </div>
             </div>
           </div>

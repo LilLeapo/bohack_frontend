@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "../stores/authStore";
 import { getTarotConfig } from "../lib/api/tarotService";
 import {
@@ -25,6 +25,8 @@ import "./WalletPage.css";
 // ========== 钱包页面组件 ==========
 const WalletPage = () => {
   const { user, isAuthenticated } = useAuthStore();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const transferFormRef = useRef<HTMLDivElement>(null);
 
   // 状态
   const [userBalance, setUserBalance] = useState<number>(0);
@@ -62,6 +64,27 @@ const WalletPage = () => {
   const [depositToTeamAmount, setDepositToTeamAmount] = useState("");
   const [depositToTeamMemo, setDepositToTeamMemo] = useState("");
   const [isDepositingToTeam, setIsDepositingToTeam] = useState(false);
+
+  // 处理URL参数（从扫码页面跳转过来）
+  useEffect(() => {
+    const uidParam = searchParams.get('uid');
+    if (uidParam) {
+      // 自动填充收款人UID
+      setP2pTargetUid(uidParam);
+      setSourceAccount("personal");
+
+      // 显示成功消息
+      setSuccess(`已自动填入收款人UID: ${uidParam}`);
+
+      // 滚动到转账表单
+      setTimeout(() => {
+        transferFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+
+      // 清除URL参数
+      setSearchParams({});
+    }
+  }, [searchParams, setSearchParams]);
 
   // 加载数据
   const loadData = useCallback(async () => {
@@ -502,23 +525,32 @@ const WalletPage = () => {
 
         {/* 页头 */}
         <header className="wallet-header">
-          <div>
-            <div className="wallet-header-status">
+          <div className="flex justify-between items-start mb-4">
+            <div className="flex items-center gap-3 opacity-70">
               <div className="wallet-status-dot">
                 <span className="wallet-status-ping"></span>
                 <span className="wallet-status-core"></span>
               </div>
               <span className="wallet-status-text">Financial Network</span>
             </div>
-            <h1 className="wallet-title">
-              资产中心 <span className="wallet-title-accent">Wallet</span>
-            </h1>
-            <p className="wallet-subtitle">
-              管理您的个人与团队数字资产，支持链上实时转账。
-            </p>
+            <div className="flex gap-3">
+              <Link
+                to="/profile"
+                className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors text-xs text-gray-300"
+                style={{ textDecoration: 'none', display: 'inline-block' }}
+              >
+                返回个人中心
+              </Link>
+            </div>
           </div>
+          <h1 className="wallet-title">
+            资产中心 <span className="wallet-title-accent">Wallet</span>
+          </h1>
+          <p className="wallet-subtitle">
+            管理您的个人与团队数字资产，支持链上实时转账。
+          </p>
 
-          <div className="wallet-address-badge glass-premium">
+          <div className="wallet-address-badge glass-premium" style={{ marginTop: '1rem' }}>
             <div className="wallet-address-dot"></div>
             <span className="wallet-address-text">{formatUserUID()}</span>
           </div>
@@ -641,7 +673,7 @@ const WalletPage = () => {
             {/* 主要功能区 */}
             <div className="wallet-main-grid">
               {/* 转账面板 */}
-              <div className="wallet-transfer-section">
+              <div className="wallet-transfer-section" ref={transferFormRef}>
                 <div className="glass-premium wallet-transfer-panel">
                   <div className="wallet-section-header">
                     <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
