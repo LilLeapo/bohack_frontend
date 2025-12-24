@@ -230,7 +230,7 @@ const DashboardLivePage = () => {
             : `+${item.value.toFixed(1)}%`;
 
         return (
-            <div key={`${type}-${item.rank}-${index}`} className="rank-item">
+            <div key={`${type}-${index}`} className="rank-item">
                 <span className="rank-num">{item.rank}</span>
                 <div className="user-info">
                     <div className="avatar"></div>
@@ -304,8 +304,8 @@ const DashboardLivePage = () => {
 
                         {/* 流程时间轴 - Simplified or kept as is, but now below the new section */}
                         <div className="timeline-container">
-                            {scheduleData.map((item) => (
-                                <div key={item.time} className={`timeline-item ${item.status}`}>
+                            {scheduleData.map((item, index) => (
+                                <div key={`${item.time}-${index}`} className={`timeline-item ${item.status}`}>
                                     <div className="timeline-dot"></div>
                                     <div className="t-time">{item.time}</div>
                                     <div className="t-content">
@@ -327,7 +327,7 @@ const DashboardLivePage = () => {
                             {advertisements.length > 0 ? (
                                 advertisements.map((ad, index) => (
                                     <div
-                                        key={ad.id}
+                                        key={`${ad.id}-${index}`}
                                         className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
                                     >
                                         <div className="partner-logo">🔳</div>
@@ -341,7 +341,7 @@ const DashboardLivePage = () => {
                                 <>
                                     {mockAdvertisements.map((ad, index) => (
                                         <div
-                                            key={ad.id}
+                                            key={`${ad.id}-${index}`}
                                             className={`partner-card ${index === activeAdIndex ? 'active' : ''}`}
                                         >
                                             <div className="partner-logo">🔳</div>
