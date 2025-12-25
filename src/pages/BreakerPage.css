@@ -228,14 +228,303 @@
     grid-template-columns: 1fr;
     overflow-y: auto;
     height: auto;
+    max-height: none;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    gap: 16px;
   }
 
   .breaker-sidebar {
     height: auto !important;
+    overflow-y: visible;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .terminal-window {
     height: 600px !important;
+    min-height: 500px;
+  }
+}
+
+/* 移动端优化 - 768px 及以下 */
+@media (max-width: 768px) {
+
+  /* Header 优化 */
+  .breaker-header {
+    height: auto;
+    min-height: 56px;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .back-to-console-btn {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+
+  .back-text {
+    display: none;
+  }
+
+  .header-right {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .status-badge {
+    font-size: 0.65rem;
+    padding: 3px 8px;
+  }
+
+  .status-badge span {
+    display: none;
+  }
+
+  .round-info {
+    font-size: 0.65rem;
+    padding: 3px 8px;
+  }
+
+  .round-label {
+    font-size: 0.6rem;
+  }
+
+  .pool-amount {
+    font-size: 0.75rem;
+  }
+
+  .balance-display-header {
+    font-size: 0.75rem;
+    padding-left: 8px;
+    border-left: none;
+  }
+
+  .balance-label-header {
+    display: none;
+  }
+
+  /* 主布局优化 */
+  .breaker-main {
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 12px;
+    padding-bottom: 60px;
+  }
+
+  /* 侧边栏优化 */
+  .breaker-sidebar {
+    gap: 12px;
+  }
+
+  .spotlight-card {
+    padding: 12px;
+  }
+
+  .card-header-text {
+    font-size: 0.65rem;
+    margin-bottom: 10px;
+  }
+
+  /* 兑换码列表 */
+  .loot-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .code-display {
+    font-size: 0.7rem;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* 会话列表 */
+  .history-item {
+    padding: 10px;
+  }
+
+  .history-meta {
+    font-size: 0.65rem;
+  }
+
+  .history-snippet {
+    font-size: 0.75rem;
+  }
+
+  .new-session-btn {
+    padding: 6px 10px;
+    font-size: 0.6rem;
+  }
+
+  /* 终端窗口 */
+  .terminal-window {
+    height: 500px !important;
+    min-height: 400px;
+  }
+
+  .terminal-body {
+    padding: 16px;
+    font-size: 0.85rem;
+    gap: 12px;
+  }
+
+  .msg-ai,
+  .msg-user,
+  .msg-system {
+    max-width: 95%;
+    font-size: 0.85rem;
+  }
+
+  .terminal-input-area {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .breaker-page .terminal-input-area .terminal-input {
+    font-size: 0.85rem;
+  }
+
+  .btn-submit {
+    padding: 8px 16px;
+    font-size: 0.75rem;
+    min-width: 60px;
+  }
+
+  /* 模态框优化 */
+  .redemption-modal,
+  .create-session-modal {
+    width: 95%;
+    max-width: 340px;
+    padding: 20px;
+  }
+
+  .modal-header {
+    padding: 16px;
+  }
+
+  .modal-header h2 {
+    font-size: 1rem;
+  }
+
+  .modal-body {
+    padding: 16px;
+  }
+
+  .modal-footer {
+    padding: 16px;
+    flex-direction: column;
+  }
+
+  .btn-cancel,
+  .btn-confirm {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn-copy,
+  .btn-primary {
+    width: 100%;
+  }
+
+  .redemption-code-display {
+    font-size: 1.2rem;
+    padding: 16px;
+  }
+
+  /* Toast 优化 */
+  .breaker-toast {
+    top: auto;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 400px;
+    text-align: center;
+  }
+}
+
+/* 小屏幕进一步优化 */
+@media (max-width: 480px) {
+  .breaker-header {
+    padding: 8px 12px;
+  }
+
+  .back-to-console-btn {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+  }
+
+  .back-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .header-right {
+    gap: 6px;
+  }
+
+  .status-badge,
+  .round-info {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+  }
+
+  .balance-display-header {
+    font-size: 0.7rem;
+  }
+
+  .breaker-main {
+    padding: 8px;
+    padding-bottom: 40px;
+  }
+
+  .spotlight-card {
+    padding: 10px;
+  }
+
+  .terminal-window {
+    height: 450px !important;
+    min-height: 350px;
+  }
+
+  .terminal-body {
+    padding: 12px;
+    font-size: 0.8rem;
+  }
+
+  .terminal-input-area {
+    padding: 10px;
+  }
+
+  .breaker-page .terminal-input-area .terminal-input {
+    font-size: 0.8rem;
+  }
+
+  .btn-submit {
+    padding: 6px 12px;
+    font-size: 0.7rem;
+    min-width: 50px;
+  }
+
+  .redemption-modal,
+  .create-session-modal {
+    padding: 16px;
+  }
+
+  .redemption-code-display {
+    font-size: 1rem;
+    padding: 12px;
   }
 }
 
