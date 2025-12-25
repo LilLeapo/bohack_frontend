@@ -509,8 +509,8 @@ const BreakerPage = () => {
                         </div>
                     )}
                     <div className="balance-display-header font-mono">
-                        <span className="balance-label-header">SCORE </span>
-                        {currentSession?.current_score || 0} / {currentSession?.current_bk_level || 20} BK
+                        <span className="balance-label-header">到达下一个阶段的分数 </span>
+                        {currentSession?.current_score || 0} / {currentSession?.current_bk_level || 20}
                     </div>
                 </div>
             </header>
