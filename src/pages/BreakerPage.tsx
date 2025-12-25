@@ -429,6 +429,10 @@ const BreakerPage = () => {
     // 复制代码
     const copyCode = async (code: string) => {
         try {
+            if (!navigator.clipboard || !navigator.clipboard.writeText) {
+                showToastMessage("复制功能不可用，请手动复制：" + code);
+                return;
+            }
             await navigator.clipboard.writeText(code);
             showToastMessage("兑换码已复制到剪贴板");
         } catch (err) {

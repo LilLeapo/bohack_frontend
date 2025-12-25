@@ -198,9 +198,13 @@ const TeamPage = () => {
   const copyInviteCode = () => {
     if (myTeam) {
       const code = `BH-${myTeam.team_id.toString().padStart(4, '0')}`;
-      navigator.clipboard.writeText(code);
-      setSuccess("邀请码已复制！");
-      setTimeout(() => setSuccess(null), 2000);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code);
+        setSuccess("邀请码已复制！");
+      } else {
+        setError("复制功能不可用，请手动复制：" + code);
+      }
+      setTimeout(() => { setSuccess(null); setError(null); }, 3000);
     }
   };
 
