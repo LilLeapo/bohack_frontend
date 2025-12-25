@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { authService } from '../../lib/api/authService';
 import { registrationService } from '../../lib/api/registrationService';
 import { uploadService } from '../../lib/api/uploadService';
+import { redPacketService } from '../../lib/api/redPacketService';
 import type { User } from '../../types/api';
 
 const DashboardProfilePage = () => {
@@ -23,6 +24,12 @@ const DashboardProfilePage = () => {
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
+  // Red packet states
+  const [hasActiveRedPacket, setHasActiveRedPacket] = useState(false);
+  const [isClaimingRedPacket, setIsClaimingRedPacket] = useState(false);
+  const [redPacketMessage, setRedPacketMessage] = useState<string | null>(null);
+  const [redPacketMessageType, setRedPacketMessageType] = useState<'success' | 'error'>('success');
+
 
 
 
@@ -40,6 +47,32 @@ const DashboardProfilePage = () => {
     const interval = setInterval(() => {
       setQrTimestamp(Date.now());
     }, 10 * 60 * 1000); // 10 minutes
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // Check for active red packets (polling every 30 seconds)
+  useEffect(() => {
+    const checkRedPacket = async () => {
+      try {
+        const response = await redPacketService.checkRedPacket();
+        if (response.code === 0 && response.data) {
+          // Show button only if there's an active red packet AND user hasn't claimed it
+          setHasActiveRedPacket(response.data.has_active && !response.data.user_claimed);
+        } else {
+          setHasActiveRedPacket(false);
+        }
+      } catch (error) {
+        console.error('[DashboardProfilePage] 检查红包失败:', error);
+        setHasActiveRedPacket(false);
+      }
+    };
+
+    // Check immediately on mount
+    checkRedPacket();
+
+    // Then poll every 30 seconds
+    const interval = setInterval(checkRedPacket, 30 * 1000);
 
     return () => clearInterval(interval);
   }, []);
@@ -163,6 +196,65 @@ const DashboardProfilePage = () => {
       setSelectedAvatarFile(null);
     } finally {
       setIsUploadingAvatar(false);
+    }
+  };
+
+  // Handle red packet claim
+  const handleClaimRedPacket = async () => {
+    setIsClaimingRedPacket(true);
+    setRedPacketMessage(null);
+
+    try {
+      const response = await redPacketService.claimRedPacket();
+
+      if (response.code === 0 && response.data) {
+        if (response.data.success) {
+          // Success - show message and refresh profile
+          setRedPacketMessage(response.data.message);
+          setRedPacketMessageType('success');
+          setHasActiveRedPacket(false); // Hide button immediately
+
+          // Refresh profile to update balance
+          const profileResponse = await authService.getProfile();
+          if (profileResponse.code === 0 && profileResponse.data) {
+            setProfile(profileResponse.data);
+          }
+        } else {
+          // Failed to claim
+          setRedPacketMessage(response.data.message);
+          setRedPacketMessageType('error');
+        }
+      } else {
+        setRedPacketMessage('领取失败，请重试');
+        setRedPacketMessageType('error');
+      }
+
+      // Auto-dismiss message after 5 seconds
+      setTimeout(() => {
+        setRedPacketMessage(null);
+      }, 5000);
+
+      // Re-check red packet status after claiming
+      setTimeout(async () => {
+        try {
+          const checkResponse = await redPacketService.checkRedPacket();
+          if (checkResponse.code === 0 && checkResponse.data) {
+            setHasActiveRedPacket(checkResponse.data.has_active && !checkResponse.data.user_claimed);
+          }
+        } catch (error) {
+          console.error('[DashboardProfilePage] 重新检查红包状态失败:', error);
+        }
+      }, 1000);
+
+    } catch (err: any) {
+      console.error('[DashboardProfilePage] 领取红包失败:', err);
+      setRedPacketMessage(err.message || '领取失败，请重试');
+      setRedPacketMessageType('error');
+      setTimeout(() => {
+        setRedPacketMessage(null);
+      }, 5000);
+    } finally {
+      setIsClaimingRedPacket(false);
     }
   };
 
@@ -453,6 +545,27 @@ const DashboardProfilePage = () => {
                 <span className="text-sm font-medium text-white relative z-10">投资面板</span>
               </button>
 
+              {/* Red Packet - Conditionally rendered */}
+              {hasActiveRedPacket && (
+                <button
+                  onClick={handleClaimRedPacket}
+                  disabled={isClaimingRedPacket}
+                  className="glass-premium p-4 rounded-xl border border-white/10 hover:border-red-500/50 hover:bg-red-500/10 transition-all duration-300 group flex flex-col items-center gap-3 relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 relative z-10">
+                    {isClaimingRedPacket ? (
+                      <div className="w-5 h-5 border-2 border-red-400 border-t-transparent rounded-full animate-spin"></div>
+                    ) : (
+                      <svg className="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                      </svg>
+                    )}
+                  </div>
+                  <span className="text-sm font-medium text-white relative z-10">领红包</span>
+                </button>
+              )}
+
               {/* Tarot
               <button
                 onClick={() => navigate('/tarot')}
@@ -607,7 +720,49 @@ const DashboardProfilePage = () => {
         .animate-scan-line {
           animation: scan-line 2.5s ease-in-out infinite;
         }
+
+        @keyframes slide-down {
+          0% { transform: translate(-50%, -100%); opacity: 0; }
+          10% { transform: translate(-50%, 0); opacity: 1; }
+          90% { transform: translate(-50%, 0); opacity: 1; }
+          100% { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        .animate-slide-down {
+          animation: slide-down 0.3s ease-out forwards;
+        }
       `}</style>
+
+      {/* Red Packet Toast Message */}
+      {redPacketMessage && (
+        <div className="fixed top-8 left-1/2 transform -translate-x-1/2 z-[60] animate-slide-down">
+          <div className={`glass-premium px-6 py-4 rounded-xl border ${redPacketMessageType === 'success'
+              ? 'border-green-500/50 bg-green-500/10'
+              : 'border-red-500/50 bg-red-500/10'
+            } shadow-2xl flex items-center gap-3 max-w-md`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${redPacketMessageType === 'success'
+                ? 'bg-green-500/20'
+                : 'bg-red-500/20'
+              }`}>
+              {redPacketMessageType === 'success' ? (
+                <svg className="w-5 h-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              ) : (
+                <svg className="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              )}
+            </div>
+            <p className={`text-sm font-medium ${redPacketMessageType === 'success'
+                ? 'text-green-300'
+                : 'text-red-300'
+              }`}>
+              {redPacketMessage}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Map Modal */}
       {showMap && (
