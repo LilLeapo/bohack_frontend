@@ -71,6 +71,10 @@
   color: var(--accent-amber);
 }
 
+.flex-grow {
+  flex-grow: 1;
+}
+
 /* ---------------- Header ---------------- */
 .breaker-header {
   height: 64px;
@@ -224,6 +228,74 @@
 }
 
 @media (max-width: 900px) {
+
+  /* Header 优化 - 平板和中等屏幕 */
+  .breaker-header {
+    height: auto;
+    min-height: 60px;
+    padding: 12px 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .back-to-console-btn {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    height: 32px;
+    /* Force smaller height */
+    width: 32px;
+    /* Make it square if text is hidden */
+    justify-content: center;
+    /* Center the icon */
+    padding: 0;
+    /* Remove padding for square button */
+  }
+
+  .back-text {
+    display: none;
+  }
+
+  .back-icon {
+    margin: 0;
+    /* Remove potential margin */
+  }
+
+  .header-right {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .status-badge {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+  }
+
+  .status-badge {
+    font-size: 0.7rem;
+    padding: 6px 12px;
+    height: 32px;
+    /* Match button height */
+  }
+
+  /* 恢复状态文字显示 */
+  .status-badge span {
+    display: inline-block;
+  }
+
+  .round-info {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+  }
+
+  .pool-amount {
+    font-size: 0.8rem;
+  }
+
+  .balance-display-header {
+    font-size: 0.8rem;
+  }
+
+  /* 主布局 */
   .breaker-main {
     grid-template-columns: 1fr;
     overflow-y: auto;
@@ -263,10 +335,23 @@
   .back-to-console-btn {
     padding: 6px 12px;
     font-size: 0.8rem;
+    height: 32px;
+    /* Force smaller height */
+    width: 32px;
+    /* Make it square if text is hidden */
+    justify-content: center;
+    /* Center the icon */
+    padding: 0;
+    /* Remove padding for square button */
   }
 
   .back-text {
     display: none;
+  }
+
+  .back-icon {
+    margin: 0;
+    /* Remove potential margin */
   }
 
   .header-right {
@@ -277,12 +362,20 @@
   }
 
   .status-badge {
+    height: 24px;
+    /* Align height */
     font-size: 0.65rem;
-    padding: 3px 8px;
+    padding: 0 8px;
+  }
+
+  .status-badge {
+    height: 32px;
+    font-size: 0.65rem;
+    padding: 0 10px;
   }
 
   .status-badge span {
-    display: none;
+    display: inline-block;
   }
 
   .round-info {
@@ -330,18 +423,19 @@
     margin-bottom: 10px;
   }
 
-  /* 兑换码列表 */
+  /* 兑换码列表 - 保持行布局以匹配设计 */
   .loot-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 12px;
   }
 
   .code-display {
     font-size: 0.7rem;
-    width: 100%;
-    text-align: center;
+    width: auto;
+    text-align: right;
   }
 
   /* 会话列表 */
@@ -681,7 +775,8 @@
 .copy-hint {
   position: absolute;
   right: 10px;
-  top: -20px;
+  top: 8px;
+  /* Position inside the item */
   font-size: 0.7rem;
   color: var(--accent-blue);
   opacity: 0;
@@ -690,7 +785,8 @@
 
 .loot-item:hover .copy-hint {
   opacity: 1;
-  top: -18px;
+  top: 8px;
+  /* Keep consistent position */
 }
 
 /* --- 3. History List Styles --- */
