@@ -8,6 +8,7 @@ import type {
   LoginRequest,
   AuthTokens,
   User,
+  UpdateProfileRequest,
   ForgotPasswordSendCodeRequest,
   ForgotPasswordSendCodeResponse,
   ForgotPasswordResetRequest,
@@ -56,6 +57,13 @@ export const authService = {
   // 获取用户信息
   async getProfile(): Promise<ApiResponse<User>> {
     return apiClient.get("/user/profile");
+  },
+
+  // 更新用户资料
+  async updateProfile(
+    data: UpdateProfileRequest
+  ): Promise<ApiResponse<User>> {
+    return apiClient.put("/user/profile", data);
   },
 
   async sendForgotPasswordCode(

@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../../lib/api/authService';
 import { registrationService } from '../../lib/api/registrationService';
+import { uploadService } from '../../lib/api/uploadService';
 import type { User } from '../../types/api';
 
 const DashboardProfilePage = () => {
@@ -14,6 +15,14 @@ const DashboardProfilePage = () => {
   const [registrationStatus, setRegistrationStatus] = useState<string | null>(null);
   const [qrTimestamp, setQrTimestamp] = useState<number>(Date.now());
   const [showMap, setShowMap] = useState(false);
+
+  // Avatar upload states
+  const [selectedAvatarFile, setSelectedAvatarFile] = useState<File | null>(null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
+  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
 
 
 
@@ -79,6 +88,83 @@ const DashboardProfilePage = () => {
 
     fetchData();
   }, []);
+
+  // Handle avatar file selection
+  const handleAvatarFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      setUploadError('仅支持 JPG、PNG、GIF、WEBP 格式的图片');
+      return;
+    }
+
+    // Validate file size (10MB max)
+    const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+    if (file.size > maxSize) {
+      setUploadError('图片大小不能超过 10MB');
+      return;
+    }
+
+    // Clear previous errors
+    setUploadError(null);
+    setUploadSuccess(null);
+
+    // Set selected file and create preview URL
+    setSelectedAvatarFile(file);
+    const previewUrl = URL.createObjectURL(file);
+    setAvatarPreviewUrl(previewUrl);
+
+    // Trigger upload immediately
+    handleAvatarUpload(file);
+  };
+
+  // Handle avatar upload
+  const handleAvatarUpload = async (file: File) => {
+    setIsUploadingAvatar(true);
+    setUploadError(null);
+    setUploadSuccess(null);
+
+    try {
+      // Upload to R2
+      const uploadResult = await uploadService.uploadToR2(file, 'avatar');
+
+      if (uploadResult.code !== 0 || !uploadResult.data?.url) {
+        throw new Error('图片上传失败');
+      }
+
+      const avatarUrl = uploadResult.data.url;
+
+      // Update user profile
+      const updateResult = await authService.updateProfile({ avatarUrl });
+
+      if (updateResult.code !== 0 || !updateResult.data) {
+        throw new Error('更新个人资料失败');
+      }
+
+      // Update local profile state
+      setProfile(updateResult.data);
+      setUploadSuccess('头像更新成功！');
+
+      // Clear preview and selected file after successful upload
+      setTimeout(() => {
+        setAvatarPreviewUrl(null);
+        setSelectedAvatarFile(null);
+        setUploadSuccess(null);
+      }, 3000);
+
+    } catch (err: any) {
+      console.error('[DashboardProfilePage] 头像上传失败:', err);
+      setUploadError(err.message || '头像上传失败，请重试');
+      // Clear preview on error
+      setAvatarPreviewUrl(null);
+      setSelectedAvatarFile(null);
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
 
   // Loading state
   if (loading) {
@@ -178,14 +264,45 @@ const DashboardProfilePage = () => {
                   </div>
 
                   {/* Avatar */}
-                  <div className="w-28 h-28 mx-auto rounded-full p-1 border-2 border-white/10 bg-white/5 relative mb-4">
-                    <img
-                      src={profile?.avatarUrl || `https://api.dicebear.com/7.x/notionists/svg?seed=${profile?.username || 'User'}`}
-                      className="w-full h-full rounded-full bg-[#1a1a1a]"
-                      alt="Avatar"
+                  <div className="relative w-28 h-28 mx-auto mb-4">
+                    <input
+                      type="file"
+                      id="avatar-upload"
+                      accept="image/jpeg,image/png,image/gif,image/webp"
+                      onChange={handleAvatarFileChange}
+                      className="hidden"
                     />
-                    <div className="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-2 border-[#030305] rounded-full"></div>
+                    <label
+                      htmlFor="avatar-upload"
+                      className="block w-28 h-28 rounded-full p-1 border-2 border-white/10 bg-white/5 relative cursor-pointer group/avatar transition-all hover:border-blue-500/50"
+                    >
+                      <img
+                        src={avatarPreviewUrl || profile?.avatarUrl || `https://api.dicebear.com/7.x/notionists/svg?seed=${profile?.username || 'User'}`}
+                        className="w-full h-full rounded-full bg-[#1a1a1a]"
+                        alt="Avatar"
+                      />
+
+                      {/* Upload overlay */}
+                      {!isUploadingAvatar && (
+                        <div className="absolute inset-0 rounded-full bg-black/60 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex items-center justify-center">
+                          <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                        </div>
+                      )}
+
+                      {/* Loading spinner */}
+                      {isUploadingAvatar && (
+                        <div className="absolute inset-0 rounded-full bg-black/70 flex items-center justify-center">
+                          <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                      )}
+
+                      <div className="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-2 border-[#030305] rounded-full"></div>
+                    </label>
                   </div>
+
 
                   <h2 className="text-2xl md:text-3xl font-medium text-white tracking-tight">{profile?.username || '用户'}</h2>
                   <p className="text-xs text-gray-500 font-mono mt-1">ID: #{profile?.uid || '----'}</p>
