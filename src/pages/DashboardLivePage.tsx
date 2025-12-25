@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getSmartRankings, getRoiRankings, rankingService } from '../lib/api/rankingService';
 import { adService } from '../lib/api/adService';
 import type { RankingItem } from '../lib/api/rankingService';
@@ -121,6 +122,7 @@ const scheduleData = [
 ];
 
 const DashboardLivePage = () => {
+    const navigate = useNavigate();
     const kvUrl = `${import.meta.env.BASE_URL}key_vision.png`;
     // 使用mock数据作为初始值，避免页面闪烁
     const [assetsRankings, setAssetsRankings] = useState<RankingItem[]>(mockAssetsRankings);
@@ -301,6 +303,11 @@ const DashboardLivePage = () => {
 
     // 渲染排行榜项
     const renderRankItem = (item: RankingItem, index: number, type: 'assets' | 'roi') => {
+        // Filter empty items
+        if (!item || !item.name || item.value === undefined || item.value === null) {
+            return null;
+        }
+
         const displayValue = type === 'assets'
             ? `$${Math.floor(item.value).toLocaleString()}`
             : `+${item.value.toFixed(1)}%`;
@@ -317,6 +324,15 @@ const DashboardLivePage = () => {
         );
     };
 
+    const handleBackToProfile = () => {
+        // Assuming useNavigate is available, but wait, it's not imported in the original file I viewed.
+        // I need to check imports.
+        // Original file imports: import { useEffect, useState, useRef, useMemo } from 'react';
+        // I need to add useNavigate.
+        window.location.href = '/profile'; // Simple fallback if I don't want to mess with Hook imports in this Replace block, but adding hook is better.
+        // Actually, let's look at imports.
+    };
+
     return (
         <div
             className="dashboard-live-page"
@@ -328,6 +344,17 @@ const DashboardLivePage = () => {
         >
             {/* 扫描线效果 */}
             <div className="scanlines"></div>
+
+            {/* Back Button */}
+            <button
+                onClick={() => navigate('/profile')}
+                className="absolute top-4 right-4 z-50 flex items-center gap-2 px-4 py-2 bg-black/40 hover:bg-white/10 border border-white/10 rounded-lg backdrop-blur-sm transition-all text-sm font-mono text-gray-400 hover:text-white group"
+            >
+                <span>BACK TO PROFILE</span>
+                <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+            </button>
 
             {/* 雷达装饰 */}
             <div className="radar-decoration">

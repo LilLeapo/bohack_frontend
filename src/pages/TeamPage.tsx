@@ -20,6 +20,7 @@ import {
 import { adService } from "../lib/api/adService";
 import { AdQuoteResponse } from "../types/ad";
 import { uploadService } from "../lib/api/uploadService";
+import { getTarotConfig } from "../lib/api/tarotService";
 import "./TeamPage.css";
 
 // ========== SVG Icons ==========
@@ -379,9 +380,45 @@ const TeamPage = () => {
       } else {
         setError(errorMsg);
       }
-    } finally {
       setIsSubmittingAd(false);
       setIsUploadingImage(false);
+    }
+  };
+
+  // 团队充值
+  const handleDeposit = async () => {
+    if (!user || !myTeam || !depositAmount) return;
+
+    const amount = parseFloat(depositAmount);
+    if (isNaN(amount) || amount <= 0) {
+      setError("请输入有效的充值金额");
+      return;
+    }
+    if (amount > userBalance) {
+      setError("余额不足");
+      return;
+    }
+
+    setIsSubmittingDeposit(true);
+    setError(null);
+
+    try {
+      const result = await userToTeamTransfer({
+        team_id: myTeam.team_id,
+        amount,
+        client_txn_id: generateClientTxnId("team_deposit", user.uid),
+        memo: "团队充值",
+      });
+
+      setUserBalance(result.user_balance);
+      setMyTeam(prev => prev ? { ...prev, total_bk_balance: result.team_balance } : null);
+      setSuccess(`成功向团队充值 ${amount} BOC`);
+      setDepositAmount("");
+      setIsDepositing(false);
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setIsSubmittingDeposit(false);
     }
   };
 
@@ -636,12 +673,12 @@ const TeamPage = () => {
                     <span className="text-[10px] font-mono text-gray-500">EST. 2025</span>
                   </div>
                   <h2 className="text-3xl md:text-4xl text-white font-medium tracking-tight mb-2">{myTeam.team_name}</h2>
-                  <div className="flex items-center gap-4 text-sm font-mono text-gray-400">
+                  <div className="flex flex-col md:flex-row md:items-center gap-4 text-sm font-mono text-gray-400">
                     <span className="flex items-center gap-2">
                       <TeamIcon />
                       {myTeam.members.length}/4 Members
                     </span>
-                    <span className="w-1 h-1 rounded-full bg-gray-600"></span>
+                    <span className="hidden md:inline w-1 h-1 rounded-full bg-gray-600"></span>
                     <span
                       className="flex items-center gap-2 cursor-pointer hover:text-white transition"
                       onClick={copyInviteCode}
@@ -649,9 +686,23 @@ const TeamPage = () => {
                       <span>Code: <span className="text-white">BH-{myTeam.team_id.toString().padStart(4, '0')}</span></span>
                       <CopyIcon />
                     </span>
+                    <span className="hidden md:inline w-1 h-1 rounded-full bg-gray-600"></span>
+                    <span className="flex items-center gap-2">
+                      <span className="text-yellow-400">💰 {myTeam.total_bk_balance?.toFixed(2) || '0.00'} BOC</span>
+                    </span>
                   </div>
                 </div>
                 <div className="flex gap-3 w-full md:w-auto">
+                  {/* 充值 - Primary */}
+                  <button
+                    onClick={() => setIsDepositing(true)}
+                    className="btn-primary text-xs px-4 py-2.5 whitespace-nowrap flex items-center justify-center gap-1.5"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                    充值
+                  </button>
                   {/* 购买广告 - Feature/Yellow */}
                   <button
                     onClick={openAdModal}

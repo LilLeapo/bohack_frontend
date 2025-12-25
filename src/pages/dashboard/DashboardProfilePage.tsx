@@ -321,7 +321,7 @@ const DashboardProfilePage = () => {
                 <span className="text-sm font-medium text-white relative z-10">团队</span>
               </button>
 
-              {/* Tarot */}
+              {/* Tarot
               <button
                 onClick={() => navigate('/tarot')}
                 className="glass-premium p-4 rounded-xl border border-white/10 hover:border-indigo-500/50 hover:bg-indigo-500/10 transition-all duration-300 group flex flex-col items-center gap-3 relative overflow-hidden"
@@ -334,6 +334,7 @@ const DashboardProfilePage = () => {
                 </div>
                 <span className="text-sm font-medium text-white relative z-10">塔罗牌</span>
               </button>
+              */}
             </div>
 
             {/* Stats Cards - Hidden until event starts

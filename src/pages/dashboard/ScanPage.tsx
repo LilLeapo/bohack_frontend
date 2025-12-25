@@ -111,7 +111,7 @@ const ScanPage = () => {
       <QrScannerView
         onScan={handleScan}
         onError={handleError}
-        onClose={() => navigate('/dashboard')}
+        onClose={() => navigate('/profile')}
       />
     </div>
   );

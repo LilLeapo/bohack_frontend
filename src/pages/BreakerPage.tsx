@@ -489,11 +489,11 @@ const BreakerPage = () => {
         <div className="breaker-page">
             {/* Header */}
             <header className="breaker-header">
-                <Link to="/live" className="back-to-console-btn">
+                <Link to="/profile" className="back-to-console-btn">
                     <svg className="back-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M10 13L5 8L10 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    <span className="back-text">返回控制台</span>
+                    <span className="back-text">返回个人中心</span>
                     <div className="btn-glow"></div>
                 </Link>
                 <div className="header-right">
@@ -623,6 +623,13 @@ const BreakerPage = () => {
                                 </span>
                             ))}
                         </div>
+
+                        {/* Empty State Hint */}
+                        {messages.length === 0 && !loading && (
+                            <div className="msg-system opacity-50 mt-4 animate-pulse">
+                                &gt; 尝试发起你的第一句交流吧！
+                            </div>
+                        )}
 
                         {/* 消息历史 */}
                         {messages.map((msg, idx) => (

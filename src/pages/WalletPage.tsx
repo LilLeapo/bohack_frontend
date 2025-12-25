@@ -628,7 +628,19 @@ const WalletPage = () => {
                       <div className="wallet-currency">BoCoin (BOC)</div>
 
                       <div className="wallet-card-actions">
-                        {myTeam.is_leader ? (
+                        <button
+                          className="wallet-btn-team"
+                          onClick={handleOpenDepositToTeamModal}
+                          disabled={isDepositingToTeam}
+                          title="向团队转账"
+                        >
+                          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m0-16l-4 4m4-4l4 4" />
+                          </svg>
+                          向团队转账
+                        </button>
+
+                        {myTeam.is_leader && (
                           <button
                             className="wallet-btn-team"
                             onClick={handleOpenTeamTransferModal}
@@ -639,18 +651,6 @@ const WalletPage = () => {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
                             向队员转账
-                          </button>
-                        ) : (
-                          <button
-                            className="wallet-btn-team"
-                            onClick={handleOpenDepositToTeamModal}
-                            disabled={isDepositingToTeam}
-                            title="向团队转账"
-                          >
-                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m0-16l-4 4m4-4l4 4" />
-                            </svg>
-                            向团队转账
                           </button>
                         )}
                       </div>
