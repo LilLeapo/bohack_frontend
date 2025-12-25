@@ -426,21 +426,13 @@ const DashboardProfilePage = () => {
               <div className="space-y-3">
                 <div className="bg-black/30 p-4 rounded-xl border border-white/5">
                   <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Wi-Fi SSID</div>
-                  <div className="text-sm text-white font-mono">BoHack_Secure</div>
+                  <div className="text-sm text-white font-mono">BOHACK</div>
                 </div>
                 <div
                   className="bg-black/30 p-4 rounded-xl border border-white/5"
                 >
                   <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Password</div>
-                  <div className="text-sm text-white font-mono">********</div>
-                </div>
-                <div className="bg-black/30 p-4 rounded-xl border border-white/5">
-                  <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Support Desk</div>
-                  <div className="text-sm text-white font-mono">Booth #3 - Main Hall</div>
-                </div>
-                <div className="bg-black/30 p-4 rounded-xl border border-white/5">
-                  <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Support Desk</div>
-                  <div className="text-sm text-white font-mono">Booth #3 - Main Hall</div>
+                  <div className="text-sm text-white font-mono">bohack2025</div>
                 </div>
               </div>
             </div>
