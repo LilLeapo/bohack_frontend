@@ -10,6 +10,16 @@ export interface UploadResponse {
   originalFilename: string;
 }
 
+export interface R2UploadResponse {
+  attachment_id: number;
+  url: string;
+  size: number;
+  mime: string;
+  key: string;
+  context: string;
+  originalFilename: string;
+}
+
 export const uploadService = {
   /**
    * Upload a file to the server
@@ -23,6 +33,29 @@ export const uploadService = {
 
     const response = await apiClient.post<any, ApiResponse<UploadResponse>>(
       `/upload/image?context=${context}`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    return response;
+  },
+
+  /**
+   * Upload an image to Cloudflare R2
+   * @param file - The image file to upload
+   * @param context - Storage category: 'avatar', 'project', 'registration', or 'other'
+   * @returns Promise with R2 upload response containing file URL and attachment_id
+   */
+  async uploadToR2(file: File, context: string = "project"): Promise<ApiResponse<R2UploadResponse>> {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await apiClient.post<any, ApiResponse<R2UploadResponse>>(
+      `/upload/r2/image?context=${context}`,
       formData,
       {
         headers: {
