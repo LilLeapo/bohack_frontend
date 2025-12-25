@@ -19,53 +19,68 @@ const ScanPage = () => {
   const isAdminRef = useRef<boolean | null>(null);
 
   const checkIsAdmin = async () => {
-    if (isAdminRef.current !== null) return isAdminRef.current;
+    if (isAdminRef.current !== null) {
+      console.log('[ScanPage] Admin permission cached:', isAdminRef.current);
+      return isAdminRef.current;
+    }
 
+    console.log('[ScanPage] Checking admin permission...');
     try {
       const isAdmin = await adminService.verifyAdminPermission();
       isAdminRef.current = isAdmin;
+      console.log('[ScanPage] Admin permission result:', isAdmin);
       return isAdmin;
     } catch (e) {
-      console.warn('Failed to verify admin permission', e);
+      console.warn('[ScanPage] Failed to verify admin permission', e);
     }
     isAdminRef.current = false;
+    console.log('[ScanPage] Admin permission defaulted to false');
     return false;
   }
 
   const handleUidScan = async (uid: number) => {
+    console.log('[ScanPage] handleUidScan called with uid:', uid);
     setIsProcessing(true);
     if (navigator.vibrate) navigator.vibrate(50);
 
     try {
       const isAdmin = await checkIsAdmin();
+      console.log('[ScanPage] isAdmin:', isAdmin, 'for uid:', uid);
 
       if (isAdmin) {
+        console.log('[ScanPage] Admin mode: Performing check-in for uid:', uid);
         showToast(`Admin Check-in: Processing User ${uid}...`, "info");
 
         try {
           const res = await adminService.checkInUser(uid);
+          console.log('[ScanPage] Check-in API response:', res);
           if (res.code === 0) {
             showToast(`Check-in Successful for User ${uid}`, "success");
           } else {
             showToast(`Check-in Failed: ${res.message}`, "error");
           }
         } catch (err: any) {
+          console.error('[ScanPage] Check-in API error:', err);
           showToast(`Check-in Error: ${err.message || 'Unknown error'}`, "error");
         }
 
         // Allow scanning next user after a short delay
         setTimeout(() => {
+          console.log('[ScanPage] Ready for next scan');
           setIsProcessing(false);
         }, 2000);
 
       } else {
         // Normal user: Navigate to transfer page
+        console.log('[ScanPage] Normal user mode: Navigating to wallet with uid:', uid);
         showToast(`User QR Detected: User ID: ${uid}`, "info");
         setTimeout(() => {
+          console.log('[ScanPage] Executing navigation to /wallet?uid=' + uid);
           navigate(`/wallet?uid=${uid}`);
         }, 500);
       }
     } catch (e) {
+      console.error('[ScanPage] Error in handleUidScan:', e);
       setIsProcessing(false);
       showToast("Error processing scan", "error");
     }
@@ -82,6 +97,7 @@ const ScanPage = () => {
 
       if (bohackMatch) {
         const uid = parseInt(bohackMatch[1], 10);
+        console.log('[ScanPage] BoHack QR format detected, extracted uid:', uid);
 
         if (uid && uid > 0) {
           handleUidScan(uid);
@@ -92,16 +108,19 @@ const ScanPage = () => {
       // Fallback: Try to parse as JSON for other QR code formats
       try {
         const data: QrData = JSON.parse(rawData);
+        console.log('[ScanPage] Parsed JSON QR data:', data);
 
         setIsProcessing(true);
 
         // Transfer QR Code Logic
         if (data.action === 'transfer' && data.uid) {
+          console.log('[ScanPage] Transfer QR detected, uid:', data.uid);
           if (navigator.vibrate) navigator.vibrate(50);
 
           showToast(`Transfer QR Detected: Redirecting to wallet...`, "success");
 
           setTimeout(() => {
+            console.log('[ScanPage] Navigating to /wallet?uid=' + data.uid);
             navigate(`/wallet?uid=${data.uid}`);
           }, 500);
           return;
@@ -109,6 +128,7 @@ const ScanPage = () => {
 
         // Personal Profile / Check-in QR Logic (uid only)
         if (data.uid) {
+          console.log('[ScanPage] Profile/Check-in QR detected, uid:', data.uid);
           handleUidScan(data.uid);
           return;
         }
