@@ -16,6 +16,10 @@ type AppProvidersProps = {
 const AppProviders = ({ children }: AppProvidersProps) => {
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
   const { open, message, severity, hideToast } = useToast();
+  const routerBasename =
+    import.meta.env.BASE_URL === "/"
+      ? "/"
+      : import.meta.env.BASE_URL.replace(/\/$/, "");
 
   const queryClient = useMemo(
     () =>
@@ -37,7 +41,7 @@ const AppProviders = ({ children }: AppProvidersProps) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <BrowserRouter basename={routerBasename}>
         {children}
         <Snackbar
           open={open}

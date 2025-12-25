@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 const Footer = () => {
+  const baseUrl = import.meta.env.BASE_URL;
   return (
     <footer className="bg-black text-white relative overflow-hidden">
       {/* Top gradient line */}
@@ -14,7 +15,7 @@ const Footer = () => {
           <div className="col-span-2 md:col-span-1 flex flex-col justify-between h-full">
             <div className="mb-6 group cursor-pointer">
               <img
-                src="/BoHack-LOGO-white.svg"
+                src={`${baseUrl}BoHack-LOGO-white.svg`}
                 alt="BoHack"
                 className="h-12 transition-all duration-300 group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]"
               />

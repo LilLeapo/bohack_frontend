@@ -36,7 +36,7 @@
     background-color: var(--bg-color);
     background-image:
         radial-gradient(circle at center, rgba(0, 50, 100, 0.15) 0%, transparent 100%),
-        url('/key_vision.png');
+        var(--kv-bg-image, none);
     background-size: cover;
     background-position: center;
     background-attachment: fixed;

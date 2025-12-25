@@ -121,6 +121,7 @@ const scheduleData = [
 ];
 
 const DashboardLivePage = () => {
+    const kvUrl = `${import.meta.env.BASE_URL}key_vision.png`;
     // 使用mock数据作为初始值，避免页面闪烁
     const [assetsRankings, setAssetsRankings] = useState<RankingItem[]>(mockAssetsRankings);
     const [roiRankings, setRoiRankings] = useState<RankingItem[]>(mockRoiRankings);
@@ -317,7 +318,14 @@ const DashboardLivePage = () => {
     };
 
     return (
-        <div className="dashboard-live-page">
+        <div
+            className="dashboard-live-page"
+            style={
+                {
+                    ["--kv-bg-image" as any]: `url("${kvUrl}")`,
+                } as React.CSSProperties
+            }
+        >
             {/* 扫描线效果 */}
             <div className="scanlines"></div>
 

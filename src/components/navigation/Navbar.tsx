@@ -44,6 +44,7 @@ const Navbar = () => {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const navigate = useNavigate();
+  const baseUrl = import.meta.env.BASE_URL;
 
   const handleLogout = () => {
     logout();
@@ -70,7 +71,7 @@ const Navbar = () => {
           <RouterLink to="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '8px', bgcolor: 'black', overflow: 'hidden' }}>
               <img
-                src="/reverse.svg"
+                src={`${baseUrl}reverse.svg`}
                 alt="BoHack Logo"
                 style={{ width: '45px', height: '45px', objectFit: 'contain' }}
               />

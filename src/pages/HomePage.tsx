@@ -283,7 +283,7 @@ const HomePage = () => {
           {/* BG Effect */}
           <div className="absolute left-1/2 top-0 h-[80vh] w-[120vw] sm:h-[150vh] sm:min-w-[1400px] -translate-x-1/2 opacity-10">
             <img
-              src="/bg-effect.svg"
+              src={`${import.meta.env.BASE_URL}bg-effect.svg`}
               alt=""
               className="h-full w-full object-cover object-center"
             />
@@ -291,7 +291,7 @@ const HomePage = () => {
           {/* Gradient & Grid */}
           <div className="absolute left-1/2 top-[55%] h-[100vh] w-[200vw] sm:top-[40%] sm:h-[200vh] sm:w-[140vw] sm:min-w-[1600px] -translate-x-1/2 opacity-90">
             <img
-              src="/gradient-grid.svg"
+              src={`${import.meta.env.BASE_URL}gradient-grid.svg`}
               alt=""
               className="h-full w-full object-cover object-center"
             />

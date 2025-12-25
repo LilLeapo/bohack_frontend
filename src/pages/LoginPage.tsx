@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CssBaseline from '@mui/material/CssBaseline';
@@ -52,6 +52,7 @@ const SignInContainer = styled(Stack)(({ theme }) => ({
 export default function LoginPage() {
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
+  const baseUrl = import.meta.env.BASE_URL;
   const [identifierError, setIdentifierError] = useState(false);
   const [identifierErrorMessage, setIdentifierErrorMessage] = useState('');
   const [passwordError, setPasswordError] = useState(false);
@@ -132,7 +133,8 @@ export default function LoginPage() {
       <CssBaseline enableColorScheme />
       <SignInContainer direction="column" justifyContent="space-between">
         <Link
-          href="/"
+          component={RouterLink}
+          to="/"
           sx={{
             color: 'white',
             textDecoration: 'none',
@@ -150,7 +152,7 @@ export default function LoginPage() {
         <Card variant="outlined">
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
             <img 
-              src="/reverse.svg" 
+              src={`${baseUrl}reverse.svg`}
               alt="BoHack Logo" 
               style={{ width: '120px', height: '40px', objectFit: 'contain' }}
             />
@@ -202,7 +204,7 @@ export default function LoginPage() {
           </Box>
           <Typography sx={{ textAlign: 'center' }}>
             没有账号？{' '}
-            <Link href="/signup" variant="body2" sx={{ alignSelf: 'center' }}>
+            <Link component={RouterLink} to="/signup" variant="body2" sx={{ alignSelf: 'center' }}>
               注册
             </Link>
           </Typography>
