@@ -275,7 +275,7 @@ const RegisterPage = () => {
       if (response.code === 200 || response.code === 0) {
         showToast("报名成功！", "success");
         setTimeout(() => {
-          navigate("/");
+          navigate("/profile");
         }, 1000);
       }
     } catch (error: any) {

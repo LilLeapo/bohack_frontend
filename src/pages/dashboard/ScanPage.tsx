@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import QrScannerView from '../../components/scanner/QrScannerView';
 import { useToast } from '../../hooks/useToast';
 import { adminService } from '../../lib/api/adminService';
-import { authService } from '../../lib/api/authService';
+
 
 interface QrData {
   action?: string;
@@ -22,13 +22,11 @@ const ScanPage = () => {
     if (isAdminRef.current !== null) return isAdminRef.current;
 
     try {
-      const profileRes = await authService.getProfile();
-      if (profileRes.code === 0 && profileRes.data && profileRes.data.role === 'admin') {
-        isAdminRef.current = true;
-        return true;
-      }
+      const isAdmin = await adminService.verifyAdminPermission();
+      isAdminRef.current = isAdmin;
+      return isAdmin;
     } catch (e) {
-      console.warn('Failed to check checks profile', e);
+      console.warn('Failed to verify admin permission', e);
     }
     isAdminRef.current = false;
     return false;

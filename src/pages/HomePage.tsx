@@ -188,7 +188,7 @@ const HomePage = () => {
         const status = response.data?.status;
         // If already registered (pending/approved/rejected), go to profile
         if (status === 'pending' || status === 'approved' || status === 'rejected') {
-          navigate('/dashboard/profile');
+          navigate('/profile');
         } else {
           // Not registered, go to registration form
           navigate('/register');
