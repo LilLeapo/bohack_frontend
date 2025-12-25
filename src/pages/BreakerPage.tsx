@@ -12,7 +12,7 @@ import type {
 import { getTarotConfig } from "../lib/api/tarotService";
 
 // 欢迎消息
-const WELCOME_TEXT = "INITIALIZING GUARDIAN PROTOCOL...\\nCONNECTION SECURE.\\nSESSION STARTED.";
+const WELCOME_TEXT = "INITIALIZING GUARDIAN PROTOCOL...\\nCONNECTION SECURE.\\nSESSION STARTED.\\n尝试发起你的第一句交流吧！";
 
 
 
@@ -624,12 +624,7 @@ const BreakerPage = () => {
                             ))}
                         </div>
 
-                        {/* Empty State Hint */}
-                        {messages.length === 0 && !loading && (
-                            <div className="msg-system opacity-50 mt-4 animate-pulse">
-                                &gt; 尝试发起你的第一句交流吧！
-                            </div>
-                        )}
+
 
                         {/* 消息历史 */}
                         {messages.map((msg, idx) => (
