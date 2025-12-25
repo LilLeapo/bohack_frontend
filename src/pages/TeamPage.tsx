@@ -384,44 +384,6 @@ const TeamPage = () => {
       setIsUploadingImage(false);
     }
   };
-
-  // 团队充值
-  const handleDeposit = async () => {
-    if (!user || !myTeam || !depositAmount) return;
-
-    const amount = parseFloat(depositAmount);
-    if (isNaN(amount) || amount <= 0) {
-      setError("请输入有效的充值金额");
-      return;
-    }
-    if (amount > userBalance) {
-      setError("余额不足");
-      return;
-    }
-
-    setIsSubmittingDeposit(true);
-    setError(null);
-
-    try {
-      const result = await userToTeamTransfer({
-        team_id: myTeam.team_id,
-        amount,
-        client_txn_id: generateClientTxnId("team_deposit", user.uid),
-        memo: "团队充值",
-      });
-
-      setUserBalance(result.user_balance);
-      setMyTeam(prev => prev ? { ...prev, total_bk_balance: result.team_balance } : null);
-      setSuccess(`成功向团队充值 ${amount} BOC`);
-      setDepositAmount("");
-      setIsDepositing(false);
-    } catch (err) {
-      setError(extractErrorMessage(err));
-    } finally {
-      setIsSubmittingDeposit(false);
-    }
-  };
-
   // 检查用户是否可以创建/加入团队
   const canManageTeam = user?.role === "contestant" || user?.role === "admin";
 
@@ -693,16 +655,7 @@ const TeamPage = () => {
                   </div>
                 </div>
                 <div className="flex gap-3 w-full md:w-auto">
-                  {/* 充值 - Primary */}
-                  <button
-                    onClick={() => setIsDepositing(true)}
-                    className="btn-primary text-xs px-4 py-2.5 whitespace-nowrap flex items-center justify-center gap-1.5"
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                    </svg>
-                    充值
-                  </button>
+
                   {/* 购买广告 - Feature/Yellow */}
                   <button
                     onClick={openAdModal}

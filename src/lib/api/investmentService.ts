@@ -13,7 +13,8 @@ import type {
   BuyStockResponse,
   SellStockResponse,
   PublicStockPrice,
-  PriceTrendResponse
+  PriceTrendResponse,
+  BuyStockPreviewResponse
 } from "../../types/api";
 
 export const investmentService = {
@@ -66,6 +67,11 @@ export const investmentService = {
   /** 下单买入 */
   buyStock: async (projectId: number, quantity: number): Promise<ApiResponse<BuyStockResponse>> => {
     return apiClient.post("/api/trade/buy", { project_id: projectId, quantity });
+  },
+
+  /** 买入预览 (获取预估价格) */
+  buyStockPreview: async (projectId: number, quantity: number): Promise<ApiResponse<BuyStockPreviewResponse>> => {
+    return apiClient.post("/api/trade/buy/preview", { project_id: projectId, quantity });
   },
 
   /** 下单卖出 */

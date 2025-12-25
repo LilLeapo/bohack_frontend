@@ -230,6 +230,30 @@ export interface SellStockResponse {
   current_price: number;
 }
 
+export interface BuyStockPreviewRequest {
+  project_id: number;
+  quantity: number;
+}
+
+export interface BuyStockPreviewResponse {
+  project_id: number;
+  side: "BUY";
+  quantity: number;
+  shares_before: number;
+  shares_after: number;
+  trade_price: number;
+  price_after: number;
+  cost: number;
+  avg_price: number;
+  can_afford: boolean;
+  user_balance: number;
+  pricing_params: {
+    base_price: number;
+    progress_coefficient: number;
+    slope_k: number;
+  };
+}
+
 export interface StockOrder {
   order_id: number;
   project_id: number;
