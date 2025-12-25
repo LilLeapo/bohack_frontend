@@ -7,7 +7,8 @@ import type {
   StockTrade,
   StockOrder,
   StockHolding,
-  BuyStockPreviewResponse
+  BuyStockPreviewResponse,
+  SellStockPreviewResponse
 } from "../types/api";
 import "./InvestmentPanelPage.css";
 import PriceTrendChart from "../components/investment/PriceTrendChart";
@@ -64,8 +65,12 @@ const ProjectInvestmentDetailPage = () => {
   const [trendData, setTrendData] = useState<any[]>([]);
 
   // Buy Confirmation Modal State
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [previewData, setPreviewData] = useState<BuyStockPreviewResponse | null>(null);
+  const [showBuyConfirmModal, setShowBuyConfirmModal] = useState(false);
+  const [buyPreviewData, setBuyPreviewData] = useState<BuyStockPreviewResponse | null>(null);
+
+  // Sell Confirmation Modal State
+  const [showSellConfirmModal, setShowSellConfirmModal] = useState(false);
+  const [sellPreviewData, setSellPreviewData] = useState<SellStockPreviewResponse | null>(null);
 
   const [orderQty, setOrderQty] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -136,8 +141,8 @@ const ProjectInvestmentDetailPage = () => {
       try {
         const previewRes = await investmentService.buyStockPreview(parseInt(projectId), qty);
         if (previewRes.code === 0) {
-          setPreviewData(previewRes.data);
-          setShowConfirmModal(true);
+          setBuyPreviewData(previewRes.data);
+          setShowBuyConfirmModal(true);
         } else {
           setTradeMessage({ type: 'error', text: previewRes.message });
         }
@@ -149,50 +154,74 @@ const ProjectInvestmentDetailPage = () => {
       return;
     }
 
-    // Direct SELL for now (or same logic if needed, but requirements only specified BUY preview)
+    // If SELL, show preview modal first
+    if (side === "SELL") {
+      setIsSubmitting(true);
+      setTradeMessage(null);
+      try {
+        const previewRes = await investmentService.sellStockPreview(parseInt(projectId), qty);
+        if (previewRes.code === 0) {
+          setSellPreviewData(previewRes.data);
+          setShowSellConfirmModal(true);
+        } else {
+          setTradeMessage({ type: 'error', text: previewRes.message });
+        }
+      } catch (err: any) {
+        setTradeMessage({ type: 'error', text: err.message || "获取预估收益失败" });
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+  };
+
+  const handleConfirmBuy = async () => {
+    if (!projectId || !buyPreviewData) return;
+
     setIsSubmitting(true);
     setTradeMessage(null);
     try {
-      const response = await investmentService.sellStock(parseInt(projectId), qty);
+      const response = await investmentService.buyStock(parseInt(projectId), buyPreviewData.quantity);
 
       if (response.code === 0) {
-        setTradeMessage({ type: 'success', text: '卖出成功！' });
+        setTradeMessage({ type: 'success', text: '买入成功！' });
         setOrderQty("");
+        setShowBuyConfirmModal(false);
+        setBuyPreviewData(null);
         fetchData();
       } else {
-        setTradeMessage({ type: 'error', text: response.message });
+        setTradeMessage({ type: 'error', text: "Buy failed: " + response.message });
+        setShowBuyConfirmModal(false);
       }
     } catch (err: any) {
       setTradeMessage({ type: 'error', text: err.message || "交易失败" });
+      setShowBuyConfirmModal(false);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleConfirmBuy = async () => {
-    if (!projectId || !previewData) return;
+  const handleConfirmSell = async () => {
+    if (!projectId || !sellPreviewData) return;
 
     setIsSubmitting(true);
     setTradeMessage(null);
     try {
-      const response = await investmentService.buyStock(parseInt(projectId), previewData.quantity);
+      const response = await investmentService.sellStock(parseInt(projectId), sellPreviewData.quantity);
 
       if (response.code === 0) {
-        setTradeMessage({ type: 'success', text: '买入成功！' });
+        setTradeMessage({ type: 'success', text: '卖出成功！' });
         setOrderQty("");
-        setShowConfirmModal(false);
-        setPreviewData(null);
+        setShowSellConfirmModal(false);
+        setSellPreviewData(null);
         fetchData();
       } else {
-        setTradeMessage({ type: 'error', text: "Buy failed: " + response.message });
-        // Don't close modal on error so they can try again or see error? 
-        // Or close it? Usually better to keep it open or show error in modal.
-        // For simplicity, let's close modal and show error in main panel.
-        setShowConfirmModal(false);
+        setTradeMessage({ type: 'error', text: "Sell failed: " + response.message });
+        setShowSellConfirmModal(false);
       }
     } catch (err: any) {
       setTradeMessage({ type: 'error', text: err.message || "交易失败" });
-      setShowConfirmModal(false);
+      setShowSellConfirmModal(false);
     } finally {
       setIsSubmitting(false);
     }
@@ -638,9 +667,9 @@ const ProjectInvestmentDetailPage = () => {
             </div>
           </div>
         </div>
-        {/* Confirmation Modal */}
+        {/* Buy Confirmation Modal */}
         <AnimatePresence>
-          {showConfirmModal && previewData && (
+          {showBuyConfirmModal && buyPreviewData && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -657,28 +686,27 @@ const ProjectInvestmentDetailPage = () => {
                   <div className="space-y-4 mb-6">
                     <div className="flex justify-between items-center py-2 border-b border-white/5">
                       <span className="text-gray-400 text-sm">买入数量</span>
-                      <span className="text-white font-mono font-bold text-lg">{previewData.quantity} 股</span>
+                      <span className="text-white font-mono font-bold text-lg">{buyPreviewData.quantity} 股</span>
                     </div>
 
                     <div className="flex justify-between items-center py-2 border-b border-white/5">
                       <span className="text-gray-400 text-sm">平均成交价</span>
-                      <span className="text-purple-400 font-mono font-bold">{previewData.avg_price.toFixed(2)} BK</span>
+                      <span className="text-purple-400 font-mono font-bold">{buyPreviewData.avg_price.toFixed(2)} BK</span>
                     </div>
 
                     <div className="flex justify-between items-center py-2 border-b border-white/5">
                       <span className="text-gray-400 text-sm">预估总花费</span>
                       <div className="text-right">
-                        <span className="text-white font-mono font-bold text-xl block">{previewData.cost.toFixed(2)} BK</span>
-                        {/* <span className="text-xs text-gray-500">当前余额: {previewData.user_balance.toFixed(2)} BK</span> */}
+                        <span className="text-white font-mono font-bold text-xl block">{buyPreviewData.cost.toFixed(2)} BK</span>
                       </div>
                     </div>
 
-                    {!previewData.can_afford && (
+                    {!buyPreviewData.can_afford && (
                       <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-red-400 text-sm flex items-start gap-2">
                         <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
-                        <span>余额不足 (需要 {previewData.cost.toFixed(2)} BK, 拥有 {previewData.user_balance.toFixed(2)} BK)</span>
+                        <span>余额不足 (需要 {buyPreviewData.cost.toFixed(2)} BK, 拥有 {buyPreviewData.user_balance.toFixed(2)} BK)</span>
                       </div>
                     )}
 
@@ -689,16 +717,16 @@ const ProjectInvestmentDetailPage = () => {
 
                   <div className="flex gap-3">
                     <button
-                      onClick={() => setShowConfirmModal(false)}
+                      onClick={() => setShowBuyConfirmModal(false)}
                       className="flex-1 px-4 py-3 rounded-xl border border-white/10 text-gray-400 hover:text-white hover:bg-white/5 transition font-medium"
                     >
                       取消
                     </button>
                     <button
                       onClick={handleConfirmBuy}
-                      disabled={!previewData.can_afford || isSubmitting}
+                      disabled={!buyPreviewData.can_afford || isSubmitting}
                       className={`flex-1 px-4 py-3 rounded-xl font-bold text-white transition flex items-center justify-center gap-2
-                        ${!previewData.can_afford
+                        ${!buyPreviewData.can_afford
                           ? 'bg-gray-700 cursor-not-allowed opacity-50'
                           : 'bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 shadow-lg shadow-green-900/20'
                         }`}
@@ -710,6 +738,83 @@ const ProjectInvestmentDetailPage = () => {
                         </>
                       ) : (
                         '确认支付'
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* Sell Confirmation Modal */}
+        <AnimatePresence>
+          {showSellConfirmModal && sellPreviewData && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="glass-premium w-full max-w-md rounded-2xl border border-white/10 overflow-hidden shadow-2xl"
+                style={{ background: '#09090b', boxShadow: '0 0 50px rgba(220, 38, 38, 0.2)' }}
+              >
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <span className="text-red-400">⚠️</span> 确认卖出
+                  </h3>
+
+                  <div className="space-y-4 mb-6">
+                    <div className="flex justify-between items-center py-2 border-b border-white/5">
+                      <span className="text-gray-400 text-sm">卖出数量</span>
+                      <span className="text-white font-mono font-bold text-lg">{sellPreviewData.quantity} 股</span>
+                    </div>
+
+                    <div className="flex justify-between items-center py-2 border-b border-white/5">
+                      <span className="text-gray-400 text-sm">平均成交价</span>
+                      <span className="text-purple-400 font-mono font-bold">{sellPreviewData.avg_price.toFixed(2)} BK</span>
+                    </div>
+
+                    <div className="flex justify-between items-center py-2 border-b border-white/5">
+                      <span className="text-gray-400 text-sm">预估总市值</span>
+                      <span className="text-white font-mono font-bold">{sellPreviewData.gross_value.toFixed(2)} BK</span>
+                    </div>
+
+                    <div className="flex justify-between items-center py-2 border-b border-white/5">
+                      <span className="text-gray-400 text-sm">手续费 (10%)</span>
+                      <span className="text-red-400 font-mono font-bold">-{sellPreviewData.fee.toFixed(2)} BK</span>
+                    </div>
+
+                    <div className="flex justify-between items-center py-2 border-b border-white/5">
+                      <span className="text-gray-400 text-sm">预估净收入</span>
+                      <div className="text-right">
+                        <span className="text-green-400 font-mono font-bold text-xl block">{sellPreviewData.net_income.toFixed(2)} BK</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-yellow-500/5 border border-yellow-500/10 rounded-lg p-3 text-yellow-500/80 text-xs leading-relaxed">
+                      ⚠️ <strong>注意：</strong> 只是预估收益，实际收益与即时购买量为准。
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => setShowSellConfirmModal(false)}
+                      className="flex-1 px-4 py-3 rounded-xl border border-white/10 text-gray-400 hover:text-white hover:bg-white/5 transition font-medium"
+                    >
+                      取消
+                    </button>
+                    <button
+                      onClick={handleConfirmSell}
+                      disabled={isSubmitting}
+                      className="flex-1 px-4 py-3 rounded-xl font-bold text-white transition flex items-center justify-center gap-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-lg shadow-red-900/20"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                          交易中...
+                        </>
+                      ) : (
+                        '确认卖出'
                       )}
                     </button>
                   </div>

@@ -254,6 +254,23 @@ export interface BuyStockPreviewResponse {
   };
 }
 
+export interface SellStockPreviewRequest {
+  project_id: number;
+  quantity: number;
+}
+
+export interface SellStockPreviewResponse {
+  project_id: number;
+  side: "SELL";
+  quantity: number;
+  gross_value: number;  // 预估总市值
+  fee: number;          // 手续费 (10%)
+  net_income: number;   // 净收入 (总市值 - 手续费)
+  avg_price: number;    // 平均成交价
+  trade_price: number;  // 成交瞬间价
+  price_after: number;  // 卖出后的当前价
+}
+
 export interface StockOrder {
   order_id: number;
   project_id: number;
