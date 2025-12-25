@@ -13,6 +13,7 @@ const DashboardProfilePage = () => {
   // Registration status: 'none' | 'pending' | 'approved' | null (loading)
   const [registrationStatus, setRegistrationStatus] = useState<string | null>(null);
   const [qrTimestamp, setQrTimestamp] = useState<number>(Date.now());
+  const [showMap, setShowMap] = useState(false);
 
 
 
@@ -434,6 +435,15 @@ const DashboardProfilePage = () => {
                   <div className="text-[10px] text-gray-500 font-mono uppercase mb-2">Password</div>
                   <div className="text-sm text-white font-mono">bohack2025</div>
                 </div>
+                <button
+                  onClick={() => setShowMap(true)}
+                  className="w-full bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 p-4 rounded-xl border border-blue-500/30 transition-all duration-300 flex items-center justify-center gap-2 group"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                  </svg>
+                  <span className="text-sm font-medium">查看导览图</span>
+                </button>
               </div>
             </div>
           </div>
@@ -467,6 +477,37 @@ const DashboardProfilePage = () => {
           animation: scan-line 2.5s ease-in-out infinite;
         }
       `}</style>
+
+      {/* Map Modal */}
+      {showMap && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={() => setShowMap(false)}>
+          <div className="relative w-full max-w-4xl bg-[#1a1a20] rounded-2xl border border-white/10 overflow-hidden shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-center p-6 border-b border-white/10 bg-white/5">
+              <h3 className="text-xl font-medium text-white">场地导览图</h3>
+              <button
+                onClick={() => setShowMap(false)}
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="p-6 md:p-10 flex items-center justify-center bg-[#0a0a0f] min-h-[400px]">
+              {/* Placeholder for map image - replace src with actual map image when available */}
+              <div className="text-center">
+                <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-blue-500/10 flex items-center justify-center border border-blue-500/30">
+                  <svg className="w-10 h-10 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                  </svg>
+                </div>
+                <p className="text-gray-400 text-lg mb-2">Map Coming Soon</p>
+                <p className="text-gray-600 text-sm">导览图即将上线，敬请期待</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

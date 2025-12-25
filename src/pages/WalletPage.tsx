@@ -12,6 +12,7 @@ import {
   getTransactionTypeText,
   type Transaction,
 } from "../lib/api/transferService";
+import { authService } from "../lib/api/authService"; // Import authService
 import {
   getMyTeam,
   type MyTeamInfo,
@@ -95,14 +96,14 @@ const WalletPage = () => {
 
     try {
       // 并行加载数据
-      const [configRes, teamInfo, historyRes] = await Promise.all([
-        getTarotConfig().catch(() => null),
+      const [profileRes, teamInfo, historyRes] = await Promise.all([
+        authService.getProfile().catch(() => null),
         getMyTeam(user.uid).catch(() => null),
         getTransferHistory({ scope: "user", page: 1, size: 20 }).catch(() => null),
       ]);
 
-      if (configRes) {
-        setUserBalance(configRes.userBalance || 0);
+      if (profileRes && profileRes.data) {
+        setUserBalance(profileRes.data.bk_balance || 0);
       }
 
       // 设置团队信息，并通过 leader_uid 和当前 user.uid 双重验证 is_leader
@@ -587,7 +588,7 @@ const WalletPage = () => {
                     <span className="wallet-balance-int">{personalBalance.intPart}</span>
                     <span className="wallet-balance-dec">.{personalBalance.decPart}</span>
                   </div>
-                  <div className="wallet-currency">BoCoin (BOC)</div>
+                  <div className="wallet-currency">BoCoin (BK)</div>
 
                   <div className="wallet-card-actions">
                     <button
@@ -625,7 +626,7 @@ const WalletPage = () => {
                         <span className="wallet-balance-int">{teamBalance.intPart}</span>
                         <span className="wallet-balance-dec">.{teamBalance.decPart}</span>
                       </div>
-                      <div className="wallet-currency">BoCoin (BOC)</div>
+                      <div className="wallet-currency">BoCoin (BK)</div>
 
                       <div className="wallet-card-actions">
                         <button
@@ -716,7 +717,7 @@ const WalletPage = () => {
                           step="0.01"
                         />
                         <div className="wallet-amount-suffix">
-                          <span className="wallet-amount-currency">BOC</span>
+                          <span className="wallet-amount-currency">BK</span>
                           <button
                             type="button"
                             className="wallet-max-btn"
@@ -792,7 +793,7 @@ const WalletPage = () => {
                         <span>暂无交易记录</span>
                       </div>
                     ) : (
-                      <div className="wallet-transaction-list">
+                      <div className="wallet-transaction-list overflow-y-auto custom-scrollbar" style={{ maxHeight: '1000px' }}>
                         {filteredTransactions.map((tx) => {
                           const isIncome = tx.to_uid === user?.uid;
                           return (
@@ -829,10 +830,6 @@ const WalletPage = () => {
                             </div>
                           );
                         })}
-
-                        <div className="wallet-no-more">
-                          <span>No more records in last 30 days</span>
-                        </div>
                       </div>
                     )}
                   </div>
@@ -906,7 +903,7 @@ const WalletPage = () => {
                 <p className="wallet-modal-desc">从团队钱包向队员转账</p>
                 <div className="wallet-team-balance-info">
                   <span>团队余额：</span>
-                  <span className="wallet-team-balance-value">{myTeam.total_bk_balance.toFixed(2)} BOC</span>
+                  <span className="wallet-team-balance-value">{myTeam.total_bk_balance.toFixed(2)} BK</span>
                 </div>
 
                 {/* 选择队员 */}
@@ -953,7 +950,7 @@ const WalletPage = () => {
                       step="0.01"
                     />
                     <div className="wallet-amount-suffix">
-                      <span className="wallet-amount-currency">BOC</span>
+                      <span className="wallet-amount-currency">BK</span>
                       <button
                         type="button"
                         className="wallet-max-btn"
@@ -1014,7 +1011,7 @@ const WalletPage = () => {
                 <p className="wallet-modal-desc">将个人余额转入团队账户</p>
                 <div className="wallet-team-balance-info">
                   <span>个人余额：</span>
-                  <span className="wallet-team-balance-value">{userBalance.toFixed(2)} BOC</span>
+                  <span className="wallet-team-balance-value">{userBalance.toFixed(2)} BK</span>
                 </div>
 
                 {/* 转账金额 */}
@@ -1031,7 +1028,7 @@ const WalletPage = () => {
                       step="0.01"
                     />
                     <div className="wallet-amount-suffix">
-                      <span className="wallet-amount-currency">BOC</span>
+                      <span className="wallet-amount-currency">BK</span>
                       <button
                         type="button"
                         className="wallet-max-btn"
