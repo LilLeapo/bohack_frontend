@@ -29,15 +29,15 @@ export const adService = {
   getCurrentAds: async () => {
     const response = await client.get<unknown, ApiResponse<AdApiResponse[]>>('v1/game/advertisements/current');
 
-    // 转换数据格式
-    if (response.data && Array.isArray(response.data)) {
-      return {
-        ...response,
-        data: response.data.map(transformAdData)
-      };
-    }
+    // 转换数据格式（避免直接类型断言导致 TS 不兼容）
+    const mappedAds: Advertisement[] = Array.isArray(response.data)
+      ? response.data.map(transformAdData)
+      : [];
 
-    return response as ApiResponse<Advertisement[]>;
+    return {
+      ...response,
+      data: mappedAds,
+    };
   },
 
   // Get ad quote (price check)
