@@ -595,7 +595,7 @@ const WalletPage = () => {
                       className="wallet-btn-primary wallet-btn-full"
                       onClick={() => setShowRedeemModal(true)}
                     >
-                      充值
+                      用Breaker兑换码充值
                     </button>
                   </div>
                 </div>
