@@ -203,8 +203,8 @@ const InvestmentPanelPage = () => {
 
                   <div className="invest-project-data">
                     <div>
-                      <div className="invest-data-item-label">当前进度</div>
-                      <div className="invest-data-item-value">{item.progress_percent}%</div>
+                      <div className="invest-data-item-label">潜力系数</div>
+                      <div className="invest-data-item-value">{item.pricing_params.progress_coefficient.toFixed(2)}</div>
                     </div>
                     <div>
                       <div className="invest-data-item-label">已售份额</div>
