@@ -191,6 +191,7 @@ const BreakerPage = () => {
                     session_id: res.data.session_id,
                     current_score: res.data.current_score,
                     current_bk_level: res.data.current_bk_level,
+                    next_threshold: res.data.next_threshold,
                     status: res.data.status as 'active' | 'finished' | 'banned',
                     created_at: new Date().toISOString()
                 });
@@ -242,6 +243,7 @@ const BreakerPage = () => {
                 user_id: res.data.user_id,
                 current_score: res.data.current_score,
                 current_bk_level: res.data.current_bk_level,
+                next_threshold: res.data.next_threshold,
                 status: res.data.status as 'active',
                 created_at: res.data.created_at,
                 // v3.0 fields
@@ -353,7 +355,8 @@ const BreakerPage = () => {
                 setCurrentSession({
                     ...currentSession,
                     current_score: res.data.current_score,
-                    current_bk_level: res.data.current_bk_level
+                    current_bk_level: res.data.current_bk_level,
+                    next_threshold: res.data.next_threshold
                 });
             }
 
@@ -364,7 +367,7 @@ const BreakerPage = () => {
             // 更新会话列表中的分数
             setSessions(prev => prev.map(s =>
                 s.session_id === currentSessionId
-                    ? { ...s, current_score: res.data.current_score, current_bk_level: res.data.current_bk_level }
+                    ? { ...s, current_score: res.data.current_score, current_bk_level: res.data.current_bk_level, next_threshold: res.data.next_threshold }
                     : s
             ));
 
@@ -514,7 +517,13 @@ const BreakerPage = () => {
                     )}
                     <div className="balance-display-header font-mono">
                         <span className="balance-label-header">到达下一个阶段的分数 </span>
-                        {currentSession?.current_score || 0} / {currentSession?.current_bk_level || 20}
+                        {currentSession?.current_score || 0} / {
+                            currentSession?.next_threshold !== undefined && currentSession?.next_threshold !== null
+                                ? currentSession.next_threshold
+                                : currentSession?.next_threshold === null
+                                    ? '已达最高等级'
+                                    : (currentSession?.current_bk_level || 20)
+                        }
                     </div>
                 </div>
             </header>

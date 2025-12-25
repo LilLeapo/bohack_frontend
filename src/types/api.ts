@@ -461,6 +461,7 @@ export interface BreakerSession {
   user_id?: number;
   current_score: number;
   current_bk_level: number;
+  next_threshold?: number | null; // v4.0: Next score threshold, null if at max level
   status: 'active' | 'finished' | 'banned';
   pending_redemption_level?: number;
   created_at: string;
@@ -501,6 +502,7 @@ export interface BreakerChatResponse {
   response: string;
   current_score: number;
   current_bk_level: number;
+  next_threshold?: number | null; // v4.0: Next score threshold, null if at max level
   score_received: number;
   redemption_code?: RedemptionCode | null;
   is_blocked: boolean;
@@ -514,6 +516,7 @@ export interface CreateSessionResponse {
   user_id: number;
   current_score: number;
   current_bk_level: number;
+  next_threshold?: number | null; // v4.0: Next score threshold, null if at max level
   status: string;
   created_at: string;
   // v2.0 fields (deprecated - kept for backwards compatibility)
@@ -540,6 +543,7 @@ export interface SessionHistoryResponse {
   session_id: string;
   current_score: number;
   current_bk_level: number;
+  next_threshold?: number | null; // v4.0: Next score threshold, null if at max level
   status: string;
   messages: BreakerMessage[];
   can_continue_chat: boolean;
