@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 import HomePage from "../pages/HomePage";
 import RankingsPage from "../pages/RankingsPage";
@@ -12,11 +12,6 @@ import ContactPage from "../pages/ContactPage";
 import RegisterPage from "../pages/RegisterPage";
 import SignupPage from "../pages/SignupPage";
 import LoginPage from "../pages/LoginPage";
-import DashboardLayout from "../layouts/DashboardLayout";
-import DashboardOverviewPage from "../pages/dashboard/DashboardOverviewPage";
-import DashboardRegistrationPage from "../pages/dashboard/DashboardRegistrationPage";
-import DashboardProjectPage from "../pages/dashboard/DashboardProjectPage";
-import DashboardNotificationsPage from "../pages/dashboard/DashboardNotificationsPage";
 import DashboardProfilePage from "../pages/dashboard/DashboardProfilePage";
 import ScanPage from "../pages/dashboard/ScanPage";
 import TransferPage from "../pages/dashboard/TransferPage";
@@ -36,6 +31,8 @@ const AppRoutes = () => {
       <Route path="/signup" element={<SignupPage />} />
 
       <Route path="/register" element={<ProtectedRoute><RegisterPage /></ProtectedRoute>} />
+
+      <Route path="/dashboard" element={<Navigate to="/" replace />} />
 
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
