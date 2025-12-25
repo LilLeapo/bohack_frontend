@@ -12,7 +12,7 @@ import type {
 import { getTarotConfig } from "../lib/api/tarotService";
 
 // 欢迎消息
-const WELCOME_TEXT = "INITIALIZING GUARDIAN PROTOCOL...\\nCONNECTION SECURE.\\nSESSION STARTED.\\n尝试发起你的第一句交流吧！";
+const WELCOME_TEXT = "INITIALIZING GUARDIAN PROTOCOL...\\nCONNECTION SECURE.连接已完成，尝试和破壁者开始对话吧～\\nSESSION STARTED.";
 
 
 
