@@ -60,6 +60,7 @@ const ProjectInvestmentDetailPage = () => {
   const [myOrders, setMyOrders] = useState<StockOrder[]>([]);
   const [myHolding, setMyHolding] = useState<StockHolding | null>(null);
   const [realtimePrice, setRealtimePrice] = useState<number | null>(null);
+  const [potentialFactor, setPotentialFactor] = useState<number | null>(null);
   const [trendData, setTrendData] = useState<any[]>([]);
 
   // Buy Confirmation Modal State
@@ -97,6 +98,10 @@ const ProjectInvestmentDetailPage = () => {
         const priceData = priceRes.value.data.find(p => p.project_id === pid);
         if (priceData) {
           setRealtimePrice(priceData.current_price);
+          // Set potential factor from public stock prices to match investment panel
+          if (priceData.pricing_params?.progress_coefficient !== undefined) {
+            setPotentialFactor(priceData.pricing_params.progress_coefficient);
+          }
         }
       }
       if (trendRes.status === 'fulfilled' && trendRes.value.code === 0) {
@@ -303,7 +308,7 @@ const ProjectInvestmentDetailPage = () => {
                   </p>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', fontSize: '0.875rem', color: 'var(--invest-text-dim)' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <ActivityIcon /> 进度: <strong style={{ color: 'white' }}>{project.progress_percent}%</strong>
+                      <ActivityIcon /> 潜力系数: <strong style={{ color: 'white' }}>{(potentialFactor ?? project.progress_factor).toFixed(2)}</strong>
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <LayersIcon /> 团队: <strong style={{ color: 'white' }}>{project.team?.team_name}</strong>
@@ -713,8 +718,8 @@ const ProjectInvestmentDetailPage = () => {
             </div>
           )}
         </AnimatePresence>
-      </div>
-    </div>
+      </div >
+    </div >
   );
 };
 
