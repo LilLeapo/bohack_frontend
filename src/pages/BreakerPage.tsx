@@ -651,7 +651,7 @@ const BreakerPage = () => {
                             >
                                 {msg.content}
                                 {msg.score_received !== null && msg.score_received !== undefined && (
-                                    <span className="score-badge"> +{msg.score_received}</span>
+                                    <span className="score-badge"> {msg.score_received >= 0 ? '+' : ''}{msg.score_received}分</span>
                                 )}
                             </div>
                         ))}
