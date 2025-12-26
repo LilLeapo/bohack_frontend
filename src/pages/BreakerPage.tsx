@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Confetti from "react-confetti";
 import "./BreakerPage.css";
 import { breakerService } from "../lib/api/breakerService";
 import type {
     BreakerSession,
     BreakerMessage,
     RedemptionCode,
-    RoundInfo
+    RoundInfo,
+    JackpotInfo
 } from "../types/api";
 
 import { getTarotConfig } from "../lib/api/tarotService";
@@ -50,6 +52,13 @@ const BreakerPage = () => {
     const [roundInfo, setRoundInfo] = useState<RoundInfo | null>(null);
     const [userBalance, setUserBalance] = useState<number>(0);
     const [canContinueChat, setCanContinueChat] = useState(true);
+
+    // v5.0: Jackpot queue state
+    const [isWaitingJackpot, setIsWaitingJackpot] = useState(false);
+    const [waitlistCount, setWaitlistCount] = useState(0);
+    const [estimatedAmount, setEstimatedAmount] = useState(0);
+    const [jackpotInfo, setJackpotInfo] = useState<JackpotInfo | null>(null);
+    const [showJackpotModal, setShowJackpotModal] = useState(false);
 
     const terminalBodyRef = useRef<HTMLDivElement>(null);
     const cardsRef = useRef<HTMLElement[]>([]);
@@ -381,8 +390,37 @@ const BreakerPage = () => {
                 showToastMessage("🎉🎉🎉 恭喜！你是第一个达到180分的破壁者！你获得了剩余的全部奖池！");
             }
 
-            // 检查是否生成了兑换码
-            if (res.data.redemption_code) {
+            // v5.0: 检查是否进入大奖等待队列
+            if (res.data.is_waiting_jackpot) {
+                setIsWaitingJackpot(true);
+                setWaitlistCount(res.data.waitlist_count || 0);
+                setEstimatedAmount(res.data.estimated_amount || 0);
+                showToastMessage(`🎰 达到200分！已进入大奖等待队列（${res.data.waitlist_count}人）`);
+            }
+
+            // v5.0: 检查是否触发大奖
+            if (res.data.is_jackpot && res.data.jackpot_info) {
+                setJackpotInfo(res.data.jackpot_info);
+                setIsWaitingJackpot(false); // 清除等待状态
+
+                // 如果有兑换码，显示大奖模态框
+                if (res.data.redemption_code) {
+                    setRedemptionCode(res.data.redemption_code);
+                    setShowJackpotModal(true);
+
+                    // 添加系统事件消息
+                    const systemMessage: BreakerMessage = {
+                        role: "system_event",
+                        content: `🎉🎉🎉 大奖已触发！你与其他 ${res.data.jackpot_info.waitlist.length - 1} 位选手平分奖池，获得 ${res.data.redemption_code.amount} BK 兑换码：${res.data.redemption_code.code}`,
+                        created_at: new Date().toISOString()
+                    };
+                    setMessages(prev => [...prev, systemMessage]);
+
+                    // 重新加载兑换码列表
+                    await loadRedemptionCodes();
+                }
+            } else if (res.data.redemption_code && !res.data.is_jackpot) {
+                // 普通兑换码（非大奖）
                 setRedemptionCode(res.data.redemption_code);
                 setShowRedemptionModal(true);
 
@@ -626,6 +664,17 @@ const BreakerPage = () => {
                         <span className="terminal-title">bash — secure link</span>
                     </div>
 
+                    {/* v5.0: Jackpot waiting banner - fixed at top of terminal */}
+                    {isWaitingJackpot && (
+                        <div className="jackpot-waiting-banner">
+                            <div className="jackpot-icon">🎰</div>
+                            <div className="jackpot-content">
+                                <h4>🎉 恭喜达到200分！大奖等待中</h4>
+                                <p className="jackpot-hint">继续聊天，等待自动触发...</p>
+                            </div>
+                        </div>
+                    )}
+
                     <div className="terminal-body" ref={terminalBodyRef}>
                         {/* 欢迎消息 */}
                         <div className="msg-ai">
@@ -636,8 +685,6 @@ const BreakerPage = () => {
                                 </span>
                             ))}
                         </div>
-
-
 
                         {/* 消息历史 */}
                         {messages.map((msg, idx) => (
@@ -729,6 +776,55 @@ const BreakerPage = () => {
                         <button
                             className="modal-close"
                             onClick={() => setShowRedemptionModal(false)}
+                        >
+                            ×
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* v5.0: Jackpot Modal - uses same style as redemption modal */}
+            {showJackpotModal && redemptionCode && jackpotInfo && (
+                <div className="modal-overlay" onClick={() => setShowJackpotModal(false)}>
+                    <Confetti
+                        width={window.innerWidth}
+                        height={window.innerHeight}
+                        numberOfPieces={200}
+                        recycle={false}
+                        gravity={0.3}
+                    />
+                    <div className="redemption-modal" onClick={(e) => e.stopPropagation()}>
+                        <h2>🎉🎉🎉 恭喜获得大奖！</h2>
+                        <p className="redemption-amount">
+                            你与其他 <strong>{jackpotInfo.waitlist.length - 1} 位选手</strong> 平分奖池<br />
+                            你获得了 <strong>{redemptionCode.amount} BK</strong> 兑换码
+                        </p>
+                        <div className="redemption-code-display">
+                            {redemptionCode.code}
+                        </div>
+                        <p className="redemption-expires">
+                            有效期：1小时
+                        </p>
+                        <div className="modal-actions">
+                            <button
+                                className="btn-copy"
+                                onClick={() => copyCode(redemptionCode.code)}
+                            >
+                                复制兑换码
+                            </button>
+                            <button
+                                className="btn-primary"
+                                onClick={() => {
+                                    setShowJackpotModal(false);
+                                    navigate("/wallet");
+                                }}
+                            >
+                                前往钱包
+                            </button>
+                        </div>
+                        <button
+                            className="modal-close"
+                            onClick={() => setShowJackpotModal(false)}
                         >
                             ×
                         </button>

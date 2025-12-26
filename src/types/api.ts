@@ -514,6 +514,18 @@ export interface BreakerChatRequest {
   message: string;
 }
 
+// Jackpot queue information (v5.0)
+export interface JackpotInfo {
+  waitlist: number[];
+  amount_per_user: number;
+  total_distributed: number;
+  codes_created: Array<{
+    user_id: number;
+    code: string;
+    amount: number;
+  }>;
+}
+
 export interface BreakerChatResponse {
   session_id: string;
   response: string;
@@ -524,6 +536,16 @@ export interface BreakerChatResponse {
   redemption_code?: RedemptionCode | null;
   is_blocked: boolean;
   session_finished: boolean;
+
+  // v5.0: Jackpot waiting queue fields
+  is_waiting_jackpot?: boolean;        // Whether user is in jackpot waiting queue
+  waitlist_count?: number;             // Current queue size
+  estimated_amount?: number;           // Estimated amount per user
+
+  // v5.0: Jackpot trigger fields
+  is_jackpot?: boolean;                // Whether jackpot was triggered
+  jackpot_info?: JackpotInfo;          // Jackpot distribution details
+
   // v2.0 fields
   is_180_winner?: boolean;
 }
