@@ -6,108 +6,6 @@ import type { RankingItem } from '../lib/api/rankingService';
 import type { Advertisement } from '../types/ad';
 import './DashboardLivePage.css';
 
-// Mock数据 - 大亨榜（财富榜）
-const mockAssetsRankings: RankingItem[] = [
-    { rank: 1, name: "CryptoKing_2024", value: 2458000, trend: "up" },
-    { rank: 2, name: "BlockchainMaster", value: 1892000, trend: "up" },
-    { rank: 3, name: "DeFiWhale", value: 1654000, trend: "down" },
-    { rank: 4, name: "SatoshiFan88", value: 1423000, trend: "up" },
-    { rank: 5, name: "ETHMaxi_Pro", value: 1287000, trend: "stable" },
-    { rank: 6, name: "Web3Builder", value: 1156000, trend: "up" },
-    { rank: 7, name: "NFTCollector", value: 998000, trend: "down" },
-    { rank: 8, name: "TokenTrader_X", value: 876000, trend: "up" },
-    { rank: 9, name: "SmartContractDev", value: 765000, trend: "stable" },
-    { rank: 10, name: "MetaverseExplorer", value: 654000, trend: "up" },
-    { rank: 11, name: "DAOMember_01", value: 543000, trend: "down" },
-    { rank: 12, name: "ZKProofGuru", value: 432000, trend: "up" },
-    { rank: 13, name: "Layer2Fan", value: 321000, trend: "stable" },
-    { rank: 14, name: "YieldFarmer", value: 210000, trend: "up" },
-    { rank: 15, name: "GasOptimizer", value: 198000, trend: "down" },
-];
-
-// Mock数据 - 慧眼榜（ROI榜）
-const mockRoiRankings: RankingItem[] = [
-    { rank: 1, name: "SharpEye_Trader", value: 892.5, trend: "up" },
-    { rank: 2, name: "AlphaHunter", value: 756.3, trend: "up" },
-    { rank: 3, name: "MarketOracle", value: 623.8, trend: "down" },
-    { rank: 4, name: "TrendSpotter99", value: 542.1, trend: "up" },
-    { rank: 5, name: "ValueInvestor", value: 487.6, trend: "stable" },
-    { rank: 6, name: "RiskManager_Pro", value: 423.4, trend: "up" },
-    { rank: 7, name: "QuickFlip_Master", value: 387.2, trend: "down" },
-    { rank: 8, name: "DiamondHands_88", value: 356.9, trend: "up" },
-    { rank: 9, name: "BullRunRider", value: 312.5, trend: "stable" },
-    { rank: 10, name: "PortfolioAce", value: 287.3, trend: "up" },
-    { rank: 11, name: "SwingTrader_X", value: 254.8, trend: "down" },
-    { rank: 12, name: "MomentumKing", value: 223.6, trend: "up" },
-    { rank: 13, name: "ContraryInvestor", value: 198.4, trend: "stable" },
-    { rank: 14, name: "EarlyAdopter_21", value: 176.2, trend: "up" },
-    { rank: 15, name: "PatientHolder", value: 154.7, trend: "down" },
-];
-
-// Mock广告数据 - 包含队伍名称、介绍和图片
-const mockAdvertisements = [
-    {
-        id: 1,
-        teamName: "BLOCKCHAIN LABS",
-        description: "Building the future of Web3 infrastructure",
-        imageUrl: "https://picsum.photos/seed/team1/200/200"
-    },
-    {
-        id: 2,
-        teamName: "CRYPTO VENTURE",
-        description: "Revolutionizing DeFi with innovative solutions",
-        imageUrl: "https://picsum.photos/seed/team2/200/200"
-    },
-    {
-        id: 3,
-        teamName: "WEB3 STUDIO",
-        description: "Creating immersive blockchain experiences",
-        imageUrl: "https://picsum.photos/seed/team3/200/200"
-    },
-    {
-        id: 4,
-        teamName: "DEFI PROTOCOL",
-        description: "Next-gen decentralized finance platform",
-        imageUrl: "https://picsum.photos/seed/team4/200/200"
-    },
-    {
-        id: 5,
-        teamName: "NFT MARKETPLACE",
-        description: "Digital art meets blockchain technology",
-        imageUrl: "https://picsum.photos/seed/team5/200/200"
-    },
-    {
-        id: 6,
-        teamName: "METAVERSE INC",
-        description: "Bridging reality and virtual worlds",
-        imageUrl: "https://picsum.photos/seed/team6/200/200"
-    },
-    {
-        id: 7,
-        teamName: "TOKEN FUND",
-        description: "Smart investment strategies for crypto",
-        imageUrl: "https://picsum.photos/seed/team7/200/200"
-    },
-    {
-        id: 8,
-        teamName: "CHAIN CAPITAL",
-        description: "Empowering blockchain entrepreneurs",
-        imageUrl: "https://picsum.photos/seed/team8/200/200"
-    },
-    {
-        id: 9,
-        teamName: "SMART CONTRACT",
-        description: "Automated trust through code excellence",
-        imageUrl: "https://picsum.photos/seed/team9/200/200"
-    },
-    {
-        id: 10,
-        teamName: "LAYER2 NETWORK",
-        description: "Scaling Ethereum for mass adoption",
-        imageUrl: "https://picsum.photos/seed/team10/200/200"
-    },
-];
-
 // 活动日程数据（从SchedulePage迁移）
 // 12月26日-28日完整日程
 const scheduleData = [
@@ -134,9 +32,9 @@ const scheduleData = [
 const DashboardLivePage = () => {
     const navigate = useNavigate();
     const kvUrl = `${import.meta.env.BASE_URL}key_vision.png`;
-    // 使用mock数据作为初始值，避免页面闪烁
-    const [assetsRankings, setAssetsRankings] = useState<RankingItem[]>(mockAssetsRankings);
-    const [roiRankings, setRoiRankings] = useState<RankingItem[]>(mockRoiRankings);
+    // 初始值为空
+    const [assetsRankings, setAssetsRankings] = useState<RankingItem[]>([]);
+    const [roiRankings, setRoiRankings] = useState<RankingItem[]>([]);
     // 初始状态为空，等待API返回数据
     const [advertisements, setAdvertisements] = useState<any[]>([]);
     const [isLoadingAds, setIsLoadingAds] = useState<boolean>(true);
@@ -198,13 +96,13 @@ const DashboardLivePage = () => {
                     if (adsResponse.data && adsResponse.data.length > 0) {
                         setAdvertisements(adsResponse.data);
                     } else {
-                        // API返回为空时，使用mock数据降级
-                        console.log('[DashboardLivePage] 广告数据为空，使用mock数据');
-                        setAdvertisements(mockAdvertisements);
+                        // API返回为空时
+                        console.log('[DashboardLivePage] 广告数据为空');
+                        setAdvertisements([]);
                     }
                 } catch (adError) {
-                    console.error('[DashboardLivePage] 获取广告失败，使用mock数据:', adError);
-                    setAdvertisements(mockAdvertisements);
+                    console.error('[DashboardLivePage] 获取广告失败:', adError);
+                    setAdvertisements([]);
                 } finally {
                     setIsLoadingAds(false);
                 }
