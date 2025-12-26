@@ -109,16 +109,25 @@ const mockAdvertisements = [
 ];
 
 // 活动日程数据（从SchedulePage迁移）
+// 12月26日-28日完整日程
 const scheduleData = [
-    { time: "09:00", title: "ENTRY & CHECK-IN", desc: "入场签到 / 身份核验", status: "past" },
-    { time: "09:30", title: "OPENING CEREMONY", desc: "开幕式 / 规则讲解", status: "past" },
-    { time: "10:00", title: "TEAM BUILDING", desc: "组队环节 / 破冰", status: "past" },
-    { time: "11:00", title: "HACKATHON START", desc: "黑客松正式开始 / 编码", status: "active" },
-    { time: "13:00", title: "LUNCH BREAK", desc: "午餐能量补给", status: "future" },
-    { time: "15:00", title: "MENTOR SESSION", desc: "导师辅导 / 技术支持", status: "future" },
-    { time: "18:00", title: "DINNER", desc: "晚餐 / 社交", status: "future" },
-    { time: "20:00", title: "GAMING NIGHT", desc: "娱乐赛 / 休息", status: "future" },
-    { time: "23:59", title: "FACILITY CLOSE", desc: "首日封馆", status: "future" }
+    // 12月26日 (周五)
+    { time: "10:00", title: "CHECK-IN START", desc: "签到开始", status: "past" },
+    { time: "10:00", title: "EQUIPMENT EXHIBITION", desc: "企业设备展 (至16:00)", status: "past" },
+    { time: "13:00", title: "OPENING CEREMONY", desc: "开幕式", status: "past" },
+    { time: "14:00", title: "HACKATHON START", desc: "42小时黑客松编程阶段", status: "past" },
+    { time: "14:40", title: "WORKSHOP", desc: "Workshop (至15:10)", status: "past" },
+
+    // 12月27日 (周六)
+    // 全天编程，无特定时间点
+
+    // 12月28日 (周日)
+    { time: "07:00", title: "SUBMISSION DEADLINE", desc: "项目提交通道关闭", status: "future" },
+    { time: "10:00", title: "DEMO EXHIBITION", desc: "项目demo展 (至12:00)", status: "future" },
+    { time: "10:00", title: "PARTNER EXHIBITION", desc: "合作企业展会 (至18:00)", status: "future" },
+    { time: "13:00", title: "PROJECT ROADSHOW", desc: "项目公开路演 (至15:30)", status: "future" },
+    { time: "15:30", title: "CLOSING CEREMONY", desc: "闭幕式暨颁奖仪式", status: "future" },
+    { time: "18:00", title: "AFTER PARTY", desc: "After Party", status: "future" }
 ];
 
 const DashboardLivePage = () => {
@@ -136,6 +145,7 @@ const DashboardLivePage = () => {
     const [countdown, setCountdown] = useState<string>('');
 
     const clockRef = useRef<HTMLDivElement>(null);
+    const timelineRef = useRef<HTMLDivElement>(null);
 
     // 处理广告卡片点击跳转
     const handleAdClick = (ad: any) => {
@@ -281,6 +291,33 @@ const DashboardLivePage = () => {
         return () => clearInterval(adInterval);
     }, [advertisements.length]);
 
+    // 自动滚动到当前或即将进行的活动
+    useEffect(() => {
+        if (!timelineRef.current) return;
+
+        // 找到第一个future或active状态的项目
+        const firstRelevantIndex = scheduleData.findIndex(
+            item => item.status === 'active' || item.status === 'future'
+        );
+
+        if (firstRelevantIndex !== -1) {
+            // 使用setTimeout确保DOM已完全渲染
+            setTimeout(() => {
+                if (timelineRef.current) {
+                    const timelineItems = timelineRef.current.children;
+                    if (timelineItems[firstRelevantIndex]) {
+                        const itemElement = timelineItems[firstRelevantIndex] as HTMLElement;
+                        // 滚动到该元素，并居中显示
+                        itemElement.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                    }
+                }
+            }, 500); // 延迟500ms确保页面加载完成
+        }
+    }, []); // 只在组件挂载时执行一次
+
     // 使用 useMemo 缓存广告列表，减少不必要的重渲染
     const displayedAds = useMemo(() => {
         return advertisements.slice(0, 10);
@@ -413,7 +450,7 @@ const DashboardLivePage = () => {
                         </div>
 
                         {/* 流程时间轴 - Simplified or kept as is, but now below the new section */}
-                        <div className="timeline-container">
+                        <div className="timeline-container" ref={timelineRef}>
                             {scheduleData.map((item, index) => (
                                 <div key={`${item.time}-${index}`} className={`timeline-item ${item.status}`}>
                                     <div className="timeline-dot"></div>
