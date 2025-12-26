@@ -10,12 +10,18 @@
     --neon-green: #0aff00;
     --neon-red: #ff2a2a;
     /* Premium Amber Theme */
-    --premium-gold: #FFD700; /* Bright Gold for titles */
-    --premium-gold-alt: #FFC125; /* Alternative gold */
-    --pure-orange: #FFA500; /* Pure orange for accents only */
-    --neutral-gray: #E0E0E0; /* Light gray for descriptions */
-    --neutral-gray-dark: #B0B0B0; /* Darker gray alternative */
-    --deep-dark-bg: #1A1A1A; /* Deep dark background */
+    --premium-gold: #FFD700;
+    /* Bright Gold for titles */
+    --premium-gold-alt: #FFC125;
+    /* Alternative gold */
+    --pure-orange: #FFA500;
+    /* Pure orange for accents only */
+    --neutral-gray: #E0E0E0;
+    /* Light gray for descriptions */
+    --neutral-gray-dark: #B0B0B0;
+    /* Darker gray alternative */
+    --deep-dark-bg: #1A1A1A;
+    /* Deep dark background */
     --bg-color: #050510;
     /* 极度透明 - 让背景KV图完全可见 */
     --glass-bg: rgba(16, 16, 32, 0.5);
@@ -102,7 +108,7 @@
     display: grid;
     grid-template-columns: 25% 50% 25%;
     gap: 20px;
-    padding: 20px;
+    padding: 60px 20px 20px 20px;
     height: 100vh;
     width: 100vw;
     position: relative;
@@ -120,7 +126,7 @@
 
 /* 左侧列特殊处理 - 确保两个面板各占一半 */
 .column:first-child {
-    max-height: calc(100vh - 40px);
+    max-height: calc(100vh - 80px);
 }
 
 /* ===================================
@@ -487,7 +493,8 @@
 
 .partner-card {
     /* 固定高度，确保10个广告平均分配空间 */
-    height: calc((100% - 72px) / 10); /* 72px = 9个gap * 8px */
+    height: calc((100% - 72px) / 10);
+    /* 72px = 9个gap * 8px */
     min-height: 60px;
     flex-shrink: 0;
     /* Premium dark background with 60% opacity */
@@ -524,12 +531,14 @@
     flex-direction: column;
     justify-content: center;
     gap: 4px;
-    min-width: 0; /* 允许文本截断 */
+    min-width: 0;
+    /* 允许文本截断 */
 }
 
 /* 队伍名称 - Premium Gold Title */
 .partner-name {
-    color: var(--premium-gold); /* Bright Gold - must pop */
+    color: var(--premium-gold);
+    /* Bright Gold - must pop */
     font-size: 0.95rem;
     font-weight: 700;
     letter-spacing: 1.2px;
@@ -543,7 +552,8 @@
 
 /* 队伍介绍 - Neutral Gray for readability */
 .partner-desc {
-    color: var(--neutral-gray); /* Light Gray - NO orange */
+    color: var(--neutral-gray);
+    /* Light Gray - NO orange */
     font-size: 0.7rem;
     line-height: 1.3;
     white-space: nowrap;
@@ -593,8 +603,8 @@
     border-color: var(--pure-orange);
     border-width: 2px;
     /* Clean shadow, no excessive bloom */
-    box-shadow: 0 0 20px rgba(255, 165, 0, 0.4), 
-                inset 0 0 15px rgba(255, 215, 0, 0.05);
+    box-shadow: 0 0 20px rgba(255, 165, 0, 0.4),
+        inset 0 0 15px rgba(255, 215, 0, 0.05);
     transform: scale(1.02);
 }
 
@@ -603,7 +613,7 @@
     color: #FFC125;
     /* Sharp text, minimal glow */
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9),
-                 0 0 8px rgba(255, 215, 0, 0.3);
+        0 0 8px rgba(255, 215, 0, 0.3);
 }
 
 .partner-card.active .partner-desc {
@@ -618,7 +628,7 @@
     border-width: 2px;
     /* Clean shadow */
     box-shadow: 0 0 15px rgba(255, 165, 0, 0.5),
-                0 2px 8px rgba(0, 0, 0, 0.6);
+        0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
 /* ===================================

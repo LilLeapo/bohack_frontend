@@ -112,22 +112,23 @@ const mockAdvertisements = [
 // 12月26日-28日完整日程
 const scheduleData = [
     // 12月26日 (周五)
-    { time: "10:00", title: "CHECK-IN START", desc: "签到开始", status: "past" },
-    { time: "10:00", title: "EQUIPMENT EXHIBITION", desc: "企业设备展 (至16:00)", status: "past" },
-    { time: "13:00", title: "OPENING CEREMONY", desc: "开幕式", status: "past" },
-    { time: "14:00", title: "HACKATHON START", desc: "42小时黑客松编程阶段", status: "past" },
-    { time: "14:40", title: "WORKSHOP", desc: "Workshop (至15:10)", status: "past" },
+    { date: "2025-12-26", time: "10:00", title: "CHECK-IN START", desc: "签到开始", status: "past" },
+    { date: "2025-12-26", time: "10:00", title: "EQUIPMENT EXHIBITION", desc: "企业设备展 (至16:00)", status: "past" },
+    { date: "2025-12-26", time: "13:00", title: "OPENING CEREMONY", desc: "开幕式", status: "past" },
+    { date: "2025-12-26", time: "14:00", title: "HACKATHON START", desc: "42小时黑客松编程阶段", status: "past" },
+    { date: "2025-12-26", time: "14:40", title: "WORKSHOP", desc: "Workshop (至15:10)", status: "past" },
+    { date: "2025-12-26", time: "15:10", title: "CODING TIME", desc: "编程时间", status: "past" },
 
     // 12月27日 (周六)
     // 全天编程，无特定时间点
 
     // 12月28日 (周日)
-    { time: "07:00", title: "SUBMISSION DEADLINE", desc: "项目提交通道关闭", status: "future" },
-    { time: "10:00", title: "DEMO EXHIBITION", desc: "项目demo展 (至12:00)", status: "future" },
-    { time: "10:00", title: "PARTNER EXHIBITION", desc: "合作企业展会 (至18:00)", status: "future" },
-    { time: "13:00", title: "PROJECT ROADSHOW", desc: "项目公开路演 (至15:30)", status: "future" },
-    { time: "15:30", title: "CLOSING CEREMONY", desc: "闭幕式暨颁奖仪式", status: "future" },
-    { time: "18:00", title: "AFTER PARTY", desc: "After Party", status: "future" }
+    { date: "2025-12-28", time: "07:00", title: "SUBMISSION DEADLINE", desc: "项目提交通道关闭", status: "future" },
+    { date: "2025-12-28", time: "10:00", title: "DEMO EXHIBITION", desc: "项目demo展 (至12:00)", status: "future" },
+    { date: "2025-12-28", time: "10:00", title: "PARTNER EXHIBITION", desc: "合作企业展会 (至18:00)", status: "future" },
+    { date: "2025-12-28", time: "13:00", title: "PROJECT ROADSHOW", desc: "项目公开路演 (至15:30)", status: "future" },
+    { date: "2025-12-28", time: "15:30", title: "CLOSING CEREMONY", desc: "闭幕式暨颁奖仪式", status: "future" },
+    { date: "2025-12-28", time: "18:00", title: "AFTER PARTY", desc: "After Party", status: "future" }
 ];
 
 const DashboardLivePage = () => {
@@ -227,41 +228,51 @@ const DashboardLivePage = () => {
             const now = new Date();
             setCurrentTime(now);
 
-            // Calculate Next Stage and Countdown
-            const currentHour = now.getHours();
-            const currentMinute = now.getMinutes();
-            const currentTotalMinutes = currentHour * 60 + currentMinute;
+            // Calculate Current Stage and Countdown to Next
+            const nowTime = now.getTime();
+            let nextIndex = -1;
 
-            let foundNext = false;
+            for (let i = 0; i < scheduleData.length; i++) {
+                const item = scheduleData[i];
+                const eventDate = new Date(`${item.date}T${item.time}:00`);
+                const eventTime = eventDate.getTime();
 
-            for (const item of scheduleData) {
-                const [hStr, mStr] = item.time.split(':');
-                const h = parseInt(hStr, 10);
-                const m = parseInt(mStr, 10);
-                const itemTotalMinutes = h * 60 + m;
+                if (eventTime > nowTime) {
+                    nextIndex = i;
 
-                if (itemTotalMinutes > currentTotalMinutes) {
-                    setNextStage({ title: item.title, time: item.time });
-
-                    // Countdown
-                    let diffSeconds = (itemTotalMinutes - currentTotalMinutes) * 60 - now.getSeconds();
+                    // Countdown to NEXT stage
+                    let diffSeconds = Math.floor((eventTime - nowTime) / 1000);
                     if (diffSeconds < 0) diffSeconds = 0;
 
                     const hours = Math.floor(diffSeconds / 3600);
                     const minutes = Math.floor((diffSeconds % 3600) / 60);
                     const seconds = diffSeconds % 60;
 
-                    setCountdown(
-                        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
-                    );
+                    const formattedHours = hours.toString().padStart(2, '0');
+                    // If hours > 99, it might break the layout slightly but it's correct data.
+                    // Or we could show days if we wanted, but hour format is fine.
 
-                    foundNext = true;
+                    setCountdown(
+                        `${formattedHours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+                    );
                     break;
                 }
             }
 
-            if (!foundNext) {
-                setNextStage({ title: "EVENT COMPLETED", time: "--:--" });
+            if (nextIndex !== -1) {
+                // If there is a next stage, the current stage is the one before it
+                if (nextIndex > 0) {
+                    const currentItem = scheduleData[nextIndex - 1];
+                    setNextStage({ title: currentItem.title, time: currentItem.time });
+                } else {
+                    // Before any event starts
+                    setNextStage({ title: "PRE-EVENT", time: "--:--" });
+                }
+            } else {
+                // No next stage found, means we are past the last start time
+                // So current stage is the last item
+                const lastItem = scheduleData[scheduleData.length - 1];
+                setNextStage({ title: lastItem.title, time: lastItem.time });
                 setCountdown("00:00:00");
             }
 
@@ -444,7 +455,7 @@ const DashboardLivePage = () => {
 
                         {/* 下一阶段显示 */}
                         <div className="next-stage-section">
-                            <div className="label">NEXT STAGE // 下一阶段</div>
+                            <div className="label">CURRENT STAGE // 当前阶段</div>
                             <div className="stage-title">{nextStage?.title || "LOADING..."}</div>
                             <div className="countdown-display">T-MINUS: {countdown}</div>
                         </div>
