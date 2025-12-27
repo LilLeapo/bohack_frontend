@@ -21,6 +21,7 @@ import WalletPage from "../pages/WalletPage";
 import TeamPage from "../pages/TeamPage";
 import BreakerPage from "../pages/BreakerPage";
 import PortfolioPage from "../pages/PortfolioPage";
+import CountdownPage from "../pages/CountdownPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 import AdminRoute from "../components/auth/AdminRoute";
@@ -74,6 +75,9 @@ const AppRoutes = () => {
 
       {/* Breaker 挑战页面 - 登录用户可访问 */}
       <Route path="/breaker" element={<ProtectedRoute><BreakerPage /></ProtectedRoute>} />
+
+      {/* 倒计时页面 - 无需登录即可访问 */}
+      <Route path="/countdown" element={<CountdownPage />} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
