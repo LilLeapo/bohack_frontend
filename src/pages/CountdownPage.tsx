@@ -17,21 +17,36 @@ const CountdownPage = () => {
         const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
         if (AudioContext) {
             const audioContext = new AudioContext();
+
+            // "噔噔_噔噔" 节奏的提示音
             const playBeep = () => {
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
+                const playTone = (startTime: number) => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
 
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
 
-                oscillator.frequency.value = 800; // 频率
-                oscillator.type = 'sine';
+                    oscillator.frequency.value = 880; // 高频率，更清脆
+                    oscillator.type = 'sine';
 
-                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    gainNode.gain.setValueAtTime(0.4, startTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.15);
 
-                oscillator.start(audioContext.currentTime);
-                oscillator.stop(audioContext.currentTime + 0.5);
+                    oscillator.start(startTime);
+                    oscillator.stop(startTime + 0.15);
+                };
+
+                const now = audioContext.currentTime;
+                // 第一个"噔"
+                playTone(now);
+                // 第二个"噔"（紧接着）
+                playTone(now + 0.2);
+                // 停顿
+                // 第三个"噔"
+                playTone(now + 0.6);
+                // 第四个"噔"
+                playTone(now + 0.8);
             };
 
             audioRef.current = { play: playBeep } as any;
