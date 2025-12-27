@@ -92,6 +92,12 @@ apiClient.interceptors.response.use(
     } else if (error.request) {
       // 请求已发送但没有收到响应
       console.error("[API Client] 网络错误 - 无响应:", error.request);
+
+      // 区分超时和其他网络错误
+      if (error.code === 'ECONNABORTED') {
+        return Promise.reject({ message: "请求超时，破壁者响应时间较长，请稍后重试" });
+      }
+
       return Promise.reject({ message: "网络错误，请检查网络连接" });
     } else {
       // 其他错误

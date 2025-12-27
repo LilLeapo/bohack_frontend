@@ -459,6 +459,9 @@ const BreakerPage = () => {
             } else if (err.code === 40002) {
                 // 会话正在处理中
                 showToastMessage("会话正在处理中，请稍候");
+            } else if (err.message?.includes("超时")) {
+                // 超时错误
+                showToastMessage("破壁者响应时间较长，请稍后重试或刷新页面");
             } else {
                 showToastMessage(err.message || "发送失败，请重试");
             }

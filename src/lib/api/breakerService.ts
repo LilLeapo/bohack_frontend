@@ -58,7 +58,10 @@ export const breakerService = {
             session_id: sessionId,
             message
         };
-        return apiClient.post("/api/breaker/chat", data);
+        // AI 响应可能需要更长时间，设置 120 秒超时
+        return apiClient.post("/api/breaker/chat", data, {
+            timeout: 120000
+        });
     },
 
     // 获取兑换码列表
