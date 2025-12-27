@@ -20,6 +20,7 @@ import TarotPage from "../pages/TarotPage";
 import WalletPage from "../pages/WalletPage";
 import TeamPage from "../pages/TeamPage";
 import BreakerPage from "../pages/BreakerPage";
+import PortfolioPage from "../pages/PortfolioPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 import AdminRoute from "../components/auth/AdminRoute";
@@ -47,6 +48,9 @@ const AppRoutes = () => {
       {/* 投资页面 - 独立全屏展示，登录用户可访问 */}
       <Route path="/investment" element={<ProtectedRoute><InvestmentPanelPage /></ProtectedRoute>} />
       <Route path="/investment/projects/:projectId" element={<ProtectedRoute><ProjectInvestmentDetailPage /></ProtectedRoute>} />
+
+      {/* 持仓页面 - 独立全屏展示，登录用户可访问 */}
+      <Route path="/portfolio" element={<ProtectedRoute><PortfolioPage /></ProtectedRoute>} />
 
       {/* Scan and Transfer pages - 独立全屏展示 */}
       <Route path="/dashboard/scan" element={<ProtectedRoute><ScanPage /></ProtectedRoute>} />

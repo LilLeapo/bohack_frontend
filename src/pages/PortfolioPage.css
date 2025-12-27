@@ -1,0 +1,554 @@
+/* ========== Portfolio Page - Premium Glass Design ========== */
+
+/* 复用投资面板的设计系统 */
+.portfolio-page {
+    --portfolio-bg: #030305;
+    --portfolio-glass: rgba(15, 15, 20, 0.6);
+    --portfolio-glass-border: rgba(255, 255, 255, 0.08);
+    --portfolio-text: #d1d5db;
+    --portfolio-text-dim: #6b7280;
+    --portfolio-white: #ffffff;
+    --portfolio-purple: #a855f7;
+    --portfolio-green: #22c55e;
+    --portfolio-red: #ef4444;
+
+    min-height: 100vh;
+    background-color: var(--portfolio-bg);
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--portfolio-text);
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* 背景效果 */
+.portfolio-noise-overlay {
+    position: fixed;
+    inset: 0;
+    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48ZmlsdGVyIGlkPSJnaSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuNjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZykiIG9wYWNpdHk9IjAuMDMiLz48L3N2Zz4=');
+    pointer-events: none;
+    z-index: 50;
+    mix-blend-mode: overlay;
+    opacity: 0.4;
+}
+
+.portfolio-gradient-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(100% 50% at 50% 0%, rgba(56, 189, 248, 0.05) 0%, rgba(0, 0, 0, 0) 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.portfolio-glow {
+    position: fixed;
+    width: 384px;
+    height: 384px;
+    border-radius: 9999px;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulse-slow 6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.portfolio-glow-purple {
+    top: -160px;
+    right: -160px;
+    background: rgba(168, 85, 247, 0.1);
+}
+
+.portfolio-glow-green {
+    top: 50%;
+    left: -160px;
+    background: rgba(34, 197, 94, 0.1);
+    animation-delay: 2s;
+}
+
+@keyframes pulse-slow {
+
+    0%,
+    100% {
+        opacity: 0.8;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+}
+
+/* 玻璃效果 */
+.portfolio-page .glass-premium {
+    background: var(--portfolio-glass);
+    backdrop-filter: blur(24px) saturate(110%);
+    -webkit-backdrop-filter: blur(24px) saturate(110%);
+    border: 1px solid var(--portfolio-glass-border);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+/* 容器 */
+.portfolio-container {
+    position: relative;
+    z-index: 10;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+@media (min-width: 768px) {
+    .portfolio-container {
+        padding: 3rem 1rem;
+    }
+}
+
+/* 页头 */
+.portfolio-header {
+    margin-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+    .portfolio-header {
+        margin-bottom: 3rem;
+    }
+}
+
+.portfolio-header-status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+}
+
+.portfolio-status-dot {
+    position: relative;
+    display: flex;
+    height: 8px;
+    width: 8px;
+}
+
+.portfolio-status-ping {
+    position: absolute;
+    display: inline-flex;
+    height: 100%;
+    width: 100%;
+    border-radius: 9999px;
+    background: #22c55e;
+    opacity: 0.75;
+    animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.portfolio-status-core {
+    position: relative;
+    display: inline-flex;
+    border-radius: 9999px;
+    height: 8px;
+    width: 8px;
+    background: #22c55e;
+}
+
+@keyframes ping {
+
+    75%,
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+.portfolio-status-text {
+    font-size: 10px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--portfolio-text);
+}
+
+.portfolio-title {
+    font-size: 2.25rem;
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    color: white;
+    margin-bottom: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .portfolio-title {
+        font-size: 3rem;
+    }
+}
+
+.portfolio-title-accent {
+    font-weight: 500;
+    background: linear-gradient(to bottom right, white, #9ca3af);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.portfolio-subtitle {
+    font-size: 0.875rem;
+    color: var(--portfolio-text-dim);
+    max-width: 42rem;
+}
+
+@media (min-width: 768px) {
+    .portfolio-subtitle {
+        font-size: 1rem;
+    }
+}
+
+/* 头部操作区 */
+.portfolio-header-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+@media (min-width: 768px) {
+    .portfolio-header-actions {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+}
+
+.portfolio-btn-refresh {
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.portfolio-btn-refresh:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.portfolio-btn-refresh svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* 统计卡片网格 */
+.portfolio-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+    .portfolio-stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+}
+
+.portfolio-stat-card {
+    padding: 1.25rem;
+    border-radius: 1rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+}
+
+.portfolio-stat-card:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+.portfolio-stat-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.portfolio-stat-header svg {
+    width: 18px;
+    height: 18px;
+    color: var(--portfolio-text-dim);
+}
+
+.portfolio-stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: var(--portfolio-text-dim);
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.portfolio-stat-value {
+    font-size: 1.5rem;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 700;
+    color: white;
+}
+
+@media (min-width: 768px) {
+    .portfolio-stat-value {
+        font-size: 1.875rem;
+    }
+}
+
+.portfolio-stat-value-green {
+    color: #4ade80;
+}
+
+.portfolio-stat-value-red {
+    color: #f87171;
+}
+
+.portfolio-stat-unit {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--portfolio-text-dim);
+    margin-left: 0.25rem;
+}
+
+/* 持仓卡片网格 */
+.portfolio-holdings-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+@media (min-width: 768px) {
+    .portfolio-holdings-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .portfolio-holdings-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* 持仓卡片 */
+.portfolio-holding-card {
+    border-radius: 1rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.portfolio-holding-card:hover {
+    border-color: rgba(168, 85, 247, 0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -20px rgba(168, 85, 247, 0.2);
+}
+
+/* 盈亏指示条 */
+.portfolio-profit-bar {
+    height: 3px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.portfolio-profit-bar-fill {
+    height: 100%;
+    transition: width 0.5s ease-out;
+}
+
+.portfolio-profit-bar-fill.profit {
+    background: linear-gradient(to right, #22c55e, #4ade80);
+}
+
+.portfolio-profit-bar-fill.loss {
+    background: linear-gradient(to right, #ef4444, #f87171);
+}
+
+/* 卡片内容 */
+.portfolio-holding-content {
+    padding: 1.25rem;
+}
+
+.portfolio-holding-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.portfolio-holding-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: white;
+    margin: 0;
+    transition: color 0.2s;
+}
+
+.portfolio-holding-card:hover .portfolio-holding-title {
+    color: #c084fc;
+}
+
+.portfolio-holding-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.portfolio-holding-badge.profit {
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+}
+
+.portfolio-holding-badge.loss {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+/* 持仓数据 */
+.portfolio-holding-data {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.portfolio-data-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.portfolio-data-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+    color: var(--portfolio-text-dim);
+    margin-bottom: 0.25rem;
+}
+
+.portfolio-data-value {
+    font-size: 1rem;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 600;
+    color: white;
+}
+
+/* 持仓底部 */
+.portfolio-holding-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1rem;
+}
+
+.portfolio-profit-amount {
+    font-size: 1rem;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 700;
+}
+
+.portfolio-profit-amount.profit {
+    color: #4ade80;
+}
+
+.portfolio-profit-amount.loss {
+    color: #f87171;
+}
+
+.portfolio-btn-github {
+    padding: 0.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--portfolio-text-dim);
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.portfolio-btn-github:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    transform: scale(1.05);
+}
+
+/* 加载和错误状态 */
+.portfolio-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5rem 0;
+}
+
+.portfolio-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--portfolio-purple);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.portfolio-error {
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    text-align: center;
+}
+
+/* 空状态 */
+.portfolio-empty {
+    grid-column: 1 / -1;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.portfolio-empty-text {
+    font-style: italic;
+    color: var(--portfolio-text-dim);
+    margin-bottom: 1rem;
+}
+
+.portfolio-btn-invest {
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(to right, #7c3aed, #a855f7);
+    border: none;
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.portfolio-btn-invest:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+}
