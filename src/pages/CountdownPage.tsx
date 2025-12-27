@@ -50,6 +50,10 @@ const CountdownPage = () => {
             };
 
             audioRef.current = { play: playBeep } as any;
+
+            // 暴露到全局 window 对象，方便控制台调试
+            (window as any).playCountdownAlert = playBeep;
+            console.log('💡 提示：你可以在控制台运行 playCountdownAlert() 来测试音效');
         }
     }, []);
 
